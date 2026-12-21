@@ -107,6 +107,40 @@ export default {
 
     const pathname = new URL(request.url).pathname;
     const clientKey = request.headers.get("cf-connecting-ip") || "unknown-client";
+    if (pathname === "/api/analyze-prints") {
+      if (!env.OPENAI_API_KEY) return json({ error: "vision_not_configured", message: "A chave de IA ainda não foi configurada no Worker." }, 503, cors);
+      const rate = await env.CHAT_LIMITER.limit({ key: `vision:${clientKey}` });
+      if (!rate.success) return json({ error: "rate_limited" }, 429, cors);
+      let form: FormData;
+      try { form = await request.formData(); } catch { return json({ error: "invalid_multipart_form" }, 400, cors); }
+      const files = form.getAll("prints").filter((entry): entry is File => entry instanceof File);
+      if (files.length < 1 || files.length > 8) return json({ error: "select_between_1_and_8_images" }, 400, cors);
+      const note = String(form.get("note") || "").slice(0, 1000);
+      const content: Array<Record<string, unknown>> = [{ type: "input_text", text: "Leia as imagens de estatísticas de uma partida de futebol. Extraia somente dados claramente visíveis: competição, equipes, minuto, placar, chutes totais, chutes no alvo, escanteios, faltas, cartões, posse e outros campos visíveis. Responda em português, em JSON válido com as chaves match, minute, score, teams, statistics, unclear_fields, confidence, notes. Para qualquer dado ausente ou ilegível use null e liste em unclear_fields. Não deduza valores, não invente eventos nem timestamps. Não calcule probabilidades nem recomende apostas. Observação opcional do usuário: " + note }];
+      for (const file of files) {
+        if (file.size < 1 || file.size > 8 * 1024 * 1024) return json({ error: "each_image_must_be_under_8mb" }, 413, cors);
+        const bytes = new Uint8Array(await file.arrayBuffer());
+        const detected = extensionFor(bytes);
+        if (!detected) return json({ error: "unsupported_or_invalid_image", accepted: ["PNG", "JPEG", "WebP"] }, 415, cors);
+        let binary = "";
+        for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+        const dataUrl = "data:" + detected.type + ";base64," + btoa(binary);
+        content.push({ type: "input_image", image_url: dataUrl, detail: "high" });
+      }
+      try {
+        const upstream = await fetch("https://api.openai.com/v1/responses", {
+          method: "POST",
+          headers: { authorization: `Bearer ${env.OPENAI_API_KEY}`, "content-type": "application/json" },
+          body: JSON.stringify({ model: env.OPENAI_MODEL || "gpt-6.3-astra", instructions: SYSTEM_PROMPT, input: [{ role: "user", content }], max_output_tokens: 1400, store: false })
+        });
+        const data = await upstream.json() as { output_text?: string; error?: { message?: string }; output?: Array<{ content?: Array<{ type?: string; text?: string }> }> };
+        if (!upstream.ok) return json({ error: "openai_request_failed", detail: data?.error?.message || "Upstream API error" }, 502, cors);
+        const answer = data.output_text || data.output?.flatMap(x => x.content || []).filter(x => x.type === "output_text").map(x => x.text || "").join("") || "";
+        if (!answer) return json({ error: "empty_model_response" }, 502, cors);
+        return json({ ok: true, extracted: answer, status: "needs_human_review" }, 200, cors);
+      } catch { return json({ error: "vision_upstream_unavailable" }, 502, cors); }
+    }
+
     if (pathname === "/api/match-prints") {
       const rate = await env.CHAT_LIMITER.limit({ key: `upload:${clientKey}` });
       if (!rate.success) return json({ error: "rate_limited" }, 429, cors);
