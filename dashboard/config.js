@@ -1,3 +1,3 @@
-/* Configuração pública do frontend. URLs preenchidas após o deploy do Worker. */
+/* Configuração pública do frontend. */
 window.TNL_CHAT_API_URL = "";
-window.TNL_UPLOAD_API_URL = "";
+window.TNL_UPLOAD_API_URL = "https://trader-no-live.arretadoocell.workers.dev/api/match-prints";
