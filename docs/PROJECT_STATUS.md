@@ -250,3 +250,12 @@ Pendências: concluir e auditar artefato real da sessão live; comprovar timesta
 - Reforçar autenticação do operador, proteção contra abuso e limites de consumo. CORS e rate limit por IP não equivalem a autenticação.
 - Rever o modelo antes da data de desativação publicada pelo Google.
 - Preservar metodologia V1.0 e estado OBSERVAR. Nenhuma regra, limiar ou operação automática foi alterada.
+
+
+### Retificação da validação funcional — 2026-12-21
+- Run 50869933792 publicou o Worker e transferiu o secret com sucesso, mas o smoke test funcional recebeu `chat_not_configured`. O teste detectou que a chave ainda não estava disponível para o runtime no momento da chamada.
+- Workflow corrigido para gravar `GEMINI_API_KEY` antes de executar `wrangler deploy`.
+- Run 50870207486 foi iniciado com a ordem corrigida; a execução foi interrompida/cancelada durante a etapa de smoke test quando commits posteriores atualizaram o timeout.
+- Foi adicionado timeout de 25 segundos à chamada externa Gemini e timeout de 40 segundos ao smoke test HTTP.
+- Run 50870468185 (workflow Worker run #15) está pendente na última consulta. O resultado funcional da conversa Gemini permanece **não confirmado** até conclusão desse run.
+- A interface GitHub Pages foi publicada com sucesso em run 50870041854; testes de projeto também passaram em run 50870041869 e 50870467992.
