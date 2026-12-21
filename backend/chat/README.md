@@ -1,43 +1,51 @@
 # Backend — TRADER NO LIVE
 
-Worker Cloudflare para chat e recebimento privado dos prints de partidas.
+Worker Cloudflare para chat e recebimento privado dos prints via Cloudinary.
 
-## Recursos implementados no código
+## Recursos no código
 
 - `POST /api/chat`: encaminha mensagens à OpenAI Responses API.
-- `POST /api/match-prints`: recebe de 1 a 8 imagens PNG/JPEG/WebP, até 8 MB por imagem e 25 MB por lote, valida a assinatura do arquivo e armazena no bucket R2 privado.
-- As imagens ficam marcadas como `pending_ocr`. **OCR, identificação de partidas e inclusão na lista monitorada ainda não estão implementados.**
+- `POST /api/match-prints`: recebe de 1 a 8 imagens PNG/JPEG/WebP, até 8 MB por imagem e 25 MB por lote, valida a assinatura do arquivo e envia ao Cloudinary como asset do tipo `authenticated`.
+- O backend retorna IDs dos assets, não URLs públicas. Os arquivos ficam marcados como `received_pending_ocr`.
+- **OCR, identificação de partidas e inclusão na lista monitorada ainda não estão implementados.**
 
-## Preparar o Cloudflare (uma vez)
+## Configuração do Worker
 
-No diretório `backend/chat`:
+O arquivo `wrangler.toml` não exige R2. Configure os segredos no Cloudflare Worker, nunca no GitHub nem no frontend:
 
-1. Instalar dependências: `npm install`.
-2. Criar o bucket R2: `npx wrangler r2 bucket create tnl-match-prints`.
-3. Configurar `OPENAI_API_KEY` como secret somente se for ativar o chat: `npx wrangler secret put OPENAI_API_KEY`.
-4. Conferir `ALLOWED_ORIGIN` em `wrangler.toml` para o domínio efetivo do painel.
-5. Publicar: `npx wrangler deploy`.
-6. Configurar o endpoint público no arquivo `dashboard/config.js`:
-   - `window.TNL_CHAT_API_URL = "https://SEU-WORKER.workers.dev/api/chat"`
-   - `window.TNL_UPLOAD_API_URL = "https://SEU-WORKER.workers.dev/api/match-prints"`
+- `CLOUDINARY_CLOUD_NAME`: nome da nuvem (identificado no console como `w6kaxefb`).
+- `CLOUDINARY_API_KEY`: chave da API.
+- `CLOUDINARY_API_SECRET`: segredo da API.
+- `OPENAI_API_KEY`: necessário somente para ativar o chat.
 
-O binding R2 definido em `wrangler.toml` exige que o bucket exista antes do deploy. O token OpenAI não é necessário para o upload, apenas para o chat.
+No terminal, no diretório `backend/chat`:
 
-## Endpoint de upload
+```bash
+npm install
+npx wrangler secret put CLOUDINARY_CLOUD_NAME
+npx wrangler secret put CLOUDINARY_API_KEY
+npx wrangler secret put CLOUDINARY_API_SECRET
+npx wrangler deploy
+```
 
-Envie um `multipart/form-data` com um campo `prints` repetido para cada imagem. O endpoint não aceita SVG, GIF, PDF ou arquivos que não tenham assinatura PNG/JPEG/WebP válida.
+Para o chat, configure também `OPENAI_API_KEY` como secret. O API Secret do Cloudinary deve ser inserido diretamente no prompt seguro do comando ou na seção Settings > Variables and Secrets do Worker. Nunca o envie por mensagem ou commit.
 
-Resposta de sucesso: HTTP 201 com IDs dos objetos, nomes, tamanhos e estado `received_pending_ocr`. Os objetos não têm URL pública; permanecem privados no R2.
+Após publicar, configure `dashboard/config.js` com a URL do Worker:
+
+```js
+window.TNL_CHAT_API_URL = "";
+window.TNL_UPLOAD_API_URL = "https://SEU-WORKER.workers.dev/api/match-prints";
+```
 
 ## Segurança e limites
 
-- CORS aceita apenas a origem configurada; CORS não é autenticação.
-- Upload é anônimo para permitir uso pelo painel público, mas limitado por IP pelo binding de rate limit, tamanho, quantidade e validação de assinatura.
-- Não existe URL pública para ler os arquivos. Próxima etapa deve criar fluxo autenticado de revisão/OCR e política de retenção/expurgo.
-- Antes de uso público amplo, adicionar Turnstile ou autenticação de operador, rate limit persistente, quotas e alertas de custo.
-- A chave OpenAI existe somente como secret no Worker.
-- O código envia `store:false` à Responses API; isso não substitui a revisão das políticas de retenção aplicáveis à conta/API.
+- O upload usa assinatura SHA-1 gerada no backend e assets Cloudinary do tipo `authenticated`.
+- Credenciais são variáveis secretas do Worker; não devem aparecer no GitHub nem no navegador.
+- CORS aceita somente a origem configurada; CORS não é autenticação.
+- Upload anônimo é limitado por IP, quantidade, tamanho e validação de assinatura. Antes de uso público amplo, adicionar Turnstile ou autenticação de operador, quotas e alertas de consumo.
+- Avaliar política de retenção e expurgo dos prints.
+- O endpoint não disponibiliza URL pública para os arquivos.
 
 ## Estado operacional
 
-O código de recebimento e armazenamento foi preparado. A função só estará ativa após criar o bucket R2 e publicar o Worker. OCR e identificação automática continuam pendentes.
+A integração com Cloudinary está implementada no código. Para funcionar de verdade, ainda é necessário configurar as três credenciais no Worker e publicar o Worker. OCR e identificação automática continuam pendentes.
