@@ -6,10 +6,6 @@ compatibility_date = "2026-12-21"
 OPENAI_MODEL = "gpt-6.3-astra"
 ALLOWED_ORIGIN = "https://villasamps.github.io"
 
-[[r2_buckets]]
-binding = "MATCH_PRINTS_BUCKET"
-bucket_name = "tnl-match-prints"
-
 [[ratelimits]]
 name = "CHAT_LIMITER"
 namespace_id = "1001"
