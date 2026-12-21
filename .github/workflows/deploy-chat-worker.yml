@@ -32,6 +32,10 @@ jobs:
         working-directory: backend/chat
         run: npm install
 
+      - name: Validate Worker build
+        working-directory: backend/chat
+        run: npm run check
+
       - name: Deploy existing Cloudflare Worker
         working-directory: backend/chat
         env:
