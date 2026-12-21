@@ -3,6 +3,7 @@ export interface Env {
   OPENAI_MODEL?: string;
   ALLOWED_ORIGIN: string;
   CHAT_BEARER_TOKEN?: string;
+  CHAT_LIMITER: { limit: (options: { key: string }) => Promise<{ success: boolean }> };
 }
 
 const SYSTEM_PROMPT = `Você é o assistente do laboratório TRADER NO LIVE.
@@ -49,6 +50,9 @@ export default {
     if (env.CHAT_BEARER_TOKEN && request.headers.get("Authorization") !== `Bearer ${env.CHAT_BEARER_TOKEN}`) {
       return json({ error: "unauthorized" }, 401);
     }
+    const clientKey = request.headers.get("cf-connecting-ip") || "unknown-client";
+    const rate = await env.CHAT_LIMITER.limit({ key: clientKey });
+    if (!rate.success) return new Response(JSON.stringify({ error: "rate_limited" }), { status: 429, headers: { ...cors, "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
 
     const length = Number(request.headers.get("content-length") || "0");
     if (length > 32000) return json({ error: "request_too_large" }, 413);
