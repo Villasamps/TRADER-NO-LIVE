@@ -31,7 +31,7 @@ const json = (data: unknown, status = 200, extraHeaders: Record<string, string> 
 function corsHeaders(origin: string, allowed: string) {
   return {
     "access-control-allow-origin": origin === allowed ? origin : "null",
-    "access-control-allow-methods": "POST, OPTIONS",
+    "access-control-allow-methods": "GET, POST, OPTIONS",
     "access-control-allow-headers": "content-type, authorization",
     "vary": "Origin"
   };
