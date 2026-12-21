@@ -79,6 +79,32 @@ A Fase 4 deve ser dividida em entregas verificáveis:
 - Validação temporal fora da amostra e paper trading antes de qualquer decisão de trading.
 - Nenhuma execução automática de apostas nesta fase.
 
+
+### 4.6 Integração do ChatGPT na aba Conversação — requisito priorizado
+
+**Solicitação do operador:** a aba Conversação do painel deve oferecer uma experiência real de chat com respostas do ChatGPT dentro do próprio TRADER NO LIVE, e não apenas registrar mensagens no armazenamento local do navegador.
+
+**Arquitetura prevista:**
+- Manter o frontend estático em `dashboard/`, substituindo o chat local por uma interface que envie mensagens a um backend autenticado.
+- O backend deverá chamar a OpenAI **Responses API**, recomendada para novas integrações, e devolver as respostas ao painel.
+- A chave da API ficará exclusivamente no servidor/gerenciador de segredos; nunca no HTML, JavaScript entregue ao navegador, repositório ou histórico do chat.
+- Implementar contexto de conversa com continuidade entre turnos, limites de tamanho, tratamento de erros, proteção contra abuso e registro mínimo de uso.
+- Fornecer ao assistente instruções persistentes do TRADER NO LIVE e acesso controlado aos documentos/metadados aprovados. Acesso a dados live só será habilitado quando a fonte estiver validada.
+- O assistente deve citar a proveniência dos dados do laboratório, separar observação, inferência e hipótese, respeitar a metodologia V1.0 congelada e manter o estado OBSERVAR. Não pode inventar eventos, odds, partidas, timestamps ou resultados.
+- O chat não terá permissão para executar apostas nem alterar limiares metodológicos.
+
+**Critérios de aceite:**
+1. Enviar mensagem pela aba Conversação e receber resposta real da API dentro do painel.
+2. Manter contexto de múltiplas mensagens e permitir iniciar nova conversa.
+3. Exibir estados de carregamento, erro, repetição segura e limites de uso.
+4. Confirmar que nenhuma credencial aparece no código-fonte público ou nas requisições do navegador.
+5. Testar respostas contra perguntas de metodologia e casos de dados ausentes, exigindo que o assistente declare quando não há evidência.
+6. Documentar custos, limites, retenção e controles de acesso antes de liberar o uso contínuo.
+
+**Dependência externa:** a API da OpenAI usa chave própria e seu consumo é faturado separadamente da assinatura ChatGPT, conforme a documentação oficial. A chave deverá ser criada e cadastrada como segredo no serviço de backend, nunca enviada pelo chat ou commitada no GitHub.
+
+**Estado:** requisito registrado e priorizado; ainda não implementado. O chat atual permanece apenas como registro local até que backend, credencial segura e integração sejam implantados e testados.
+
 ## 5. Conclusão
 
 A interface operacional assistida está implementada no repositório, mas sua publicação web falhou na etapa de configuração do GitHub Pages. A conexão de IA e o backend ainda não existem. A análise ao vivo com liquidação temporal rigorosa permanece bloqueada até a validação do feed. Não declarar a Fase 3 aprovada nem o sistema pronto para trading.
