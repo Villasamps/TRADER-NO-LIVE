@@ -126,7 +126,7 @@ Correções realizadas:
 ### Execuções hospedadas consultadas
 
 - Run 50715216205 — commit b7cd0bf929666b7adc2ed9f06b43374b79b38708 — conclusão success. Etapas do motor V1.0 e integração raiz concluídas.
-- Run 50715835281 — commit ef​​dc34c5963cfce052293cfd26067138e31caf0a — conclusão success.
+- Run 50715835281 — commit efdc34c5963cfce052293cfd26067138e31caf0a — conclusão success.
 - Run 50715841685 — commit bcf6dc215e40c4e9b389edb6304b5ca316c6e30b — conclusão success.
 
 As duas execuções posteriores consultadas são posteriores à atualização do README e à criação do .gitignore, mas anteriores ao relatório final e aos últimos aditivos documentais. A execução disparada pelo próprio commit do relatório deve ser consultada no Actions após o push. Não se atribui resultado a um commit antes de sua execução concluir.
