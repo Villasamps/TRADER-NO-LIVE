@@ -1,0 +1,60 @@
+"""5DollarFootballAPI read-only adapter. Requires TRADER_NO_LIVE_5DOLLAR_API_KEY."""
+import json, os
+from datetime import datetime, timezone
+from urllib.error import HTTPError, URLError
+from urllib.parse import urlencode
+from urllib.request import Request, urlopen
+from .base import NormalizedEvent, NormalizedSnapshot
+BASE_URL = "https://api.5dollarfootballapi.com/v1"
+class ProviderError(RuntimeError): pass
+class FiveDollarFootballProvider:
+    name = "5dollarfootballapi"
+    def __init__(self, api_key=None, timeout=15.0):
+        self.api_key = api_key or os.getenv("TRADER_NO_LIVE_5DOLLAR_API_KEY")
+        if not self.api_key:
+            raise ProviderError("Missing TRADER_NO_LIVE_5DOLLAR_API_KEY; create a free account at 5dollarfootballapi.com.")
+        self.timeout = timeout
+    def _get(self, path, params=None):
+        url = BASE_URL + path + (("?" + urlencode(params)) if params else "")
+        req = Request(url, headers={"Authorization": f"Bearer {self.api_key}", "Accept":"application/json", "User-Agent":"TRADER-NO-LIVE/phase2"})
+        try:
+            with urlopen(req, timeout=self.timeout) as r: data=json.loads(r.read().decode("utf-8"))
+        except HTTPError as e:
+            raise ProviderError(f"Provider HTTP {e.code}: {e.read().decode('utf-8','replace')[:500]}") from e
+        except (URLError, TimeoutError, json.JSONDecodeError) as e:
+            raise ProviderError(f"Provider request failed: {e}") from e
+        if not isinstance(data,dict) or data.get("success") != 1: raise ProviderError(f"Unsuccessful provider payload: {data}")
+        return data
+    def list_live_matches(self):
+        data=self._get("/fixtures", {"status":"live","per_page":"500","include":"odds,events,stats"}).get("data",[])
+        if not isinstance(data,list): raise ProviderError("Unexpected live fixtures response")
+        return data
+    def get_match(self, match_id):
+        data=self._get(f"/fixtures/{match_id}", {"include":"events,stats"}).get("data")
+        if not isinstance(data,dict): raise ProviderError("Unexpected fixture response")
+        return data
+    @staticmethod
+    def _now(): return datetime.now(timezone.utc).isoformat()
+    def normalize_snapshot(self, raw):
+        teams=raw.get("teams") or {}; h=teams.get("home") or {}; a=teams.get("away") or {}
+        goals=raw.get("goals") or {}; corners=raw.get("corners") or {}
+        odds=(raw.get("odds") or {}).get("1x2") or {}; opening=odds.get("opening") or {}
+        code=str(raw.get("status_code") or "")
+        period="first_half" if code in {"1H","first_half"} else "second_half" if code in {"2H","second_half"} else "halftime" if code in {"HT","halftime"} else None
+        minute=int(code) if code.isdigit() else raw.get("minute") if isinstance(raw.get("minute"),int) else None
+        return NormalizedSnapshot(self.name,str(raw.get("id","")),str(h.get("id")) if h.get("id") is not None else None,
+            str(a.get("id")) if a.get("id") is not None else None,str(h.get("name") or ""),str(a.get("name") or ""),
+            str(raw.get("status") or "unknown"),minute,period,goals.get("home"),goals.get("away"),corners.get("home"),corners.get("away"),
+            opening.get("home"),opening.get("draw"),opening.get("away"),odds.get("inplay"),raw.get("statistics") or {},self._now(),raw)
+    def normalize_events(self, match_id, events):
+        received=self._now(); out=[]; period=None
+        for i,e in enumerate(events):
+            if e.get("type")=="period_score":
+                period=e.get("period") or period; continue
+            minute=e.get("minute")
+            if not isinstance(minute,int): continue
+            event_period=period or ("first_half" if minute<=45 else "second_half")
+            out.append(NormalizedEvent(self.name,f"{match_id}:{e.get('type')}:{e.get('team')}:{minute}:{e.get('count',i)}",
+                str(match_id),str(e.get("type","unknown")),e.get("team"),event_period,minute,None,None,None,received,
+                "minute_only",e))
+        return out
