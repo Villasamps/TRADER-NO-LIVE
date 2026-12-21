@@ -125,7 +125,7 @@ A Fase 4 deve ser dividida em entregas verificáveis:
 - CORS não é autenticação. Rate limiting é uma proteção aproximada, não autenticação forte; antes de disponibilizar publicamente, adicionar autenticação adequada, limites de gasto/uso e monitoramento.
 - O modelo está configurado por variável `OPENAI_MODEL` (padrão inicial `gpt-6.3-astra`); deve ser confirmado como habilitado na organização API antes do deploy.
 
-**Arquivos principais:** `backend/chat/src/index.ts`, `backend/chat/wrangler.toml`, `backend/chat/package.json`, `backend/chat/README.md`, `.github/workflows/chat-backend-check.yml`, `dashboard/index.html`.
+**Arquivos principais:** `backend/chat/src/index.ts`, `backend/chat/wrangler.toml`, `backend/chat/package.json`, `backend/chat/README.md`, `.github/workflows/chat-backend-check.yml`, `dashboard/index.html` e `dashboard/config.js`.
 
 **Critério de conclusão:** somente marcar como integrado após deploy do Worker, configuração segura dos secrets/vars, URL inserida no frontend, CI aprovado e teste real de conversa de ida e volta. A metodologia e o motor científico permanecem inalterados.
 
