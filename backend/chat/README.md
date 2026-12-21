@@ -1,44 +1,43 @@
-# Backend de chat — TRADER NO LIVE
+# Backend — TRADER NO LIVE
 
-Backend inicial para conectar a aba Conversação à OpenAI Responses API.
+Worker Cloudflare para chat e recebimento privado dos prints de partidas.
 
-## Deploy (Cloudflare Workers)
+## Recursos implementados no código
 
-1. Criar um Worker no Cloudflare e conectar este diretório, ou publicar com Wrangler.
-2. Configurar secrets no Worker:
-   - `OPENAI_API_KEY`: chave de API OpenAI (não colocar no GitHub).
-   - Opcional: `CHAT_BEARER_TOKEN`: token de acesso do painel.
-3. Configurar vars:
-   - `ALLOWED_ORIGIN=https://villasamps.github.io`
-   - `OPENAI_MODEL=gpt-6.3-astra` (ajustar a um modelo habilitado no projeto de API).
-4. Fazer deploy e copiar a URL HTTPS do Worker.
-5. Definir no painel a URL do endpoint como `https://SEU-WORKER.workers.dev/api/chat`.
-6. Se usar `CHAT_BEARER_TOKEN`, o painel também precisa de um mecanismo seguro para obter esse token. Não embutir um segredo estático em um site público.
+- `POST /api/chat`: encaminha mensagens à OpenAI Responses API.
+- `POST /api/match-prints`: recebe de 1 a 8 imagens PNG/JPEG/WebP, até 8 MB por imagem e 25 MB por lote, valida a assinatura do arquivo e armazena no bucket R2 privado.
+- As imagens ficam marcadas como `pending_ocr`. **OCR, identificação de partidas e inclusão na lista monitorada ainda não estão implementados.**
 
-## Endpoint
+## Preparar o Cloudflare (uma vez)
 
-`POST /api/chat`
+No diretório `backend/chat`:
 
-```json
-{
-  "messages": [
-    {"role":"user","content":"Explique o estado do laboratório."}
-  ]
-}
-```
+1. Instalar dependências: `npm install`.
+2. Criar o bucket R2: `npx wrangler r2 bucket create tnl-match-prints`.
+3. Configurar `OPENAI_API_KEY` como secret somente se for ativar o chat: `npx wrangler secret put OPENAI_API_KEY`.
+4. Conferir `ALLOWED_ORIGIN` em `wrangler.toml` para o domínio efetivo do painel.
+5. Publicar: `npx wrangler deploy`.
+6. Configurar o endpoint público no arquivo `dashboard/config.js`:
+   - `window.TNL_CHAT_API_URL = "https://SEU-WORKER.workers.dev/api/chat"`
+   - `window.TNL_UPLOAD_API_URL = "https://SEU-WORKER.workers.dev/api/match-prints"`
 
-Resposta: `{"answer":"..."}`.
+O binding R2 definido em `wrangler.toml` exige que o bucket exista antes do deploy. O token OpenAI não é necessário para o upload, apenas para o chat.
+
+## Endpoint de upload
+
+Envie um `multipart/form-data` com um campo `prints` repetido para cada imagem. O endpoint não aceita SVG, GIF, PDF ou arquivos que não tenham assinatura PNG/JPEG/WebP válida.
+
+Resposta de sucesso: HTTP 201 com IDs dos objetos, nomes, tamanhos e estado `received_pending_ocr`. Os objetos não têm URL pública; permanecem privados no R2.
 
 ## Segurança e limites
 
+- CORS aceita apenas a origem configurada; CORS não é autenticação.
+- Upload é anônimo para permitir uso pelo painel público, mas limitado por IP pelo binding de rate limit, tamanho, quantidade e validação de assinatura.
+- Não existe URL pública para ler os arquivos. Próxima etapa deve criar fluxo autenticado de revisão/OCR e política de retenção/expurgo.
+- Antes de uso público amplo, adicionar Turnstile ou autenticação de operador, rate limit persistente, quotas e alertas de custo.
 - A chave OpenAI existe somente como secret no Worker.
-- CORS restringe a origem do painel; CORS não é autenticação e não impede clientes HTTP fora do navegador.
-- Sem token de usuário, o endpoint é publicamente invocável; antes de liberar publicamente, implementar autenticação real e rate limiting persistente (por exemplo, Durable Objects), quotas e alertas de custo.
-- Histórico limitado a 20 mensagens e 6.000 caracteres por mensagem; corpo máximo 32 KB.
-- `store:false` é enviado à Responses API. Isso não substitui a revisão das políticas de retenção aplicáveis à conta/API.
-- Nenhum acesso a dados live, ferramentas de aposta ou escrita no repositório é concedido ao modelo.
-- Não registrar chaves ou conteúdo sensível nos logs.
+- O código envia `store:false` à Responses API; isso não substitui a revisão das políticas de retenção aplicáveis à conta/API.
 
-## Estado
+## Estado operacional
 
-Código-base preparado. Ainda não implantado, pois exige conta Cloudflare, segredo OpenAI e URL do Worker.
+O código de recebimento e armazenamento foi preparado. A função só estará ativa após criar o bucket R2 e publicar o Worker. OCR e identificação automática continuam pendentes.
