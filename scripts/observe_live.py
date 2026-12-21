@@ -21,11 +21,13 @@ def canonical_hash(value):
 
 
 def event_identity(match_id, event):
-    # Provider examples expose no immutable event ID. This is a heuristic key only.
-    stable = {k: event.get(k) for k in ("type", "team", "count", "player_in", "player_out")}
-    if not any(v is not None for v in stable.values()):
-        stable = {"payload_sha256": canonical_hash(event)}
-    return str(match_id) + ":" + canonical_hash(stable)
+    # Prefer a provider event ID when present. Without one, use the full payload
+    # hash so two same-type/same-team corners are never merged accidentally.
+    provider_id = next((event.get(k) for k in ("id", "event_id", "uuid") if event.get(k) is not None), None)
+    identity = {"provider_event_id": str(provider_id)} if provider_id is not None else {
+        "payload_sha256": canonical_hash(event)
+    }
+    return str(match_id) + ":" + canonical_hash(identity)
 
 
 def append_jsonl(path, record):
