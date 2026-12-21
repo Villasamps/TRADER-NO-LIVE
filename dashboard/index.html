@@ -106,6 +106,46 @@ uploadButton?.addEventListener('click',async()=>{
  }catch(error){uploadStatus.textContent='Falha no envio: '+(error.message||'erro de conexão')+'. Confira se o Worker e o bucket R2 estão publicados.';}
  finally{uploadButton.textContent='Enviar prints';uploadButton.disabled=!selectedPrints.length||selectedPrints.length>8;}
 });
+const livePrintInput=document.getElementById('livePrints');
+const livePrintQueue=document.getElementById('livePrintQueue');
+const liveAnalyzeButton=document.getElementById('analyzeLivePrints');
+const liveStatus=document.getElementById('liveAnalysisStatus');
+const liveResult=document.getElementById('liveAnalysisResult');
+let liveFiles=[];
+function renderLiveFiles(){
+ liveAnalyzeButton.disabled=!liveFiles.length||liveFiles.length>8;
+ livePrintQueue.textContent=liveFiles.length?liveFiles.map((f,i)=>(i+1)+'. '+f.name+' ('+(f.size/1024).toFixed(0)+' KB)').join('\\n'):'Nenhum print selecionado.';
+}
+livePrintInput?.addEventListener('change',()=>{
+ const incoming=Array.from(livePrintInput.files||[]);
+ const keys=new Set(liveFiles.map(f=>f.name+'|'+f.size+'|'+f.lastModified));
+ incoming.forEach(f=>{const k=f.name+'|'+f.size+'|'+f.lastModified;if(!keys.has(k)){liveFiles.push(f);keys.add(k)}});
+ if(liveFiles.length>8)liveStatus.textContent='Limite de 8 imagens por análise.';
+ else liveStatus.textContent=liveFiles.length+' imagem(ns) selecionada(s).';
+ renderLiveFiles();livePrintInput.value='';
+});
+document.getElementById('clearLivePrints')?.addEventListener('click',()=>{
+ liveFiles=[];renderLiveFiles();liveResult.hidden=true;liveStatus.textContent='Seleção limpa.';
+});
+liveAnalyzeButton?.addEventListener('click',async()=>{
+ if(!liveFiles.length||liveFiles.length>8)return;
+ const total=liveFiles.reduce((n,f)=>n+f.size,0);
+ if(liveFiles.some(f=>f.size>8*1024*1024)||total>25*1024*1024){liveStatus.textContent='Limite: 8 MB por imagem e 25 MB por lote.';return;}
+ const endpoint=(window.TNL_CHAT_API_URL||'').replace(/\\/api\\/chat\\/?$/,'/api/analyze-prints');
+ if(!endpoint){liveStatus.textContent='Backend ainda não configurado.';return;}
+ const form=new FormData();liveFiles.forEach(f=>form.append('prints',f,f.name));
+ form.append('note',document.getElementById('liveOptionalNote').value.trim());
+ liveAnalyzeButton.disabled=true;liveStatus.textContent='Lendo os dados visíveis nas imagens...';liveResult.hidden=true;
+ try{
+  const response=await fetch(endpoint,{method:'POST',body:form});
+  const data=await response.json();
+  if(!response.ok)throw new Error(data.message||data.detail||data.error||('HTTP '+response.status));
+  liveResult.textContent=data.extracted||'Nenhum dado foi extraído.';
+  liveResult.hidden=false;
+  liveStatus.textContent='Leitura concluída. Confira os campos extraídos antes de qualquer uso; dados incertos não são confirmados.';
+ }catch(err){liveStatus.textContent='Não foi possível analisar: '+(err.message||'erro de conexão')+'. Verifique a configuração da chave de IA no Worker.';}
+ finally{liveAnalyzeButton.disabled=!liveFiles.length||liveFiles.length>8;}
+});
 let reportText='';
 document.getElementById('makeReport').onclick=()=>{const fields=[['Competição','league'],['Partida','match'],['Minuto observado','minute'],['Placar','score'],['Escanteios mandante','ch'],['Escanteios visitante','ca'],['Gols mandante','gh'],['Gols visitante','ga'],['Favorito de mercado','fav'],['Estado do favorito','state'],['Observações/fonte','notes']];reportText='TRADER NO LIVE — FICHA DE OBSERVAÇÃO\nData de registro: '+new Date().toISOString()+'\n\n'+fields.map(([n,id])=>n+': '+(val(id)||'Não informado')).join('\n')+'\n\nStatus: OBSERVAÇÃO MANUAL — não é liquidação temporal nem recomendação de entrada.';const el=document.getElementById('report');el.textContent=reportText;el.hidden=false};
 document.getElementById('copyReport').onclick=()=>{if(!reportText){alert('Gere a ficha primeiro.');return}navigator.clipboard?.writeText(reportText).then(()=>alert('Ficha copiada.')).catch(()=>alert('Não foi possível copiar automaticamente.'))};
