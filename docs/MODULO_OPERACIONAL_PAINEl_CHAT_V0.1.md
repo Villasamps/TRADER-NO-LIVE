@@ -1,7 +1,7 @@
 # Módulo Operacional — TRADER NO LIVE
 
 **Versão:** interface inicial 0.1  
-**Estado:** painel publicado; backend Gemini implantado; leitura por imagens implementada em validação funcional.  
+**Estado:** painel publicado; backend Cloudflare Workers AI implantado; chat validado em produção; leitura multimodal em validação automatizada e funcional.  
 **Metodologia:** V1.0 preservada e congelada. Estado de operação: OBSERVAR.
 
 ## Objetivo
@@ -17,7 +17,7 @@ Disponibilizar uma central de acesso ao laboratório com:
 - Exibe informações estáticas verificadas no README do repositório.
 - Abre as páginas existentes de workflows e documentação.
 - Permite navegar entre Painel, Conversação e Rotinas.
-- Conversação conectada ao Worker Cloudflare e Gemini API.
+- Conversação conectada ao Cloudflare Worker usando Cloudflare Workers AI.
 - Leitura direta de prints de partidas via `/api/analyze-prints`.
 - Leitura direta de prints de listas via `/api/identify-list`, com confirmação humana ainda pendente.
 
@@ -33,9 +33,9 @@ Disponibilizar uma central de acesso ao laboratório com:
 ## Arquitetura prevista para a próxima etapa
 
 1. **Frontend:** manter a interface web responsiva em `dashboard/index.html`.
-2. **API backend:** Worker Cloudflare publicado com Gemini para chat e leitura de imagens; ampliar endpoints controlados para status, partidas, eventos, análises e histórico.
+2. **API backend:** Worker Cloudflare publicado com Workers AI para chat e leitura de imagens; ampliar endpoints controlados para status, partidas, eventos, análises e histórico.
 3. **Dados:** integrar o adaptador de provedor existente e o ledger append-only; preservar proveniência e timestamps originais.
-4. **Chat:** Gemini API conectada no Worker. Próxima evolução: contexto documental aprovado, ferramentas limitadas e registro auditável. O chat não poderá inventar dados ausentes.
+4. **Chat:** Cloudflare Workers AI conectado no Worker. Próxima evolução: contexto documental aprovado, ferramentas limitadas e registro auditável. O chat não poderá inventar dados ausentes.
 5. **Persistência:** armazenar conversas, consultas e relatórios com separação entre dados observados, inferências e resultados calculados.
 6. **Segurança:** credenciais apenas em secrets/variáveis de ambiente no servidor; nunca no JavaScript do navegador.
 7. **Publicação:** hospedar frontend e backend em ambiente compatível com autenticação e variáveis seguras. GitHub Pages, isoladamente, não fornece backend nem protege chaves de API.
@@ -61,3 +61,14 @@ Cada comando deverá informar se foi executado, qual fonte utilizou, quando foi 
 - O painel distingue conectividade, cobertura, qualidade temporal e disponibilidade.
 - O chat identifica lacunas e cita a origem das informações.
 - Testes automatizados para endpoints, permissões, integridade dos eventos e auditoria.
+
+
+## Atualização técnica — 2026-12-21
+
+- Provedor de IA atual: Cloudflare Workers AI, modelo `@cf/google/gemma-4-26b-a4b-it`; não há chamada direta à Gemini API.
+- Chat em produção validado por smoke test HTTP 200 com resposta não vazia.
+- Endpoints `/api/identify-list` e `/api/analyze-prints` aceitam multipart com até 8 imagens; saídas exigem revisão humana.
+- O workflow de deploy inclui teste multimodal com PNG sintético para comprovar o transporte de imagem até o modelo. Esse teste técnico não comprova precisão de OCR em prints reais.
+- O painel foi alinhado aos endpoints atuais e não deve exibir instruções de configuração Gemini/OpenAI.
+- Ainda não há confirmação humana persistida de partidas, monitoramento iniciado a partir da lista, alertas Telegram ou histórico operacional persistente.
+- O endpoint legado `/api/match-prints` e a integração Cloudinary não fazem parte do fluxo atual de leitura direta e não bloqueiam o deploy.
