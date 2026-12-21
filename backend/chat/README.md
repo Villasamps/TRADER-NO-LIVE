@@ -1,26 +1,25 @@
 # Backend — TRADER NO LIVE
 
-Cloudflare Worker para conversação e leitura multimodal de imagens usando a Gemini API.
+Cloudflare Worker para conversação e leitura multimodal de imagens usando Cloudflare Workers AI (modelo Gemma 4 26B A4B).
 
 ## Endpoints implementados
 
-- `POST /api/chat`: recebe o histórico de mensagens e encaminha à Gemini API.
+- `POST /api/chat`: recebe o histórico de mensagens e encaminha ao modelo Gemma 4 hospedado no Cloudflare Workers AI.
 - `POST /api/analyze-prints`: lê de 1 a 8 prints de uma partida ao vivo e extrai somente estatísticas visíveis (placar, minuto, escanteios, chutes, posse e campos presentes). Campos ausentes/ilegíveis devem permanecer nulos ou ser listados como incertos.
 - `POST /api/identify-list`: lê de 1 a 8 prints de listas de jogos e extrai competição, mandante, visitante, data e horário. A saída é apenas uma lista candidata; a confirmação humana continua obrigatória antes de qualquer monitoramento.
-- `POST /api/match-prints`: endpoint legado de armazenamento privado Cloudinary. Não é necessário para os dois fluxos de leitura direta via Gemini e não deve ser usado como se já fizesse OCR.
+- `POST /api/match-prints`: endpoint legado de armazenamento privado Cloudinary. Não é necessário para os dois fluxos de leitura direta via Cloudflare Workers AI e não deve ser usado como se já fizesse OCR.
 
 ## Configuração
 
 O workflow `.github/workflows/deploy-chat-worker.yml` publica o Worker e transfere o segredo `GEMINI_API_KEY` do GitHub Actions para o Cloudflare usando as credenciais `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID`.
 
 Secrets exigidos no repositório GitHub:
-- `GEMINI_API_KEY`
 - `CLOUDFLARE_API_TOKEN`
 - `CLOUDFLARE_ACCOUNT_ID`
 
-Não colocar valores de secrets no código, arquivos públicos, prints ou mensagens. A chave Gemini deve permanecer como Secret.
+Não colocar valores de secrets no código, arquivos públicos, prints ou mensagens. As credenciais Cloudflare continuam como GitHub Secrets.
 
-Modelo configurado: `gemini-3.7-flash` em `wrangler.toml`. O modelo aceita texto e imagem na API GenerateContent; confirme limites e disponibilidade do plano gratuito no AI Studio.
+Modelo configurado: `@cf/google/gemma-4-26b-a4b-it`, via binding `AI` em `wrangler.toml`. O modelo aceita texto e imagens. Workers AI oferece cota gratuita de 10.000 Neurons por dia; o excedente pode exigir plano pago e cobrança.
 
 ## Limites e segurança
 
@@ -30,7 +29,7 @@ Modelo configurado: `gemini-3.7-flash` em `wrangler.toml`. O modelo aceita texto
 - Rate limit atual do Worker: 10 requisições por minuto por chave de cliente, compartilhado pela binding configurada.
 - A API não deve inventar campos ausentes. Saídas precisam de revisão humana.
 - A interface ainda não confirma partidas nem inicia monitoramento automaticamente.
-- A chave Gemini é enviada ao provedor apenas pelo backend; nunca deve estar no JavaScript do navegador.
+- A inferência ocorre pela binding interna `env.AI`; não há chave Gemini nem segredo de provedor de IA no navegador ou no Worker.
 
 ## Pendências
 
