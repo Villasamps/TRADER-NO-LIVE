@@ -45,7 +45,7 @@ function extensionFor(bytes: Uint8Array): { ext: string; type: string } | null {
 }
 
 async function callGemini(env: Env, contents: Array<Record<string, unknown>>, maxOutputTokens: number): Promise<{ ok: boolean; answer?: string; detail?: string }> {
-  const model = env.GEMINI_MODEL || "gemini-3.7-flash";
+  const model = env.GEMINI_MODEL || "gemini-3.8-flash";
   const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
     method: "POST",
     headers: { "x-goog-api-key": env.GEMINI_API_KEY, "content-type": "application/json" },
