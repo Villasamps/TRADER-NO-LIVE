@@ -1,0 +1,30 @@
+name: TRADER NO LIVE — Fase 3 live observation
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "7 */6 * * *"
+concurrency:
+  group: trader-no-live-phase3-observer
+  cancel-in-progress: false
+jobs:
+  observe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Poll live fixtures for a bounded observation window
+        env:
+          PYTHONPATH: ${{ github.workspace }}
+          TRADER_NO_LIVE_5DOLLAR_API_KEY: ${{ secrets.TRADER_NO_LIVE_5DOLLAR_API_KEY }}
+        run: python scripts/observe_live.py --cycles 65 --interval 300 --max-pages 3 --out live-observation
+      - name: Upload immutable observation package
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: trader-no-live-phase3-${{ github.run_id }}
+          path: live-observation/
+          if-no-files-found: warn
+          retention-days: 30
