@@ -25,7 +25,7 @@ execute operações. O estado operacional é OBSERVAR.`;
 const json = (data: unknown, status = 200, extraHeaders: Record<string, string> = {}) =>
   new Response(JSON.stringify(data), {
     status,
-    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", ...extraHeaders }
+    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "x-tnl-worker": "trader-no-live", ...extraHeaders }
   });
 
 function corsHeaders(origin: string, allowed: string) {
@@ -198,7 +198,7 @@ export default {
       catch { return json({ error: "upload_failed" }, 500, cors); }
     }
 
-    if (pathname !== "/api/chat") return json({ error: "not_found" }, 404, cors);
+    if (pathname !== "/api/chat") return json({ error: "not_found", path: pathname, method: request.method }, 404, cors);
     if (!env.GEMINI_API_KEY) return json({ error: "chat_not_configured" }, 503, cors);
     if (env.CHAT_BEARER_TOKEN && request.headers.get("Authorization") !== `Bearer ${env.CHAT_BEARER_TOKEN}`) {
       return json({ error: "unauthorized" }, 401, cors);
