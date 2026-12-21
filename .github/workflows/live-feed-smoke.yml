@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/live-feed-smoke.yml'
+      - 'scripts/check_live_feed.py'
+      - 'trader_no_live/providers/**'
 jobs:
   smoke:
     runs-on: ubuntu-latest
