@@ -97,13 +97,13 @@ uploadButton?.addEventListener('click',async()=>{
  const total=selectedPrints.reduce((n,file)=>n+file.size,0);
  if(selectedPrints.some(file=>file.size>8*1024*1024)||total>25*1024*1024){uploadStatus.textContent='Limite excedido: até 8 MB por imagem e 25 MB por lote.';return;}
  const form=new FormData();selectedPrints.forEach(file=>form.append('prints',file,file.name));
- uploadButton.disabled=true;uploadButton.textContent='Enviando...';uploadStatus.textContent='Enviando '+selectedPrints.length+' imagem(ns) ao armazenamento privado...';
+ uploadButton.disabled=true;uploadButton.textContent='Enviando...';uploadStatus.textContent='Lendo a lista de jogos com Gemini...';
  try{
   const response=await fetch(uploadEndpoint,{method:'POST',body:form});let data={};try{data=await response.json()}catch{}
   if(!response.ok)throw new Error(data.detail||data.error||('HTTP '+response.status));
   const ids=(data.items||[]).map(item=>item.id).join(', ');
-  uploadStatus.textContent='Envio concluído: '+(data.count||0)+' imagem(ns) recebida(s). IDs: '+ids+'. Estado: aguardando OCR. Os confrontos ainda não foram identificados nem adicionados ao monitoramento.';
- }catch(error){uploadStatus.textContent='Falha no envio: '+(error.message||'erro de conexão')+'. Confira se o Worker e o bucket R2 estão publicados.';}
+  uploadStatus.textContent='Leitura concluída. Partidas extraídas para conferência:\\n'+(data.extracted||'Nenhuma partida foi identificada.')+'\\n\\nConfirme os confrontos antes de qualquer monitoramento.';
+ }catch(error){uploadStatus.textContent='Falha no envio: '+(error.message||'erro de conexão')+'. Confira a publicação do Worker e a configuração da chave Gemini.';}
  finally{uploadButton.textContent='Enviar prints';uploadButton.disabled=!selectedPrints.length||selectedPrints.length>8;}
 });
 const livePrintInput=document.getElementById('livePrints');
@@ -157,7 +157,7 @@ function renderChat(){chatlog.innerHTML='';chatHistory.forEach(m=>{const d=docum
 try{chatHistory=JSON.parse(localStorage.getItem('tnl_chat_v2')||'[]');if(!Array.isArray(chatHistory))chatHistory=[];renderChat()}catch(e){chatHistory=[]}
 if(!CHAT_API_URL){chatStatus.textContent='Backend aguardando implantação/configuração.'}
 chatForm.onsubmit=async e=>{e.preventDefault();const text=chatInput.value.trim();if(!text)return;if(!CHAT_API_URL){chatStatus.textContent='Chat ainda não conectado: falta publicar o backend e configurar a URL.';return}
-chatHistory.push({role:'user',content:text});renderChat();chatInput.value='';sendChat.disabled=true;chatStatus.textContent='Consultando o ChatGPT...';
+chatHistory.push({role:'user',content:text});renderChat();chatInput.value='';sendChat.disabled=true;chatStatus.textContent='Consultando o Gemini...';
 try{const response=await fetch(CHAT_API_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({messages:chatHistory.slice(-20)})});const data=await response.json();if(!response.ok)throw new Error(data.detail||data.error||'Falha ao consultar o backend');if(typeof data.answer!=='string'||!data.answer.trim())throw new Error('Resposta vazia do backend');chatHistory.push({role:'assistant',content:data.answer});renderChat();chatStatus.textContent='Resposta recebida.'}
 catch(err){chatHistory.pop();renderChat();chatStatus.textContent='Erro: '+(err.message||'não foi possível conectar');}
 finally{sendChat.disabled=false;chatInput.focus()}}
