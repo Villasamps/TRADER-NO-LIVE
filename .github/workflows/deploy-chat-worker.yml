@@ -159,6 +159,25 @@ jobs:
           jq -e '.answer | type == "string" and length > 0' /tmp/chat-smoke.json >/dev/null || (echo "::error::Worker returned HTTP 200 without a non-empty answer."; head -c 2000 /tmp/chat-smoke.json; exit 1)
           echo "Cloudflare Workers AI chat smoke test passed with HTTP 200 and a non-empty answer."
 
+      - name: Smoke-test multimodal image analysis with a synthetic PNG
+        env:
+          WORKER_URL: https://trader-no-live.arretadoocell.workers.dev
+        run: |
+          python - <<'PY'
+          import struct, zlib
+          def chunk(kind, data):
+              return struct.pack('>I', len(data)) + kind + data + struct.pack('>I', zlib.crc32(kind + data) & 0xffffffff)
+          width, height = 48, 32
+          rows = b''.join(b'\\x00' + bytes([36, 112, 180]) * width for _ in range(height))
+          png = b'\\x89PNG\\r\\n\\x1a\\n' + chunk(b'IHDR', struct.pack('>2I5B', width, height, 8, 2, 0, 0, 0)) + chunk(b'IDAT', zlib.compress(rows)) + chunk(b'IEND', b'')
+          open('/tmp/tnl-vision-fixture.png', 'wb').write(png)
+          PY
+          code=$(curl --connect-timeout 10 --max-time 90 -sS -o /tmp/vision-smoke.json -w "%{http_code}" -X POST "$WORKER_URL/api/analyze-prints" -H "Origin: https://villasamps.github.io" -F "prints=@/tmp/tnl-vision-fixture.png;type=image/png" -F "note=Teste técnico de transporte multimodal. Descreva apenas o que for visível; se não houver texto legível, declare isso.")
+          echo "Multimodal image endpoint HTTP $code"
+          if [ "$code" != "200" ]; then cat /tmp/vision-smoke.json; exit 1; fi
+          jq -e '.ok == true and .status == "needs_human_review" and (.extracted | type == "string" and length > 0)' /tmp/vision-smoke.json >/dev/null || (cat /tmp/vision-smoke.json; exit 1)
+          echo "Workers AI accepted a PNG and returned a non-empty multimodal analysis."
+
       - name: Smoke-check list OCR endpoint validation
         env:
           WORKER_URL: https://trader-no-live.arretadoocell.workers.dev
