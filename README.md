@@ -47,6 +47,7 @@ O painel oferece leitura direta de prints de partidas e listas via Cloudflare Wo
 - [Observação live e validação temporal — Fase 3](docs/FASE3_OBSERVACAO_LIVE_VALIDACAO_TEMPORAL.md)
 - [Relatório final de auditoria estrutural](docs/RELATORIO_FINAL_AUDITORIA_ESTRUTURA.md)
 - [Aditivo de auditoria estrutural e correção de paginação — 21/12/2026](docs/ADITIVO_AUDITORIA_ESTRUTURAL_2026-12-21.md)
+- [Aditivo 2 — integridade temporal e segurança — 21/12/2026](docs/ADITIVO2_AUDITORIA_INTEGRIDADE_SEGURANCA_2026-12-21.md)
 - [Relatório histórico de testes do pacote fundador](tests/TEST_EXECUTION_REPORT.md)
 - [README do pacote fundador V1.0](release/TRADER_NO_LIVE_RELEASE_V1.0/README.md)
 
