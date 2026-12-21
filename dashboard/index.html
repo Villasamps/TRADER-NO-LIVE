@@ -20,7 +20,7 @@
 <section id="home" class="page on">
 <div class="hero"><div><div class="eyebrow">Central operacional · V1.0</div><h1>Encontre o momento.<br>Receba o sinal.</h1><p>Uma central para acompanhar jogos, investigar oportunidades em gols e escanteios e receber alertas com justificativa.</p><div class="actions"><button class="btn" type="button" onclick="document.querySelector('[data-page=analisar]').click()">Analisar uma partida →</button><a class="btn alt" href="https://github.com/Villasamps/TRADER-NO-LIVE/tree/main/docs" target="_blank" rel="noopener">Ver metodologia</a></div></div>
 <svg class="hero-art" viewBox="0 0 430 240" role="img" aria-label="Ilustração de campo de futebol com sinal de monitoramento"><defs><linearGradient id="field" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#1d765f"/><stop offset="1" stop-color="#103f42"/></linearGradient><linearGradient id="glow" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#64e5d2"/><stop offset="1" stop-color="#5aa7ff"/></linearGradient></defs><rect x="20" y="18" width="390" height="204" rx="20" fill="url(#field)" stroke="#68c9b4" stroke-opacity=".55" stroke-width="2"/><path d="M215 18V222M20 120H410M20 70H410M20 170H410" stroke="#b9f3df" stroke-opacity=".12"/><rect x="20" y="68" width="48" height="104" fill="none" stroke="#b9f3df" stroke-opacity=".65" stroke-width="2"/><rect x="362" y="68" width="48" height="104" fill="none" stroke="#b9f3df" stroke-opacity=".65" stroke-width="2"/><circle cx="215" cy="120" r="38" fill="none" stroke="#b9f3df" stroke-opacity=".65" stroke-width="2"/><circle cx="215" cy="120" r="3" fill="#b9f3df"/><path d="M95 148L147 130L183 141L235 94L279 108L334 67" fill="none" stroke="url(#glow)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g fill="#fff" stroke="#0c3941" stroke-width="2"><circle cx="95" cy="148" r="6"/><circle cx="147" cy="130" r="6"/><circle cx="183" cy="141" r="6"/><circle cx="235" cy="94" r="6"/><circle cx="279" cy="108" r="6"/></g><circle cx="334" cy="67" r="13" fill="#55dfd0" fill-opacity=".22"/><circle cx="334" cy="67" r="6" fill="#72f2db"/><rect x="276" y="156" width="106" height="40" rx="12" fill="#081c2c" stroke="#4a8b9a"/><circle cx="293" cy="176" r="4" fill="#55d6a0"/><text x="305" y="180" fill="#eafaff" font-size="11" font-family="system-ui">SINAL DETECTADO</text></svg></div>
-<div class="statusrow"><div class="status"><span class="dot"></span><div><b>Modo atual: OBSERVAR</b><small>Sem entradas automáticas</small></div></div><div class="status"><span class="dot blue"></span><div><b>Metodologia V1.0</b><small>Marcos 30' e 78' preservados</small></div></div><div class="status"><span class="dot green"></span><div><b>Painel publicado</b><small>Monitoramento automático em implantação</small></div></div></div>
+<div class="statusrow"><div class="status"><span class="dot"></span><div><b>Modo atual: OBSERVAR</b><small>Sem entradas automáticas</small></div></div><div class="status"><span class="dot blue"></span><div><b>Metodologia V1.0</b><small>Marcos 30' e 78' preservados</small></div></div><div class="status"><span class="dot green"></span><div><b>Painel publicado</b><small>Leitura de imagens disponível; monitoramento ainda não ativado</small></div></div></div>
 <div class="section-title"><h2>O que você pode fazer</h2><span>Dois caminhos principais</span></div><div class="featuregrid">
 <article class="feature"><div class="feature-icon">⌕</div><div><h3>Analisar uma partida</h3><p>Envie os prints das estatísticas. O sistema extrai os dados visíveis e sinaliza o que precisar de conferência.</p><button class="btn" type="button" onclick="document.querySelector('[data-page=analisar]').click()">Abrir análise</button></div></article>
 <article class="feature"><div class="feature-icon">◉</div><div><h3>Monitorar jogos do dia</h3><p>Envie sua lista de partidas para acompanhamento e alertas pelo Telegram. A coleta automática ainda está em implantação.</p><a class="btn alt" href="https://github.com/Villasamps/TRADER-NO-LIVE/blob/main/docs/FASE5_PESQUISA_DADOS_AO_VIVO_HOSPEDAGEM_TELEGRAM.md" target="_blank" rel="noopener">Ver plano de implantação</a></div></article></div>
@@ -36,9 +36,9 @@
 <input id="matchPrints" type="file" accept="image/*" multiple style="padding:12px">
 <p class="small" style="margin:9px 0">Você pode selecionar várias imagens. Prefira prints nítidos, com campeonato, equipes e horário visíveis.</p>
 <div id="printQueue" class="results" aria-live="polite">Nenhum print selecionado.</div>
-<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn" id="uploadPrints" type="button" disabled>Enviar prints</button><button class="btn alt" id="clearPrints" type="button">Limpar seleção</button></div>
-<div id="uploadStatus" class="results" role="status" aria-live="polite">Selecione as imagens para habilitar o envio. O armazenamento depende da publicação e configuração do backend.</div>
-<div class="warn">Após o envio, os arquivos ficam armazenados em bucket privado. OCR, identificação dos confrontos e inclusão na lista monitorada ainda serão implementados; o envio não significa que os jogos já estão monitorados.</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn" id="uploadPrints" type="button" disabled>Ler lista de jogos</button><button class="btn alt" id="clearPrints" type="button">Limpar seleção</button></div>
+<div id="uploadStatus" class="results" role="status" aria-live="polite">Selecione as imagens para habilitar o envio. A leitura usa o backend Cloudflare Workers AI.</div>
+<div class="warn">As imagens são enviadas diretamente ao Cloudflare Workers AI para leitura. O resultado é uma lista candidata e exige conferência humana. Nenhuma partida é adicionada ao monitoramento automaticamente.</div>
 </div></section>
 <section id="analisar" class="page"><div class="intro"><h1>Análise assistida por imagem</h1><p>Envie os prints das estatísticas da partida ao vivo. O sistema tentará identificar os dados visíveis; você não precisa digitar equipes nem estatísticas.</p></div>
 <div class="card">
@@ -47,14 +47,14 @@
 <p class="small" style="margin:9px 0">Envie até 8 imagens nítidas. Inclua, se disponíveis, placar, minuto, chutes, escanteios, gols e demais estatísticas.</p>
 <div id="livePrintQueue" class="results" aria-live="polite">Nenhum print selecionado.</div>
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn" id="analyzeLivePrints" type="button" disabled>Analisar imagens</button><button class="btn alt" id="clearLivePrints" type="button">Limpar seleção</button></div>
-<div id="liveAnalysisStatus" class="results" role="status" aria-live="polite">Aguardando imagens. A leitura automática será ativada quando a chave de IA estiver configurada no servidor.</div>
+<div id="liveAnalysisStatus" class="results" role="status" aria-live="polite">Aguardando imagens. A leitura usa Cloudflare Workers AI; os dados extraídos precisam de revisão humana.</div>
 <div class="field" style="margin-top:12px"><label>Observação opcional (somente se necessário)</label><textarea id="liveOptionalNote" rows="2" placeholder="Exceção ou detalhe que não aparece nos prints..."></textarea></div>
 <div id="liveAnalysisResult" class="results" hidden></div>
 </div>
 <div class="warn">A leitura não presume dados ausentes: valores ilegíveis serão marcados como não identificados e precisarão de confirmação. A análise respeita os marcos 30' e 78' e o modo OBSERVAR.</div></section>
 <section id="chat" class="page"><div class="intro"><h1>ChatGPT do laboratório</h1><p>Conversa assistida com contexto metodológico TRADER NO LIVE.</p></div>
-<div class="chat"><div class="chatlog" id="chatlog"><div class="msg">O chat integrado está preparado. A conexão será ativada quando o backend seguro for implantado e configurado.</div></div><form class="composer" id="chatForm"><input id="chatText" placeholder="Escreva sua mensagem..." autocomplete="off" maxlength="6000"><button class="btn" id="sendChat" type="submit">Enviar</button></form></div>
-<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn alt" id="newChat">Nova conversa</button><button class="btn alt" id="copyChat">Copiar conversa</button><span class="small" id="chatStatus" role="status">Backend aguardando configuração.</span></div><div class="warn" id="chatNotice">A chave da OpenAI nunca será colocada neste painel. O chat só responderá quando o backend estiver publicado e autenticado.</div></section>
+<div class="chat"><div class="chatlog" id="chatlog"><div class="msg">O chat integrado está preparado. Conectado ao backend Cloudflare Workers AI.</div></div><form class="composer" id="chatForm"><input id="chatText" placeholder="Escreva sua mensagem..." autocomplete="off" maxlength="6000"><button class="btn" id="sendChat" type="submit">Enviar</button></form></div>
+<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn alt" id="newChat">Nova conversa</button><button class="btn alt" id="copyChat">Copiar conversa</button><span class="small" id="chatStatus" role="status">Backend Cloudflare Workers AI.</span></div><div class="warn" id="chatNotice">A inferência é feita no Cloudflare Workers AI. Nenhuma chave de IA é exposta no navegador.</div></section>
 <section id="rotinas" class="page"><div class="intro"><h1>Rotinas e histórico</h1><p>Atalhos para as rotinas já existentes no repositório.</p></div><div class="card list">
 <div class="item"><div><b>Observação live — Fase 3</b><div class="small">Polling programado; não é streaming contínuo.</div></div><a class="tag" href="https://github.com/Villasamps/TRADER-NO-LIVE/actions/workflows/phase3-live-observation.yml" target="_blank">Ver execuções ↗</a></div>
 <div class="item"><div><b>Smoke test do provedor</b><div class="small">Teste de conectividade autenticada.</div></div><a class="tag" href="https://github.com/Villasamps/TRADER-NO-LIVE/actions/workflows/live-feed-smoke.yml" target="_blank">Ver execuções ↗</a></div>
@@ -97,13 +97,13 @@ uploadButton?.addEventListener('click',async()=>{
  const total=selectedPrints.reduce((n,file)=>n+file.size,0);
  if(selectedPrints.some(file=>file.size>8*1024*1024)||total>25*1024*1024){uploadStatus.textContent='Limite excedido: até 8 MB por imagem e 25 MB por lote.';return;}
  const form=new FormData();selectedPrints.forEach(file=>form.append('prints',file,file.name));
- uploadButton.disabled=true;uploadButton.textContent='Enviando...';uploadStatus.textContent='Lendo a lista de jogos com Gemini...';
+ uploadButton.disabled=true;uploadButton.textContent='Enviando...';uploadStatus.textContent='Lendo a lista de jogos com Cloudflare Workers AI...';
  try{
   const response=await fetch(uploadEndpoint,{method:'POST',body:form});let data={};try{data=await response.json()}catch{}
   if(!response.ok)throw new Error(data.detail||data.error||('HTTP '+response.status));
   uploadStatus.textContent='Leitura concluída. Partidas extraídas para conferência:\\n'+(data.extracted||'Nenhuma partida foi identificada.')+'\\n\\nConfirme os confrontos antes de qualquer monitoramento.';
- }catch(error){uploadStatus.textContent='Falha no envio: '+(error.message||'erro de conexão')+'. Confira a publicação do Worker e a configuração da chave Gemini.';}
- finally{uploadButton.textContent='Enviar prints';uploadButton.disabled=!selectedPrints.length||selectedPrints.length>8;}
+ }catch(error){uploadStatus.textContent='Falha no envio: '+(error.message||'erro de conexão')+'. Confira a publicação e a disponibilidade do Cloudflare Workers AI.';}
+ finally{uploadButton.textContent='Ler lista de jogos';uploadButton.disabled=!selectedPrints.length||selectedPrints.length>8;}
 });
 const livePrintInput=document.getElementById('livePrints');
 const livePrintQueue=document.getElementById('livePrintQueue');
@@ -142,7 +142,7 @@ liveAnalyzeButton?.addEventListener('click',async()=>{
   liveResult.textContent=data.extracted||'Nenhum dado foi extraído.';
   liveResult.hidden=false;
   liveStatus.textContent='Leitura concluída. Confira os campos extraídos antes de qualquer uso; dados incertos não são confirmados.';
- }catch(err){liveStatus.textContent='Não foi possível analisar: '+(err.message||'erro de conexão')+'. Verifique a configuração da chave de IA no Worker.';}
+ }catch(err){liveStatus.textContent='Não foi possível analisar: '+(err.message||'erro de conexão')+'. Verifique a disponibilidade do Cloudflare Workers AI.';}
  finally{liveAnalyzeButton.disabled=!liveFiles.length||liveFiles.length>8;}
 });
 const chatlog=document.getElementById('chatlog');
@@ -154,9 +154,9 @@ const CHAT_API_URL=window.TNL_CHAT_API_URL||'';
 let chatHistory=[];
 function renderChat(){chatlog.innerHTML='';chatHistory.forEach(m=>{const d=document.createElement('div');d.className='msg'+(m.role==='user'?' me':'');d.textContent=m.content;chatlog.appendChild(d)});chatlog.scrollTop=chatlog.scrollHeight;localStorage.setItem('tnl_chat_v2',JSON.stringify(chatHistory))}
 try{chatHistory=JSON.parse(localStorage.getItem('tnl_chat_v2')||'[]');if(!Array.isArray(chatHistory))chatHistory=[];renderChat()}catch(e){chatHistory=[]}
-if(!CHAT_API_URL){chatStatus.textContent='Backend aguardando implantação/configuração.'}
-chatForm.onsubmit=async e=>{e.preventDefault();const text=chatInput.value.trim();if(!text)return;if(!CHAT_API_URL){chatStatus.textContent='Chat ainda não conectado: falta publicar o backend e configurar a URL.';return}
-chatHistory.push({role:'user',content:text});renderChat();chatInput.value='';sendChat.disabled=true;chatStatus.textContent='Consultando o Gemini...';
+if(!CHAT_API_URL){chatStatus.textContent='Backend Cloudflare Workers AI.'}
+chatForm.onsubmit=async e=>{e.preventDefault();const text=chatInput.value.trim();if(!text)return;if(!CHAT_API_URL){chatStatus.textContent='Chat indisponível: confira a URL pública do backend.';return}
+chatHistory.push({role:'user',content:text});renderChat();chatInput.value='';sendChat.disabled=true;chatStatus.textContent='Consultando Cloudflare Workers AI...';
 try{const response=await fetch(CHAT_API_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({messages:chatHistory.slice(-20)})});const data=await response.json();if(!response.ok)throw new Error(data.detail||data.error||'Falha ao consultar o backend');if(typeof data.answer!=='string'||!data.answer.trim())throw new Error('Resposta vazia do backend');chatHistory.push({role:'assistant',content:data.answer});renderChat();chatStatus.textContent='Resposta recebida.'}
 catch(err){chatHistory.pop();renderChat();chatStatus.textContent='Erro: '+(err.message||'não foi possível conectar');}
 finally{sendChat.disabled=false;chatInput.focus()}}
