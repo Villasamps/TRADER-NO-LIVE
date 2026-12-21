@@ -1,66 +1,41 @@
 # Backend — TRADER NO LIVE
 
-Worker Cloudflare para chat e recebimento privado dos prints via Cloudinary.
+Cloudflare Worker para conversação e leitura multimodal de imagens usando a Gemini API.
 
-## Recursos no código
+## Endpoints implementados
 
-- `POST /api/chat`: encaminha mensagens à OpenAI Responses API.
-- `POST /api/match-prints`: recebe de 1 a 8 imagens PNG/JPEG/WebP, até 8 MB por imagem e 25 MB por lote, valida a assinatura do arquivo e envia ao Cloudinary como asset do tipo `authenticated`.
-- O backend retorna IDs dos assets, não URLs públicas. Os arquivos ficam marcados como `received_pending_ocr`.
-- **OCR, identificação de partidas e inclusão na lista monitorada ainda não estão implementados.**
+- `POST /api/chat`: recebe o histórico de mensagens e encaminha à Gemini API.
+- `POST /api/analyze-prints`: lê de 1 a 8 prints de uma partida ao vivo e extrai somente estatísticas visíveis (placar, minuto, escanteios, chutes, posse e campos presentes). Campos ausentes/ilegíveis devem permanecer nulos ou ser listados como incertos.
+- `POST /api/identify-list`: lê de 1 a 8 prints de listas de jogos e extrai competição, mandante, visitante, data e horário. A saída é apenas uma lista candidata; a confirmação humana continua obrigatória antes de qualquer monitoramento.
+- `POST /api/match-prints`: endpoint legado de armazenamento privado Cloudinary. Não é necessário para os dois fluxos de leitura direta via Gemini e não deve ser usado como se já fizesse OCR.
 
-## Publicar sem terminal, pelo painel Cloudflare
+## Configuração
 
-1. Entre no Cloudflare e abra **Workers & Pages** (menu Compute).
-2. Escolha **Create application** e depois a opção para conectar GitHub.
-3. Autorize o aplicativo Cloudflare GitHub, se solicitado.
-4. Selecione o repositório `Villasamps/TRADER-NO-LIVE`, branch `main`.
-5. Configure o **Root directory** como `backend/chat`.
-6. Deixe o **Build command** vazio e use o Deploy command padrão `npx wrangler deploy`.
-7. Confirme **Save and Deploy**. O nome do Worker deve ser `trader-no-live-chat`, conforme `wrangler.toml`.
-8. Depois da publicação, abra o Worker e entre em **Settings > Variables and Secrets**.
-9. Adicione como tipo **Secret** as três credenciais:
-   - `CLOUDINARY_CLOUD_NAME` = `w6kaxefb`
-   - `CLOUDINARY_API_KEY` = chave API exibida em Cloudinary > API Keys
-   - `CLOUDINARY_API_SECRET` = segredo API exibido em Cloudinary > API Keys
-10. Clique em **Deploy** para aplicar os segredos.
+O workflow `.github/workflows/deploy-chat-worker.yml` publica o Worker e transfere o segredo `GEMINI_API_KEY` do GitHub Actions para o Cloudflare usando as credenciais `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID`.
 
-**Nunca envie o API Secret pelo chat, print, e-mail ou GitHub.** Digite-o diretamente no campo secreto do painel Cloudflare. Não é necessário configurar R2 nem informar cartão para o caminho de armazenamento escolhido.
+Secrets exigidos no repositório GitHub:
+- `GEMINI_API_KEY`
+- `CLOUDFLARE_API_TOKEN`
+- `CLOUDFLARE_ACCOUNT_ID`
 
-Para ativar também o chat, será necessário adicionar separadamente `OPENAI_API_KEY` como Secret. Isso não é necessário para receber imagens.
+Não colocar valores de secrets no código, arquivos públicos, prints ou mensagens. A chave Gemini deve permanecer como Secret.
 
-## Configuração do painel após o deploy
+Modelo configurado: `gemini-3.7-flash` em `wrangler.toml`. O modelo aceita texto e imagem na API GenerateContent; confirme limites e disponibilidade do plano gratuito no AI Studio.
 
-Copie a URL `workers.dev` mostrada no Worker. Depois, configure `dashboard/config.js` no GitHub:
+## Limites e segurança
 
-```js
-window.TNL_CHAT_API_URL = "";
-window.TNL_UPLOAD_API_URL = "https://SEU-WORKER.workers.dev/api/match-prints";
-```
+- Os endpoints de imagem aceitam PNG, JPEG e WebP, até 8 MB por imagem, máximo de 8 imagens e 25 MB por lote.
+- O backend valida a assinatura real do arquivo, não confia apenas na extensão.
+- CORS restringe a origem do painel publicado; CORS não substitui autenticação.
+- Rate limit atual do Worker: 10 requisições por minuto por chave de cliente, compartilhado pela binding configurada.
+- A API não deve inventar campos ausentes. Saídas precisam de revisão humana.
+- A interface ainda não confirma partidas nem inicia monitoramento automaticamente.
+- A chave Gemini é enviada ao provedor apenas pelo backend; nunca deve estar no JavaScript do navegador.
 
-O endpoint de upload deve terminar exatamente em `/api/match-prints`. O domínio permitido pelo Worker já está definido como `https://villasamps.github.io`.
+## Pendências
 
-## Configuração via terminal (alternativa)
-
-No diretório `backend/chat`:
-
-```bash
-npm install
-npx wrangler secret put CLOUDINARY_CLOUD_NAME
-npx wrangler secret put CLOUDINARY_API_KEY
-npx wrangler secret put CLOUDINARY_API_SECRET
-npx wrangler deploy
-```
-
-## Segurança e limites
-
-- O upload usa assinatura SHA-1 gerada no backend e assets Cloudinary do tipo `authenticated`.
-- Credenciais são variáveis secretas do Worker; não devem aparecer no GitHub nem no frontend.
-- CORS aceita somente a origem configurada; CORS não é autenticação.
-- Upload anônimo é limitado por IP, quantidade, tamanho e validação de assinatura. Antes de uso público amplo, adicionar Turnstile ou autenticação de operador, quotas e alertas de consumo.
-- Avaliar política de retenção e expurgo dos prints.
-- O endpoint não disponibiliza URL pública para os arquivos.
-
-## Estado operacional
-
-A integração com Cloudinary está implementada no código. Para funcionar de verdade, ainda é necessário publicar o Worker, cadastrar os três secrets no painel e configurar a URL do Worker em `dashboard/config.js`. OCR e identificação automática continuam pendentes.
+- Teste real com print de lista e print de jogo ao vivo em dispositivo móvel.
+- Conferir a precisão da leitura em imagens reais e adicionar fixtures de teste sem dados pessoais.
+- Implementar tela para revisar/confirmar partidas extraídas e só então criar lista monitorada.
+- Implementar persistência/histórico de listas e integração com alertas Telegram.
+- Definir retenção e expurgo de dados, autenticação do operador e limites de consumo antes de uso público amplo.
