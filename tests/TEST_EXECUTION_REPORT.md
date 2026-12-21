@@ -1,45 +1,45 @@
-# Relatório de testes — implantação TRADER NO LIVE
+# Relatório de importação e testes — TRADER NO LIVE v1.0
 
-**Data da auditoria:** 2026-12-20  
+**Data:** 2026-12-20  
+**Repositório:** `Villasamps/TRADER-NO-LIVE` (privado)  
 **Branch:** `main`  
-**Resultado geral:** BLOQUEADO — pacote de código original indisponível para extração nesta sessão.
+**Pacote:** `TRADER_NO_LIVE_RELEASE_V1.0.zip`
 
-## Verificações executadas
+## Importação
 
-| Verificação | Resultado | Evidência |
-|---|---|---|
-| Acesso ao repositório privado | PASSOU | Integração autenticada como Villasamps, permissão push/admin |
-| Histórico de commits | PASSOU | Três commits recuperados pela API GitHub |
-| Árvore remota | PASSOU | Árvore recursiva da branch main consultada; 3 arquivos |
-| Leitura do README remoto | PASSOU | Conteúdo recuperado por fetch_file |
-| Leitura de PROJECT_STATUS remoto | PASSOU | Blob e caminho confirmados na árvore |
-| Localização do ZIP fundador no Library | PARCIAL | Arquivo listado anteriormente em /Trader no Live |
-| Extração do ZIP | BLOQUEADO | files.materialize recusou raw bytes: “This Project file does not have an authorized raw-byte materialization path”; files.read também falhou |
-| Inventário de arquivos internos do ZIP | NÃO EXECUTADO | Bytes do arquivo não disponíveis |
-| Testes unitários do projeto | NÃO EXECUTADOS | Código e diretório de testes originais ainda não foram importados |
-| Testes de integração/live | NÃO EXECUTADOS | Sem implementação/provedor live e credenciais de provedor |
+- Arquivo ZIP: 60.716 bytes.
+- Arquivos físicos no ZIP: **20**.
+- Tamanho descompactado: **72.770 bytes**.
+- Arquivos versionáveis importados: **18**.
+- Arquivos `__pycache__` excluídos do Git: **2** (cache gerado pelo Python; não é fonte do projeto).
+- Destino: `release/TRADER_NO_LIVE_RELEASE_V1.0/`.
+- Estrutura interna preservada, incluindo `.github/workflows`, `data/templates`, `docs`, `src`, `tests`, `trader_no_live` e os documentos DOCX/PDF.
+- Os documentos e README que já existiam na raiz do repositório foram preservados, sem sobrescrita.
 
-## Commits confirmados
+## Testes automatizados
 
-- `42b075aae3a1542c70cbcd4fba683dd7f1a27219` — criação de `README.md`.
-- `36c7ef2077a73b8688aa7323c3b1c481b46bb8f5` — criação de `docs/PROJECT_STATUS.md`.
-- `de0122116b07f0b066b8297477af83a7c64df656` — criação de `data/README.md`.
+Comando executado na raiz do pacote extraído:
 
-Os três commits foram recuperados pelo endpoint de commits; a árvore recursiva da branch `main` confirma os três arquivos e seus caminhos.
+```bash
+python -m unittest discover -s tests -v
+```
 
-## Testes pendentes e correções
+**Resultado: PASSOU — 5 testes, 0 falhas, código de saída 0.**
 
-Não foi possível identificar falhas de código porque nenhum código original foi extraído ou executado. Não se deve registrar “5 testes aprovados” como resultado desta execução: esse número consta no resumo executivo histórico, mas não foi reproduzido nesta implantação.
+| Teste | Resultado |
+|---|---|
+| `test_favorite_from_odds` | PASSOU |
+| `test_favorite_losing` | PASSOU |
+| `test_market_table_divergence` | PASSOU |
+| `test_missing_odds` | PASSOU |
+| `test_no_auto_entry` | PASSOU |
 
-Próxima ação técnica necessária: disponibilizar o arquivo `TRADER_NO_LIVE_RELEASE_V1.0.zip` como anexo direto da conversa (ou disponibilizar individualmente os arquivos extraídos). Após isso:
+O arquivo `requirements.txt` informa que o motor v1.0 utiliza somente a biblioteca padrão do Python; não foram necessárias dependências externas para esta execução.
 
-1. Inventariar os caminhos internos e comparar com os nomes já existentes.
-2. Publicar os originais preservando caminhos e conteúdo.
-3. Identificar o gerenciador de dependências e o comando de teste definido pelo projeto.
-4. Executar os testes unitários e registrar saída, versão do Python e dependências.
-5. Corrigir apenas após reproduzir falhas, mantendo as alterações em commits separados.
-6. Adicionar CI automatizado depois que o comando oficial de testes for conhecido.
+## Integração contínua
 
-## Limite operacional
+O workflow original veio dentro da pasta do pacote. Como o GitHub Actions só descobre workflows em `.github/workflows/` na raiz do repositório, foi adicionado um workflow na raiz que executa os mesmos testes dentro de `release/TRADER_NO_LIVE_RELEASE_V1.0`, em pushes e pull requests. O workflow remoto foi publicado, mas sua execução hospedada depende do próximo evento de push/PR; não declarar uma execução do GitHub Actions como concluída até que exista um run registrado.
 
-Nenhuma estratégia de aposta automática foi habilitada. A integração com provedores reais de dados live, eventos timestamped e odds in-play permanece pendente.
+## Limites que permanecem
+
+A aprovação dos cinco testes valida apenas os comportamentos cobertos pelo conjunto unitário. Não valida conexão com provedores externos, dados live, eventos timestamped, odds in-play executáveis, paper trading prolongado ou rentabilidade. Nenhuma execução automática de apostas foi habilitada.
