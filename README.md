@@ -43,3 +43,16 @@ Consulte [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md) para distinguir o mate
 ## Segurança e uso
 
 Ferramenta experimental, sem garantia de lucro. Não utilizar isoladamente para apostar dinheiro real. Nenhuma credencial, token ou segredo deve ser versionado neste repositório.
+
+
+## Estado real da implantação no GitHub
+
+**Auditoria de 20/12/2026:** três commits iniciais foram confirmados, e a árvore remota foi verificada. O relatório está em [tests/TEST_EXECUTION_REPORT.md](tests/TEST_EXECUTION_REPORT.md).
+
+- Documentação inicial e política de dados publicadas.
+- Pacote fundador ZIP localizado no Library, mas sua extração foi bloqueada pela indisponibilidade de acesso aos bytes nesta sessão.
+- Código-fonte e testes originais ainda não foram importados.
+- **Nenhum teste unitário foi executado nesta implantação.** O resumo histórico menciona cinco testes aprovados, mas esse resultado não foi reproduzido aqui.
+- Integração com dados live timestamped e odds in-play ainda não existe/foi validada.
+
+Para concluir a importação, anexar diretamente à conversa o arquivo original `TRADER_NO_LIVE_RELEASE_V1.0.zip` ou disponibilizar os arquivos extraídos. Não substituir arquivos existentes sem comparação.
