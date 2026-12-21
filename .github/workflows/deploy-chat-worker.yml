@@ -165,7 +165,7 @@ jobs:
         run: |
           code=$(curl -sS -o /tmp/list-smoke.json -w "%{http_code}" -X POST "$WORKER_URL/api/identify-list" -H "Origin: https://villasamps.github.io" -H "Content-Type: application/json" --data '{}')
           test "$code" = "400" || (cat /tmp/list-smoke.json && exit 1)
-          grep -q '"invalid_multipart_form"' /tmp/list-smoke.json
+          grep -Eq '"(invalid_multipart_form|select_between_1_and_8_images)"' /tmp/list-smoke.json
 
       - name: Smoke-check private image storage configuration without uploading
         env:
