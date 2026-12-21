@@ -14,17 +14,24 @@ class FiveDollarFootballProvider:
         if not self.api_key:
             raise ProviderError("Missing TRADER_NO_LIVE_5DOLLAR_API_KEY; create a free account at 5dollarfootballapi.com.")
         self.timeout = timeout
+        self.request_history = []
     def _get(self, path, params=None):
         url = BASE_URL + path + (("?" + urlencode(params)) if params else "")
         req = Request(url, headers={"Authorization": f"Bearer {self.api_key}", "Accept":"application/json", "User-Agent":"TRADER-NO-LIVE/phase2"})
         try:
-            with urlopen(req, timeout=self.timeout) as r: data=json.loads(r.read().decode("utf-8"))
+            with urlopen(req, timeout=self.timeout) as r:
+                http_status = r.status
+                data = json.loads(r.read().decode("utf-8"))
+            self.request_history.append({"path": path, "http_status": http_status, "success": True})
         except HTTPError as e:
+            self.request_history.append({"path": path, "http_status": e.code, "success": False})
             # Do not expose response bodies that could contain provider or account details.
             raise ProviderError(f"Provider HTTP {e.code}") from e
         except (URLError, TimeoutError, json.JSONDecodeError) as e:
+            self.request_history.append({"path": path, "http_status": None, "success": False, "error_type": type(e).__name__})
             raise ProviderError(f"Provider request failed: {type(e).__name__}") from e
-        if not isinstance(data,dict) or data.get("success") != 1: raise ProviderError("Unsuccessful provider payload")
+        if not isinstance(data,dict) or data.get("success") != 1:
+            raise ProviderError("Unsuccessful provider payload")
         return data
     def list_live_matches(self):
         # Free tier permits live fixture listing; batch odds require a paid plan.
