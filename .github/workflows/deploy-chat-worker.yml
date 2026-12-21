@@ -93,7 +93,7 @@ jobs:
           WORKER_URL: https://trader-no-live.arretadoocell.workers.dev
         run: |
           set +e
-          code=$(curl --connect-timeout 10 --max-time 40 --retry 2 --retry-all-errors --retry-delay 2 -sS -o /tmp/chat-smoke.json -w "%{http_code}" -X POST "$WORKER_URL/api/chat" -H "Origin: https://villasamps.github.io" -H "Content-Type: application/json" --data '{"messages":[{"role":"user","content":"Responda somente OK."}]}')
+          code=$(curl --connect-timeout 10 --max-time 40 --retry 2 --retry-all-errors --retry-delay 2 -sS -D /tmp/chat-headers.txt -o /tmp/chat-smoke.json -w "%{http_code}" -X POST "$WORKER_URL/api/chat" -H "Origin: https://villasamps.github.io" -H "Content-Type: application/json" --data '{"messages":[{"role":"user","content":"Responda somente OK."}]}')
           curl_exit=$?
           set -e
           if [ "$curl_exit" -ne 0 ]; then
@@ -101,7 +101,8 @@ jobs:
             exit 1
           fi
           if [ "$code" != "200" ]; then
-            echo "::error::Worker returned HTTP $code. Sanitized response follows:"
+            echo "::error::Worker returned HTTP $code. Response headers and sanitized body follow:"
+            grep -iE "^(HTTP/|content-type:|server:|cf-ray:|x-tnl-worker:)" /tmp/chat-headers.txt || true
             jq -c '{error, detail, message}' /tmp/chat-smoke.json 2>/dev/null || head -c 2000 /tmp/chat-smoke.json
             exit 1
           fi
