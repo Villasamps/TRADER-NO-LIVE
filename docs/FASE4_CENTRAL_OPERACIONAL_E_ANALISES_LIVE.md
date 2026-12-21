@@ -27,7 +27,7 @@ Execução observada:
 - Configuração GitHub Pages: falhou.
 - Upload/deploy: não executado.
 
-Portanto, o endereço público ainda não pode ser declarado ativo. O repositório está privado e a configuração/eligibilidade do GitHub Pages precisa ser verificada pelo proprietário.
+Portanto, o endereço público ainda não pode ser declarado ativo. O repositório está público (confirmado em 2026-12-21) e a conexão possui permissão administrativa sobre o repositório. Apesar disso, a etapa `actions/configure-pages@v5` retornou `Get Pages site failed` / `Not Found`. A seleção de Source = GitHub Actions na interface foi relatada como salva, mas o deploy ainda não foi confirmado.
 
 ## 3. Ação necessária para disponibilizar o link
 
@@ -42,7 +42,7 @@ No GitHub:
 Endereço esperado após publicação bem-sucedida:
 `https://villasamps.github.io/TRADER-NO-LIVE/`
 
-Se GitHub Pages não estiver disponível para este repositório privado/plano, será necessário escolher uma hospedagem compatível ou alterar a visibilidade do repositório deliberadamente. Não tornar o repositório público sem autorização explícita.
+A visibilidade pública já está confirmada; portanto, não é necessário alterar a visibilidade. A integração disponível consegue editar arquivos e consultar execuções, mas não expõe uma operação autorizada para criar/alterar diretamente o site Pages pelas configurações da API. A habilitação automática via `actions/configure-pages` pode exigir um token separado com permissões adequadas; não inserir nem compartilhar tokens no chat. Não declarar o endereço ativo até um run concluir build e deploy com sucesso.
 
 ## 4. Próxima fase — análise ao vivo
 
