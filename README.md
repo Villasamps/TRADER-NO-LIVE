@@ -7,6 +7,7 @@ Laboratório experimental de estudos, coleta e auditoria de dados de futebol e m
 ## Interface operacional
 - [Abrir painel inicial](dashboard/index.html)
 - [Escopo e arquitetura do módulo operacional e chat](docs/MODULO_OPERACIONAL_PAINEl_CHAT_V0.1.md)
+- [Backend ChatGPT — código e implantação](backend/chat/README.md)
 - [Fase 4 — Central operacional e preparação para análises ao vivo](docs/FASE4_CENTRAL_OPERACIONAL_E_ANALISES_LIVE.md)
 
 ## Metodologia congelada — V1.0
