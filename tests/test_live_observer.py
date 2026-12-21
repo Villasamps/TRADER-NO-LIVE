@@ -14,8 +14,8 @@ class LiveObserverTests(unittest.TestCase):
         self.assertEqual(second[2], [])
 
     def test_changed_payload_same_heuristic_key_is_a_revision(self):
-        a = {"type": "goal", "minute": 20, "team": "home", "count": 1}
-        b = {"type": "goal", "minute": 21, "team": "home", "count": 1}
+        a = {"id": "provider-e1", "type": "goal", "minute": 20, "team": "home", "count": 1}
+        b = {"id": "provider-e1", "type": "goal", "minute": 21, "team": "home", "count": 1}
         key_a, key_b = event_identity("7", a), event_identity("7", b)
         self.assertEqual(key_a, key_b)
         fixture_a = {"id": 7, "events": [a]}
@@ -40,6 +40,10 @@ class LiveObserverTests(unittest.TestCase):
         self.assertEqual(events[0]["time_precision"], "minute_only")
         self.assertIsNone(events[0]["event_timestamp_utc"])
 
+    def test_distinct_events_without_provider_ids_are_not_conflated(self):
+        a = {"type": "corner", "minute": 20, "team": "home"}
+        b = {"type": "corner", "minute": 21, "team": "home"}
+        self.assertNotEqual(event_identity("7", a), event_identity("7", b))
 
 if __name__ == "__main__":
     unittest.main()
