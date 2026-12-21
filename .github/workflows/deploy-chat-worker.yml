@@ -79,13 +79,21 @@ jobs:
         env:
           WORKER_URL: https://trader-no-live.arretadoocell.workers.dev
         run: |
-          code=$(curl --connect-timeout 10 --max-time 20 -sS -o /tmp/health.json -w "%{http_code}" "$WORKER_URL/health" -H "Origin: https://villasamps.github.io")
-          if [ "$code" != "200" ]; then
-            echo "::error::Worker health endpoint returned HTTP $code. Response body:"
+          ready=false
+          for attempt in $(seq 1 10); do
+            code=$(curl --connect-timeout 10 --max-time 20 -sS -o /tmp/health.json -w "%{http_code}" "$WORKER_URL/health" -H "Origin: https://villasamps.github.io") || code="000"
+            if [ "$code" = "200" ] && jq -e '.ok == true and .service == "trader-no-live" and .geminiConfigured == true' /tmp/health.json >/dev/null 2>&1; then
+              ready=true
+              break
+            fi
+            echo "Worker health not ready yet (attempt $attempt/10; HTTP $code)."
+            sleep 3
+          done
+          if [ "$ready" != "true" ]; then
+            echo "::error::Worker health did not confirm Gemini configuration after retries. Last response:"
             cat /tmp/health.json || true
             exit 1
           fi
-          jq -e '.ok == true and .service == "trader-no-live" and .geminiConfigured == true' /tmp/health.json >/dev/null || (echo "::error::Worker health response is invalid:"; cat /tmp/health.json; exit 1)
           echo "Worker health endpoint passed; Gemini secret is present."
 
       - name: Smoke-test real Gemini chat response
