@@ -4,7 +4,9 @@ export interface Env {
   ALLOWED_ORIGIN: string;
   CHAT_BEARER_TOKEN?: string;
   CHAT_LIMITER: { limit: (options: { key: string }) => Promise<{ success: boolean }> };
-  MATCH_PRINTS_BUCKET: R2Bucket;
+  CLOUDINARY_CLOUD_NAME: string;
+  CLOUDINARY_API_KEY: string;
+  CLOUDINARY_API_SECRET: string;
 }
 
 const SYSTEM_PROMPT = `Você é o assistente do laboratório TRADER NO LIVE.
@@ -42,8 +44,16 @@ function extensionFor(bytes: Uint8Array): { ext: string; type: string } | null {
   return null;
 }
 
+async function cloudinarySignature(params: Record<string, string>, apiSecret: string): Promise<string> {
+  const canonical = Object.keys(params).sort().map(key => key + "=" + params[key]).join("&") + apiSecret;
+  const digest = await crypto.subtle.digest("SHA-1", new TextEncoder().encode(canonical));
+  return Array.from(new Uint8Array(digest)).map(byte => byte.toString(16).padStart(2, "0")).join("");
+}
+
 async function uploadMatchPrints(request: Request, env: Env, cors: Record<string, string>): Promise<Response> {
-  if (!env.MATCH_PRINTS_BUCKET) return json({ error: "upload_storage_not_configured" }, 503, cors);
+  if (!env.CLOUDINARY_CLOUD_NAME || !env.CLOUDINARY_API_KEY || !env.CLOUDINARY_API_SECRET) {
+    return json({ error: "cloudinary_not_configured", message: "Credenciais do Cloudinary ainda não foram configuradas no Worker." }, 503, cors);
+  }
   const declaredLength = Number(request.headers.get("content-length") || "0");
   if (declaredLength > 26 * 1024 * 1024) return json({ error: "request_too_large", maxTotalBytes: 25 * 1024 * 1024 }, 413, cors);
 
@@ -53,31 +63,37 @@ async function uploadMatchPrints(request: Request, env: Env, cors: Record<string
 
   const files = form.getAll("prints").filter((entry): entry is File => entry instanceof File);
   if (files.length < 1 || files.length > 8) return json({ error: "select_between_1_and_8_images", maxFiles: 8 }, 400, cors);
-
   const totalBytes = files.reduce((sum, file) => sum + file.size, 0);
   if (totalBytes > 25 * 1024 * 1024) return json({ error: "request_too_large", maxTotalBytes: 25 * 1024 * 1024 }, 413, cors);
 
-  const uploaded: Array<{ id: string; fileName: string; size: number; contentType: string; status: string }> = [];
+  const uploaded: Array<{ id: string; fileName: string; size: number; status: string }> = [];
   for (const file of files) {
     if (file.size < 1 || file.size > 8 * 1024 * 1024) return json({ error: "each_image_must_be_under_8mb", fileName: file.name }, 413, cors);
     const bytes = new Uint8Array(await file.arrayBuffer());
     const detected = extensionFor(bytes);
     if (!detected) return json({ error: "unsupported_or_invalid_image", fileName: file.name, accepted: ["PNG", "JPEG", "WebP"] }, 415, cors);
-    const id = crypto.randomUUID();
-    const now = new Date();
-    const key = `match-prints/${now.getUTCFullYear()}/${String(now.getUTCMonth() + 1).padStart(2, "0")}/${id}.${detected.ext}`;
-    await env.MATCH_PRINTS_BUCKET.put(key, bytes, {
-      httpMetadata: { contentType: detected.type, cacheControl: "private, no-store" },
-      customMetadata: {
-        uploadId: id,
-        originalName: file.name.slice(0, 180),
-        uploadedAt: now.toISOString(),
-        processingStatus: "pending_ocr"
-      }
-    });
-    uploaded.push({ id, fileName: file.name.slice(0, 180), size: file.size, contentType: detected.type, status: "received_pending_ocr" });
+
+    const timestamp = Math.floor(Date.now() / 1000).toString();
+    const publicId = "tnl_match_prints/" + crypto.randomUUID();
+    const signatureParams = { folder: "tnl_match_prints", public_id: publicId.split("/").pop()!, timestamp, type: "authenticated" };
+    const signature = await cloudinarySignature(signatureParams, env.CLOUDINARY_API_SECRET);
+    const cloudForm = new FormData();
+    cloudForm.set("file", new Blob([bytes], { type: detected.type }), file.name.slice(0, 180));
+    cloudForm.set("api_key", env.CLOUDINARY_API_KEY);
+    cloudForm.set("timestamp", timestamp);
+    cloudForm.set("folder", signatureParams.folder);
+    cloudForm.set("public_id", signatureParams.public_id);
+    cloudForm.set("type", "authenticated");
+    cloudForm.set("signature", signature);
+
+    const cloudResponse = await fetch("https://api.cloudinary.com/v1_1/" + encodeURIComponent(env.CLOUDINARY_CLOUD_NAME) + "/image/upload", { method: "POST", body: cloudForm });
+    const cloudData = await cloudResponse.json() as { public_id?: string; asset_id?: string; error?: { message?: string } };
+    if (!cloudResponse.ok || !cloudData.public_id) {
+      return json({ error: "cloudinary_upload_failed", detail: cloudData.error?.message || "O provedor recusou o arquivo." }, 502, cors);
+    }
+    uploaded.push({ id: cloudData.asset_id || cloudData.public_id, fileName: file.name.slice(0, 180), size: file.size, status: "received_pending_ocr" });
   }
-  return json({ ok: true, count: uploaded.length, totalBytes, items: uploaded, message: "Imagens recebidas e armazenadas. A leitura OCR e a identificação das partidas ainda não estão ativadas." }, 201, cors);
+  return json({ ok: true, count: uploaded.length, totalBytes, items: uploaded, message: "Imagens recebidas no Cloudinary em modo autenticado. OCR e identificação das partidas ainda não estão ativados." }, 201, cors);
 }
 
 export default {
@@ -90,8 +106,8 @@ export default {
     if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405, cors);
 
     const pathname = new URL(request.url).pathname;
+    const clientKey = request.headers.get("cf-connecting-ip") || "unknown-client";
     if (pathname === "/api/match-prints") {
-      const clientKey = request.headers.get("cf-connecting-ip") || "unknown-client";
       const rate = await env.CHAT_LIMITER.limit({ key: `upload:${clientKey}` });
       if (!rate.success) return json({ error: "rate_limited" }, 429, cors);
       try { return await uploadMatchPrints(request, env, cors); }
@@ -103,7 +119,6 @@ export default {
     if (env.CHAT_BEARER_TOKEN && request.headers.get("Authorization") !== `Bearer ${env.CHAT_BEARER_TOKEN}`) {
       return json({ error: "unauthorized" }, 401, cors);
     }
-    const clientKey = request.headers.get("cf-connecting-ip") || "unknown-client";
     const rate = await env.CHAT_LIMITER.limit({ key: `chat:${clientKey}` });
     if (!rate.success) return json({ error: "rate_limited" }, 429, cors);
     const length = Number(request.headers.get("content-length") || "0");
