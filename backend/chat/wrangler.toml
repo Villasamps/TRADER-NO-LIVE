@@ -5,3 +5,11 @@ compatibility_date = "2026-12-21"
 [vars]
 OPENAI_MODEL = "gpt-6.3-astra"
 ALLOWED_ORIGIN = "https://villasamps.github.io"
+
+[[ratelimits]]
+name = "CHAT_LIMITER"
+namespace_id = "1001"
+
+  [ratelimits.simple]
+  limit = 10
+  period = 60
