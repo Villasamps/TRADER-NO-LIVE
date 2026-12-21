@@ -22,7 +22,7 @@ A documentação de `GET /v1/fixtures` declara que:
 
 ## Auditoria de alterações e identidade
 
-O exemplo público não documenta um identificador imutável de evento. O coletor usa uma chave heurística derivada de partida, tipo, equipe e campos auxiliares disponíveis; ela serve para comparar observações, não para afirmar identidade perfeita. Se a mesma chave reaparece com payload idêntico, é marcada como repetição; se o hash muda, é registrada revisão de payload. Se um evento some da timeline seguinte, registra-se `not_seen_in_this_complete_poll` e `provider_retraction_confirmed=false`. Ausência isolada nunca é rotulada como retração confirmada. Retração só poderá ser confirmada se o provedor expuser sinal explícito ou se a semântica do endpoint for validada por payloads reais.
+O exemplo público não documenta um identificador imutável de evento. O coletor prioriza ID explícito do fornecedor quando presente; sem ID, usa o hash do payload integral para evitar fundir dois eventos distintos de mesmo tipo/equipe. Se o mesmo ID reaparece com payload alterado, registra revisão. Sem ID estável, uma alteração de payload será tratada conservadoramente como desaparecimento + novo evento, não como revisão comprovada. Se um evento some da timeline seguinte, registra-se `not_seen_in_this_complete_poll` e `provider_retraction_confirmed=false`. Ausência isolada nunca é rotulada como retração confirmada. Retração só poderá ser confirmada se o provedor expuser sinal explícito ou se a semântica do endpoint for validada por payloads reais.
 
 ## Snapshots, marcos e prevenção de leakage
 
