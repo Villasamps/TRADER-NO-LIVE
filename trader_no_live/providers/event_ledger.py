@@ -18,7 +18,7 @@ class EventLedger:
         record = {"provider": provider, "provider_event_id": provider_event_id,
                   "status": status, "payload": payload}
         with self.path.open("a", encoding="utf-8") as stream:
-            stream.write(json.dumps(record, ensure_ascii=False, sort_keys=True) + "\\n")
+            stream.write(json.dumps(record, ensure_ascii=False, sort_keys=True) + "\n")
         return record
 
     def current_events(self):
