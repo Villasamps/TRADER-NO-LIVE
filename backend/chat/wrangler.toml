@@ -1,4 +1,4 @@
-name = "trader-no-live-chat"
+name = "trader-no-live"
 main = "src/index.ts"
 compatibility_date = "2026-12-21"
 
