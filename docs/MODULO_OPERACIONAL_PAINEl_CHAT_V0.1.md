@@ -1,7 +1,7 @@
 # Módulo Operacional — TRADER NO LIVE
 
 **Versão:** interface inicial 0.1  
-**Estado:** protótipo de navegação publicado; backend operacional pendente.  
+**Estado:** painel publicado; backend Gemini implantado; leitura por imagens implementada em validação funcional.  
 **Metodologia:** V1.0 preservada e congelada. Estado de operação: OBSERVAR.
 
 ## Objetivo
@@ -17,22 +17,25 @@ Disponibilizar uma central de acesso ao laboratório com:
 - Exibe informações estáticas verificadas no README do repositório.
 - Abre as páginas existentes de workflows e documentação.
 - Permite navegar entre Painel, Conversação e Rotinas.
-- Apresenta explicitamente que a conversa ainda não está conectada a um backend.
+- Conversação conectada ao Worker Cloudflare e Gemini API.
+- Leitura direta de prints de partidas via `/api/analyze-prints`.
+- Leitura direta de prints de listas via `/api/identify-list`, com confirmação humana ainda pendente.
 
 ## O que ainda não faz
 
 - Não consulta partidas nem odds em tempo real.
 - Não lê automaticamente os artefatos ou resultados dos workflows.
-- Não envia mensagens a um modelo de IA.
+- Não confirma automaticamente partidas extraídas nem inicia monitoramento a partir da lista.
+- Não possui autenticação robusta do operador; CORS e rate limit não substituem autenticação.
 - Não executa análises, previsões, apostas ou ordens.
 - Não substitui o motor científico nem altera seus parâmetros.
 
 ## Arquitetura prevista para a próxima etapa
 
 1. **Frontend:** manter a interface web responsiva em `dashboard/index.html`.
-2. **API backend:** criar serviço Python com autenticação e endpoints controlados para status, partidas, eventos, análises e histórico.
+2. **API backend:** Worker Cloudflare publicado com Gemini para chat e leitura de imagens; ampliar endpoints controlados para status, partidas, eventos, análises e histórico.
 3. **Dados:** integrar o adaptador de provedor existente e o ledger append-only; preservar proveniência e timestamps originais.
-4. **Chat:** conectar um serviço de IA com contexto documental aprovado, ferramentas limitadas e registro auditável. O chat não poderá inventar dados ausentes.
+4. **Chat:** Gemini API conectada no Worker. Próxima evolução: contexto documental aprovado, ferramentas limitadas e registro auditável. O chat não poderá inventar dados ausentes.
 5. **Persistência:** armazenar conversas, consultas e relatórios com separação entre dados observados, inferências e resultados calculados.
 6. **Segurança:** credenciais apenas em secrets/variáveis de ambiente no servidor; nunca no JavaScript do navegador.
 7. **Publicação:** hospedar frontend e backend em ambiente compatível com autenticação e variáveis seguras. GitHub Pages, isoladamente, não fornece backend nem protege chaves de API.
