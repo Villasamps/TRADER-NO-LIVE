@@ -50,4 +50,29 @@ class ProviderAdapterTests(unittest.TestCase):
   with self.assertRaises(ValueError):
    self.p.list_window_fixtures(start_time=200, end_time=100)
 
+ def test_live_list_refuses_silent_truncation(self):
+  self.p._get = lambda path, params: {"data":[{"id":params["page"]}],
+                                      "pagination":{"has_more":True}}
+  with self.assertRaisesRegex(ProviderError, "incomplete"):
+   self.p.list_live_matches(max_pages=2)
+
+ def test_live_list_paginates_until_complete(self):
+  responses = [
+   {"data":[{"id":1}],"pagination":{"has_more":True}},
+   {"data":[{"id":2}],"pagination":{"has_more":False}},
+  ]
+  self.p._get = lambda path, params: responses.pop(0)
+  self.assertEqual([x["id"] for x in self.p.list_live_matches(max_pages=2)], [1, 2])
+
+ def test_event_period_is_not_guessed_from_minute_alone(self):
+  events = self.p.normalize_events("123", [{"type":"corner","minute":48,"team":"home"}])
+  self.assertIsNone(events[0].period)
+
+ def test_event_period_uses_explicit_period_marker(self):
+  events = self.p.normalize_events("123", [
+   {"type":"period_score","period":"first_half"},
+   {"type":"corner","minute":45,"team":"home"}
+  ])
+  self.assertEqual(events[0].period, "first_half")
+
 if __name__=="__main__": unittest.main()
