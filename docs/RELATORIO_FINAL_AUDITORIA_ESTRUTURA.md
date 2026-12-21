@@ -8,7 +8,7 @@
 
 ## 1. Conclusão executiva
 
-A estrutura está organizada e o pacote fundador V1.0 permanece preservado. A documentação raiz foi corrigida para refletir o estado atual; foi criado .gitignore na raiz; os testes automatizados mais recentes consultados passaram. A integração autenticada básica foi comprovada, mas a observação live ainda não concluiu e a qualidade temporal de eventos não está validada.
+A estrutura está organizada e o pacote fundador V1.0 permanece preservado. A documentação raiz foi corrigida para refletir o estado atual; foi criado .gitignore na raiz; os testes automatizados mais recentes consultados passaram. A primeira sessão de observação live concluiu 65 consultas HTTP 200, mas retornou zero partidas live e zero eventos. Uma segunda sessão agendada iniciou e permanece em andamento na última consulta. A qualidade temporal de eventos não está validada.
 
 **Estado geral: APROVADO COM PENDÊNCIAS EXTERNAS.** Não há base para declarar o sistema pronto para trading ou para entradas automáticas. A metodologia V1.0 permanece congelada e a saída operacional continua OBSERVAR.
 
@@ -147,10 +147,9 @@ Workflows conferidos:
 2. .github/workflows/live-feed-smoke.yml — smoke test autenticado manual e em push dos arquivos relevantes.
 3. .github/workflows/phase3-live-observation.yml — workflow_dispatch, agenda a cada seis horas, inicia uma sessão limitada de polling e envia artefatos com retenção de 30 dias.
 
-A primeira sessão da Fase 3 está registrada como run 50715216228, commit b7cd0bf929666b7adc2ed9f06b43374b79b38708. Na consulta desta auditoria, o job ainda estava in_progress, no passo de polling. Por isso:
-- Não há resultado final da sessão para declarar.
-- Não há artefato concluído listado na API de artifacts.
-- Não se declara que a observação live já foi validada.
+A primeira sessão da Fase 3 (run 50715216228, commit b7cd0bf929666b7adc2ed9f06b43374b79b38708) concluiu com `success` em 2026-12-21T07:55:09Z. Foram executados 65 polls e 65 requisições HTTP 200; os cabeçalhos indicaram limite de 60/hora e saldo restante entre 43 e 59, distribuído em seis janelas de reset. Resultado esportivo: zero fixtures live, zero competições, zero eventos e zero mudanças. O artefato privado `trader-no-live-phase3-50715216228` foi baixado e inspecionado: contém apenas `summary.json`, sem snapshots/eventos porque não houve fixtures. O SHA-256 local do ZIP foi conferido e coincide com o digest do GitHub (`38d5beb0f1dc0c6beec4cadfcd18b7126a7abae8e82683a8db2dee2f492fdb8d`). Portanto, a execução técnica do polling e a integridade do pacote foram comprovadas, mas cobertura de partidas/eventos e timestamps não foram validados.
+
+A execução agendada seguinte (run 50750135012), iniciada em 2026-12-21T07:18:54Z no commit `7608b5655fbcb301c9d35664552fc28688b55593`, foi confirmada com evento `schedule`; na última consulta, permanecia em polling e ainda não possuía artefato. Isso comprova que o gatilho agendado iniciou uma sessão, mas não que ela já concluiu.
 
 O agendamento do Actions é periódico, não streaming garantido. A sessão de polling é limitada e depende da disponibilidade/cota do fornecedor.
 
@@ -187,11 +186,11 @@ A revisão identificou que a antiga chave heurística podia agrupar dois eventos
 
 ### Dependem de evidência externa ou de coleta concluída
 
-1. Concluir run 50715216228 e inspecionar o artefato privado resultante.
-2. Observar partidas live reais em diferentes competições e comprovar eventos individuais de gols/escanteios.
+1. Acompanhar e inspecionar o artefato da sessão agendada run 50750135012 quando concluir.
+2. Observar partidas live reais em diferentes competições e comprovar eventos individuais de gols/escanteios; a primeira sessão teve zero partidas.
 3. Confirmar ID imutável do evento, correções/retrações e semântica de acréscimos.
 4. Comprovar timestamp UTC individual com precisão suficiente para reconstrução estrita de 30:00 e 78:00. Minuto inteiro não atende.
-5. Medir paginação real, cobertura e limites do plano gratuito em uma amostra suficiente; a amostra anterior de duas fixtures agendadas não prova cobertura completa.
+5. Medir paginação real com `has_more=true` e cobertura em uma amostra suficiente; a primeira sessão fez uma requisição por poll e não retornou fixtures, portanto não testou paginação real.
 6. Executar/consultar Secret Scanning nativo do GitHub e, se disponível, verificação de histórico completo fora dos 12 diffs inspecionados.
 7. Comparar SHA-256 de DOCX/PDF/ZIP contra arquivos-fonte externos, se disponíveis.
 8. Monitorar a compatibilidade futura das actions do runner, devido ao aviso Node.js 20/24.
@@ -213,10 +212,10 @@ Nenhuma dessas pendências autoriza alterar o protocolo científico. O motor per
 | 3. Documentação versus código | **CONCLUÍDO E COMPROVADO** | Divergências do README/status corrigidas e histórico preservado. |
 | 4. Duplicados/temporários | **CONCLUÍDO E COMPROVADO** | Nenhum temporário óbvio; ZIP + release expandido são cópias intencionais. |
 | 5. Testes automatizados | **CONCLUÍDO E COMPROVADO** | 20 testes em duas suítes; execuções hospedadas citadas passaram; a execução do último commit de código deve concluir. Execução do commit final do relatório deve ser consultada após o push. |
-| 6. GitHub Actions | **CONCLUÍDO E COMPROVADO** | Três workflows conferidos; falhas antigas identificadas e causas corrigidas; sessão live atual ainda em andamento. |
+| 6. GitHub Actions | **PARCIALMENTE COMPROVADO** | Três workflows conferidos; primeira sessão concluiu 65 polls HTTP 200; execução agendada seguinte iniciou; a primeira não encontrou partidas live. |
 | 7. Segurança/credenciais | **DEPENDENTE DE VERIFICAÇÃO EXTERNA** | Nenhum segredo detectado nos arquivos/diffs inspecionados; Secret Scanning/histórico integral não acessível nesta auditoria. |
 | 8. README | **CONCLUÍDO E COMPROVADO** | Atualizado com estrutura e estado real. |
-| 9. Registros/histórico | **CONCLUÍDO E COMPROVADO** | Histórico Git e documentos preservados; artefato da sessão live ainda não concluído. |
+| 9. Registros/histórico | **CONCLUÍDO E COMPROVADO** | Histórico Git e documentos preservados; artefato da primeira sessão baixado, conteúdo e digest conferidos. |
 | 10. Pendências técnicas/documentais | **PENDENTE DE CORREÇÃO** | Timestamp individual, acréscimos, IDs/retrações e validação empírica seguem sem evidência. |
 
 **Parecer final:** a organização e a integridade documental/código estão aprovadas para continuidade do laboratório. A prontidão temporal do feed, a cobertura esportiva completa e a auditoria nativa de segredos não estão aprovadas por falta de evidência externa. Não ativar trading ou entradas automáticas.
