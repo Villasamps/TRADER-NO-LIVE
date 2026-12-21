@@ -120,8 +120,8 @@ Correções realizadas:
 ### Organização das suítes
 
 - Pacote fundador: 5 testes em release/TRADER_NO_LIVE_RELEASE_V1.0/tests.
-- Integração raiz: 14 testes em tests/ (5 do adaptador, 5 de integridade temporal e 4 do observador).
-- Total: 19 testes distribuídos em duas suítes independentes.
+- Integração raiz: 15 testes em tests/ (5 do adaptador, 5 de integridade temporal e 5 do observador).
+- Total: 20 testes distribuídos em duas suítes independentes.
 
 ### Execuções hospedadas consultadas
 
@@ -180,6 +180,9 @@ A conexão GitHub disponível não expõe nesta auditoria o resultado de Secret 
 - Os documentos históricos de status e teste contêm notas antigas, agora contextualizadas por aditivos; não foram eliminados.
 - A pasta data raiz não contém bases históricas brutas; isso é uma lacuna de acervo, não arquivo temporário.
 
+### Ajuste de integridade do coletor durante esta auditoria
+A revisão identificou que a antiga chave heurística podia agrupar dois eventos distintos do mesmo tipo/equipe quando o fornecedor não informava ID e campos auxiliares suficientes. Foi corrigida: o coletor agora prioriza ID explícito do fornecedor; sem ID, usa hash do payload integral, evitando fundir eventos distintos. Consequência assumida: uma correção do payload sem ID estável aparece como evento não visto anteriormente + novo payload, sem afirmar que é revisão do mesmo evento. O teste específico foi adicionado. Esta abordagem conservadora evita falsa deduplicação, mas a reconciliação de revisões continua dependente de ID estável fornecido pela API.
+
 ## 9. Pendências técnicas/documentais
 
 ### Dependem de evidência externa ou de coleta concluída
@@ -209,7 +212,7 @@ Nenhuma dessas pendências autoriza alterar o protocolo científico. O motor per
 | 2. Documentos oficiais preservados | **CONCLUÍDO E COMPROVADO** | DOCX, PDF, ZIP e documentos oficiais listados na branch. SHA-256 externo dos binários não comparado. |
 | 3. Documentação versus código | **CONCLUÍDO E COMPROVADO** | Divergências do README/status corrigidas e histórico preservado. |
 | 4. Duplicados/temporários | **CONCLUÍDO E COMPROVADO** | Nenhum temporário óbvio; ZIP + release expandido são cópias intencionais. |
-| 5. Testes automatizados | **CONCLUÍDO E COMPROVADO** | 19 testes em duas suítes; execuções hospedadas citadas passaram. Execução do commit final do relatório deve ser consultada após o push. |
+| 5. Testes automatizados | **CONCLUÍDO E COMPROVADO** | 20 testes em duas suítes; execuções hospedadas citadas passaram; a execução do último commit de código deve concluir. Execução do commit final do relatório deve ser consultada após o push. |
 | 6. GitHub Actions | **CONCLUÍDO E COMPROVADO** | Três workflows conferidos; falhas antigas identificadas e causas corrigidas; sessão live atual ainda em andamento. |
 | 7. Segurança/credenciais | **DEPENDENTE DE VERIFICAÇÃO EXTERNA** | Nenhum segredo detectado nos arquivos/diffs inspecionados; Secret Scanning/histórico integral não acessível nesta auditoria. |
 | 8. README | **CONCLUÍDO E COMPROVADO** | Atualizado com estrutura e estado real. |
