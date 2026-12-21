@@ -82,7 +82,7 @@ jobs:
         run: |
           ready=false
           for attempt in $(seq 1 10); do
-            code=$(curl --connect-timeout 10 --max-time 20 -sS -o /tmp/health.json -w "%{http_code}" "$WORKER_URL/health" -H "Origin: https://villasamps.github.io") || code="000"
+            code=$(curl --connect-timeout 10 --max-time 20 -sS -D /tmp/health-headers.txt -o /tmp/health.json -w "%{http_code}" "$WORKER_URL/health" -H "Origin: https://villasamps.github.io") || code="000"
             if [ "$code" = "200" ] && jq -e '.ok == true and .service == "trader-no-live" and .geminiConfigured == true' /tmp/health.json >/dev/null 2>&1; then
               ready=true
               break
@@ -91,7 +91,8 @@ jobs:
             sleep 3
           done
           if [ "$ready" != "true" ]; then
-            echo "::error::Worker health did not confirm Gemini configuration after retries. Last response:"
+            echo "::error::Worker health did not confirm Gemini configuration after retries. Last response headers and body:"
+            grep -iE "^(HTTP/|content-type:|server:|cf-ray:|x-tnl-worker:)" /tmp/health-headers.txt || true
             cat /tmp/health.json || true
             exit 1
           fi
