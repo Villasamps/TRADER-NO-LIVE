@@ -22,4 +22,32 @@ class ProviderAdapterTests(unittest.TestCase):
    p=JsonlStore(d).append("events",{"match_id":"123"}); self.assertEqual(len(p.read_text().splitlines()),1)
  def test_missing_key(self):
   with self.assertRaises(ProviderError): FiveDollarFootballProvider(api_key="")
+
+ def test_window_fixtures_fetches_all_pages_and_deduplicates_ids(self):
+  responses = [
+   {"data":[{"id":1},{"id":2}],"pagination":{"has_more":True}},
+   {"data":[{"id":2},{"id":3}],"pagination":{"has_more":False}},
+  ]
+  calls = []
+  def fake_get(path, params):
+   calls.append((path, params.copy()))
+   return responses.pop(0)
+  self.p._get = fake_get
+  fixtures = self.p.list_window_fixtures(status="all", per_page=2, max_pages=3)
+  self.assertEqual([x["id"] for x in fixtures], [1, 2, 3])
+  self.assertEqual([x[1]["page"] for x in calls], ["1", "2"])
+  self.assertEqual(calls[0][1]["include"], "events,stats")
+
+ def test_window_fixtures_refuses_silent_truncation(self):
+  self.p._get = lambda path, params: {"data":[{"id":params["page"]}],
+                                      "pagination":{"has_more":True}}
+  with self.assertRaisesRegex(ProviderError, "incomplete"):
+   self.p.list_window_fixtures(max_pages=2)
+
+ def test_window_fixtures_validates_bounds(self):
+  with self.assertRaises(ValueError):
+   self.p.list_window_fixtures(per_page=51)
+  with self.assertRaises(ValueError):
+   self.p.list_window_fixtures(start_time=200, end_time=100)
+
 if __name__=="__main__": unittest.main()
