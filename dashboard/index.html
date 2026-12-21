@@ -40,16 +40,18 @@
 <div id="uploadStatus" class="results" role="status" aria-live="polite">Selecione as imagens para habilitar o envio. O armazenamento depende da publicação e configuração do backend.</div>
 <div class="warn">Após o envio, os arquivos ficam armazenados em bucket privado. OCR, identificação dos confrontos e inclusão na lista monitorada ainda serão implementados; o envio não significa que os jogos já estão monitorados.</div>
 </div></section>
-<section id="analisar" class="page"><div class="intro"><h1>Análise assistida de partida</h1><p>Registre observações manuais e prepare um resumo estruturado. Este formulário não calcula probabilidades nem substitui dados temporais validados.</p></div>
-<div class="card"><div class="formgrid">
-<div class="field"><label>Competição</label><input id="league" placeholder="Ex.: Premier League"></div><div class="field"><label>Partida</label><input id="match" placeholder="Mandante x Visitante"></div>
-<div class="field"><label>Minuto observado</label><input id="minute" placeholder="Ex.: 30 ou 78"></div><div class="field"><label>Placar</label><input id="score" placeholder="0 x 0"></div>
-<div class="field"><label>Escanteios mandante</label><input id="ch" type="number" min="0" placeholder="0"></div><div class="field"><label>Escanteios visitante</label><input id="ca" type="number" min="0" placeholder="0"></div>
-<div class="field"><label>Gols mandante</label><input id="gh" type="number" min="0" placeholder="0"></div><div class="field"><label>Gols visitante</label><input id="ga" type="number" min="0" placeholder="0"></div>
-<div class="field"><label>Favorito de mercado</label><select id="fav"><option value="">Não informado</option><option>Mandante</option><option>Visitante</option><option>Sem favorito definido</option></select></div><div class="field"><label>Estado do favorito</label><select id="state"><option value="">Não informado</option><option>Perdendo</option><option>Empatando</option><option>Vencendo</option></select></div>
-</div><div class="field" style="margin-top:12px"><label>Observações / fonte dos dados</label><textarea id="notes" rows="3" placeholder="Informe de onde vieram os dados e outras observações."></textarea></div>
-<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn" id="makeReport">Gerar ficha da observação</button><button class="btn alt" id="copyReport">Copiar ficha</button><button class="btn alt" id="clearForm">Limpar</button></div><div id="report" class="results" hidden></div></div>
-<div class="warn">A ficha registra apenas o que foi informado. Sem timestamp absoluto confiável por evento, não confirma que gols/escanteios ocorreram depois do marco 30' ou 78'.</div></section>
+<section id="analisar" class="page"><div class="intro"><h1>Análise assistida por imagem</h1><p>Envie os prints das estatísticas da partida ao vivo. O sistema tentará identificar os dados visíveis; você não precisa digitar equipes nem estatísticas.</p></div>
+<div class="card">
+<label for="livePrints" style="display:block;font-weight:700;margin-bottom:8px">Selecionar prints da partida</label>
+<input id="livePrints" type="file" accept="image/png,image/jpeg,image/webp" multiple style="padding:12px">
+<p class="small" style="margin:9px 0">Envie até 8 imagens nítidas. Inclua, se disponíveis, placar, minuto, chutes, escanteios, gols e demais estatísticas.</p>
+<div id="livePrintQueue" class="results" aria-live="polite">Nenhum print selecionado.</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn" id="analyzeLivePrints" type="button" disabled>Analisar imagens</button><button class="btn alt" id="clearLivePrints" type="button">Limpar seleção</button></div>
+<div id="liveAnalysisStatus" class="results" role="status" aria-live="polite">Aguardando imagens. A leitura automática será ativada quando a chave de IA estiver configurada no servidor.</div>
+<div class="field" style="margin-top:12px"><label>Observação opcional (somente se necessário)</label><textarea id="liveOptionalNote" rows="2" placeholder="Exceção ou detalhe que não aparece nos prints..."></textarea></div>
+<div id="liveAnalysisResult" class="results" hidden></div>
+</div>
+<div class="warn">A leitura não presume dados ausentes: valores ilegíveis serão marcados como não identificados e precisarão de confirmação. A análise respeita os marcos 30' e 78' e o modo OBSERVAR.</div></section>
 <section id="chat" class="page"><div class="intro"><h1>ChatGPT do laboratório</h1><p>Conversa assistida com contexto metodológico TRADER NO LIVE.</p></div>
 <div class="chat"><div class="chatlog" id="chatlog"><div class="msg">O chat integrado está preparado. A conexão será ativada quando o backend seguro for implantado e configurado.</div></div><form class="composer" id="chatForm"><input id="chatText" placeholder="Escreva sua mensagem..." autocomplete="off" maxlength="6000"><button class="btn" id="sendChat" type="submit">Enviar</button></form></div>
 <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn alt" id="newChat">Nova conversa</button><button class="btn alt" id="copyChat">Copiar conversa</button><span class="small" id="chatStatus" role="status">Backend aguardando configuração.</span></div><div class="warn" id="chatNotice">A chave da OpenAI nunca será colocada neste painel. O chat só responderá quando o backend estiver publicado e autenticado.</div></section>
