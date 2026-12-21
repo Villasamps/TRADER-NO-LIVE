@@ -1,6 +1,6 @@
 # Fase 3 — observação live e validação temporal
 
-Status: infraestrutura publicada; coleta recorrente configurada; experimento real aguardando execução de sessão e partida em andamento. Nenhum dado esportivo foi fabricado.
+Status: infraestrutura publicada; primeira sessão completa executada com 65 consultas HTTP 200, mas sem partidas live; segunda sessão, disparada pelo agendamento, está em andamento. Nenhum dado esportivo foi fabricado.
 
 ## Implementação publicada
 
@@ -37,11 +37,19 @@ O exemplo público não documenta um identificador imutável de evento. O coleto
 
 ## Cobertura e execução
 
-A evidência autenticada anterior foi de duas fixtures agendadas em Premier League inglesa e La Liga espanhola, zero partidas live e zero eventos. Isso não mede cobertura integral do plano nem prova que há partidas live agora. O workflow recorrente foi configurado, mas sua execução de observação ainda precisa concluir para gerar artefato empírico desta Fase 3. A agenda do GitHub Actions pode atrasar; não é serviço de streaming em tempo real.
+### Primeira sessão empírica concluída — run 50715216228
+
+A primeira sessão completa terminou com conclusão `success` em 2026-12-21T07:55:09Z. O job executou 65 ciclos e registrou 65 requisições a `/fixtures`, todas HTTP 200. Os cabeçalhos registraram limite de 60 requisições/hora; o saldo observado variou entre 43 e 59, com seis janelas de reset. A sessão não retornou nenhuma fixture live: `live_fixtures_seen=0`, competições vazias, zero observações de eventos e zero mudanças. Consequentemente, o artefato ZIP contém somente `summary.json`; não há `snapshots.jsonl`, `event_observations.jsonl` ou `event_changes.jsonl`. O SHA-256 local do ZIP baixado coincide com o digest informado pelo GitHub: `38d5beb0f1dc0c6beec4cadfcd18b7126a7abae8e82683a8db2dee2f492fdb8d`. Esta sessão comprova execução recorrente do polling e resposta HTTP bem-sucedida, mas não comprova cobertura esportiva nem qualidade de eventos/timestamps.
+
+### Segunda sessão — agendamento
+
+Foi localizada uma execução com evento `schedule`: run 50750135012, iniciada em 2026-12-21T07:18:54Z, no commit `7608b5655fbcb301c9d35664552fc28688b55593`. Na última consulta, o job estava em polling e ainda não havia artefato. Isso comprova que o gatilho agendado iniciou uma sessão real; a conclusão e o resultado esportivo ainda dependem do término.
+
+A evidência autenticada anterior de duas fixtures agendadas em Premier League inglesa e La Liga espanhola continua sendo apenas evidência de fixtures agendadas, não de partidas live. A agenda do GitHub Actions pode atrasar; não é serviço de streaming em tempo real.
 
 ## Critérios de aceite pendentes
 
-1. Uma sessão real com partidas em andamento e pelo menos duas competições retornadas.
+1. Uma sessão real com partidas em andamento e pelo menos duas competições retornadas (a primeira sessão completou 65 polls, mas retornou zero partidas live).
 2. Payloads reais de gols e escanteios, incluindo revisões/retrações observadas em consultas sucessivas.
 3. Validação do formato real de acréscimos e relógio de partida.
 4. Timestamp individual confiável por evento para reconstrução pós-30'/78'. Se o fornecedor continuar oferecendo apenas minuto inteiro, este requisito permanece reprovado.
