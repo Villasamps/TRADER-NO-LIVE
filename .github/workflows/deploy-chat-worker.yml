@@ -46,19 +46,17 @@ jobs:
           test -n "$CLOUDFLARE_ACCOUNT_ID" || (echo "::error::Missing GitHub Actions secret CLOUDFLARE_ACCOUNT_ID" && exit 1)
           npx wrangler deploy --config wrangler.toml
 
-      - name: Configure Gemini API secret after deployment
+      - name: Retire legacy Gemini runtime secret
         working-directory: backend/chat
         env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
-          if [ -n "$GEMINI_API_KEY" ]; then
-            printf "%s" "$GEMINI_API_KEY" | npx wrangler secret put GEMINI_API_KEY --config wrangler.toml
-            npx wrangler secret list --config wrangler.toml | jq -e 'any(.[]; .name == "GEMINI_API_KEY")' >/dev/null
+          if npx wrangler secret list --config wrangler.toml | jq -e 'any(.[]; .name == "GEMINI_API_KEY")' >/dev/null; then
+            npx wrangler secret delete GEMINI_API_KEY --config wrangler.toml
+            echo "Legacy Gemini runtime secret removed from the Worker."
           else
-            echo "::error::Missing GitHub Actions secret GEMINI_API_KEY"
-            exit 1
+            echo "No legacy Gemini runtime secret remains on the Worker."
           fi
 
       - name: Inspect Cloudflare Worker deployment and routing APIs
@@ -124,7 +122,7 @@ jobs:
           ready=false
           for attempt in $(seq 1 10); do
             code=$(curl --connect-timeout 10 --max-time 20 -sS -D /tmp/health-headers.txt -o /tmp/health.json -w "%{http_code}" "$WORKER_URL/health" -H "Origin: https://villasamps.github.io") || code="000"
-            if [ "$code" = "200" ] && jq -e '.ok == true and .service == "trader-no-live" and .geminiConfigured == true' /tmp/health.json >/dev/null 2>&1; then
+            if [ "$code" = "200" ] && jq -e '.ok == true and .service == "trader-no-live" and .aiConfigured == true' /tmp/health.json >/dev/null 2>&1; then
               ready=true
               break
             fi
@@ -132,14 +130,14 @@ jobs:
             sleep 3
           done
           if [ "$ready" != "true" ]; then
-            echo "::error::Worker health did not confirm Gemini configuration after retries. Last response headers and body:"
+            echo "::error::Worker health did not confirm Workers AI binding after retries. Last response headers and body:"
             grep -iE "^(HTTP/|content-type:|server:|cf-ray:|x-tnl-worker:)" /tmp/health-headers.txt || true
             cat /tmp/health.json || true
             exit 1
           fi
-          echo "Worker health endpoint passed; Gemini secret is present."
+          echo "Worker health endpoint passed; Workers AI binding is configured."
 
-      - name: Smoke-test real Gemini chat response
+      - name: Smoke-test real Cloudflare Workers AI chat response
         env:
           WORKER_URL: https://trader-no-live.arretadoocell.workers.dev
         run: |
@@ -159,7 +157,7 @@ jobs:
             exit 1
           fi
           jq -e '.answer | type == "string" and length > 0' /tmp/chat-smoke.json >/dev/null || (echo "::error::Worker returned HTTP 200 without a non-empty answer."; head -c 2000 /tmp/chat-smoke.json; exit 1)
-          echo "Gemini chat smoke test passed with HTTP 200 and a non-empty answer."
+          echo "Cloudflare Workers AI chat smoke test passed with HTTP 200 and a non-empty answer."
 
       - name: Smoke-check list OCR endpoint validation
         env:
