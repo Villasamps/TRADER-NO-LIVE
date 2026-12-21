@@ -201,3 +201,6 @@ A integração com provedores live permanece uma etapa independente. Nenhuma ati
 3. Corrigir o adaptador com base no payload real e adicionar fixture sanitizada reproduzível.
 4. Implementar polling limitado à cota, persistência e captura auditável dos snapshots 30'/78'.
 5. Confirmar CI remoto e iniciar validação em partidas observadas sem execução de apostas.
+
+- [x] Preparado script seguro `scripts/check_live_feed.py` e workflow manual `.github/workflows/live-feed-smoke.yml`. Após configurar o secret de repositório `TRADER_NO_LIVE_5DOLLAR_API_KEY`, o workflow pode ser executado em GitHub Actions (workflow_dispatch). Ele reporta apenas contagem de fixtures e presença de campos; nunca imprime chave nem payload bruto.
+- [ ] Executar o workflow autenticado após o usuário criar/configurar o secret.
