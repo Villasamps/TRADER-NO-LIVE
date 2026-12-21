@@ -1,0 +1,1 @@
+prediction_id,match_id,snapshot_timestamp_utc,snapshot_minute,window,market,selection,probability,odds_decimal,stake,decision,reason,source_snapshot_hash,created_at_utc
