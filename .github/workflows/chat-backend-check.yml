@@ -1,0 +1,28 @@
+name: TRADER NO LIVE — chat backend validation
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'backend/chat/**'
+      - '.github/workflows/chat-backend-check.yml'
+  pull_request:
+    paths:
+      - 'backend/chat/**'
+      - '.github/workflows/chat-backend-check.yml'
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend/chat
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Wrangler
+        run: npm install
+      - name: Validate Worker bundle
+        run: npm run check
