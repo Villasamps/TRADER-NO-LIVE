@@ -1,0 +1,1 @@
+provider,provider_event_id,match_id,event_type,team_id,period,clock_minute,clock_second,added_time_minute,event_timestamp_utc,received_at_utc,raw_payload_hash
