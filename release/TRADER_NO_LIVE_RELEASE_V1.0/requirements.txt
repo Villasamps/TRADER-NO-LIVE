@@ -1,0 +1,1 @@
+# Motor v1.0 usa somente biblioteca padrão do Python.
