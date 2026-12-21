@@ -131,12 +131,13 @@ def run(args):
         summary["live_fixtures_seen"] += len(fixtures)
         summary["event_observations"] += len(events)
         summary["event_changes"] += len(changes)
+        request_count = len(provider.request_history)
         summary["request_history"].extend(provider.request_history)
         provider.request_history = []
         print(json.dumps({"poll": cycle + 1, "received_at_utc": received,
                           "live_fixture_count": len(fixtures),
                           "competition_names": sorted({((x.get("league") or {}).get("name") or "unknown") for x in fixtures}),
-                          "pagination_request_count": len(provider.request_history),
+                          "pagination_request_count": request_count,
                           "event_observations": len(events)}, ensure_ascii=False))
         if cycle + 1 < args.cycles:
             time.sleep(args.interval)
