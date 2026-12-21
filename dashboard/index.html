@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1220"><title>TRADER NO LIVE · Central Operacional</title>
+<style>
+:root{color-scheme:dark;--bg:#080e19;--panel:#101a2a;--panel2:#142238;--line:#24344b;--muted:#93a4bb;--text:#edf4ff;--blue:#4b9cff;--cyan:#52d6d0;--amber:#f5c15c;--green:#53d69a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% -10%,#173052 0,transparent 34%),var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+button,a{font:inherit}a{color:inherit;text-decoration:none}.shell{max-width:1240px;margin:auto;padding:22px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px}.brand{display:flex;gap:12px;align-items:center}.mark{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#2466a9,#42c7c0);display:grid;place-items:center;font-weight:900;color:#061322}.brand h1{font-size:17px;margin:0;letter-spacing:.06em}.brand p{margin:2px 0 0;color:var(--muted);font-size:12px}.status{border:1px solid #66542d;background:#342b19;color:#ffdb8b;padding:7px 12px;border-radius:99px;font-size:12px;font-weight:700}
+.tabs{display:flex;gap:8px;border-bottom:1px solid var(--line);margin-bottom:20px;overflow:auto}.tab{background:none;border:0;color:var(--muted);padding:12px 16px;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}.tab.active{color:white;border-color:var(--blue)}
+.view{display:none}.view.active{display:block}.intro{margin:8px 0 18px}.intro h2{font-size:24px;margin:0 0 5px}.intro p{margin:0;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.card{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:17px;min-width:0}.metric small,.muted{color:var(--muted)}.metric strong{display:block;font-size:25px;margin-top:5px}.metric .sub{font-size:12px;margin-top:4px;color:var(--muted)}
+.section{margin:22px 0 10px;display:flex;justify-content:space-between;align-items:center}.section h3{margin:0;font-size:16px}.commands{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.command{display:flex;flex-direction:column;gap:9px;min-height:150px}.command .ico{font-size:22px}.command h4{margin:0;font-size:15px}.command p{margin:0;color:var(--muted);font-size:13px;flex:1}.action{display:inline-flex;justify-content:center;align-items:center;border:1px solid #35547a;background:#173457;color:#eaf4ff;border-radius:10px;padding:9px 12px;font-weight:650;font-size:13px;cursor:pointer}.action:hover{background:#214a78}.action.secondary{background:#172235;border-color:var(--line)}.notice{border:1px solid #5a4928;background:#2b2418;color:#f5d99d;padding:13px 15px;border-radius:12px;margin-top:16px;font-size:13px}
+.chatbox{height:min(62vh,620px);min-height:390px;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}.chathead{padding:15px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px}.messages{padding:20px;overflow:auto;flex:1;display:flex;flex-direction:column;gap:13px}.bubble{max-width:82%;padding:12px 14px;border-radius:14px;background:#17263b;border:1px solid var(--line);font-size:14px}.bubble.user{align-self:flex-end;background:#173b60;border-color:#2d5e8c}.bubble.system{max-width:100%;background:#18251f;border-color:#345743}.composer{padding:12px;border-top:1px solid var(--line);display:flex;gap:9px}.composer input{min-width:0;flex:1;background:#091321;border:1px solid var(--line);border-radius:11px;color:white;padding:12px}.composer button{border:0;border-radius:11px;padding:0 18px;background:#2777c8;color:white;font-weight:700}
+.list{display:grid;gap:9px}.rowitem{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.tag{font-size:11px;color:var(--cyan);background:#12343a;border-radius:99px;padding:4px 8px;white-space:nowrap}
+footer{color:var(--muted);font-size:12px;padding:22px 0 8px;text-align:center}
+@media(max-width:800px){.grid{grid-template-columns:repeat(2,1fr)}.commands{grid-template-columns:repeat(2,1fr)}.shell{padding:15px}.intro h2{font-size:21px}}
+@media(max-width:520px){.commands{grid-template-columns:1fr}.top{align-items:flex-start}.status{font-size:11px}.metric strong{font-size:22px}.bubble{max-width:94%}}
+</style>
+</head>
+<body><main class="shell">
+<header class="top"><div class="brand"><div class="mark">TNL</div><div><h1>TRADER NO LIVE</h1><p>CENTRAL OPERACIONAL · LABORATÓRIO V1.0</p></div></div><span class="status">● MODO OBSERVAR</span></header>
+<nav class="tabs" aria-label="Navegação"><button class="tab active" data-tab="painel">Painel</button><button class="tab" data-tab="conversa">Conversação</button><button class="tab" data-tab="rotinas">Rotinas e histórico</button></nav>
+<section id="painel" class="view active">
+<div class="intro"><h2>Visão geral da operação</h2><p>Comandos centrais, situação do laboratório e acesso rápido às rotinas.</p></div>
+<div class="grid">
+<div class="card metric"><small>Estado operacional</small><strong style="color:var(--amber)">OBSERVAR</strong><div class="sub">Sem execução de apostas</div></div>
+<div class="card metric"><small>Marcos científicos</small><strong>30' / 78'</strong><div class="sub">Metodologia V1.0 congelada</div></div>
+<div class="card metric"><small>Coleta</small><strong>Read-only</strong><div class="sub">5DollarFootballAPI</div></div>
+<div class="card metric"><small>Precisão temporal</small><strong style="color:var(--amber)">Pendente</strong><div class="sub">Timestamp individual não comprovado</div></div>
+</div>
+<div class="section"><h3>Comandos principais</h3><span class="muted" style="font-size:12px">Acesso às rotinas existentes</span></div>
+<div class="commands">
+<article class="card command"><div class="ico">📡</div><h4>Ver observação live</h4><p>Consultar execuções do observador e seus artefatos.</p><a class="action" href="https://github.com/Villasamps/TRADER-NO-LIVE/actions/workflows/phase3-live-observation.yml" target="_blank" rel="noopener">Abrir observador</a></article>
+<article class="card command"><div class="ico">🔌</div><h4>Testar conexão do provedor</h4><p>Abrir o histórico do teste autenticado de conectividade.</p><a class="action" href="https://github.com/Villasamps/TRADER-NO-LIVE/actions/workflows/live-feed-smoke.yml" target="_blank" rel="noopener">Abrir teste de feed</a></article>
+<article class="card command"><div class="ico">🧪</div><h4>Consultar testes</h4><p>Verificar as execuções automatizadas das suítes de testes.</p><a class="action" href="https://github.com/Villasamps/TRADER-NO-LIVE/actions/workflows/tests.yml" target="_blank" rel="noopener">Abrir testes</a></article>
+<article class="card command"><div class="ico">📚</div><h4>Documentação científica</h4><p>Acessar metodologia, auditorias e encerramento do ciclo inicial.</p><a class="action" href="https://github.com/Villasamps/TRADER-NO-LIVE/tree/main/docs" target="_blank" rel="noopener">Abrir documentos</a></article>
+<article class="card command"><div class="ico">🗂️</div><h4>Repositório de dados</h4><p>Consultar a organização e os modelos de dados do projeto.</p><a class="action" href="https://github.com/Villasamps/TRADER-NO-LIVE/tree/main/data" target="_blank" rel="noopener">Abrir dados</a></article>
+<article class="card command"><div class="ico">🛡️</div><h4>Auditoria do projeto</h4><p>Conferir o estado documentado, evidências e limitações.</p><a class="action" href="https://github.com/Villasamps/TRADER-NO-LIVE/blob/main/docs/RELATORIO_FINAL_AUDITORIA_ESTRUTURA.md" target="_blank" rel="noopener">Abrir auditoria</a></article>
+</div>
+<div class="notice"><b>Integridade científica:</b> esta interface não inventa partidas, placares ou sinais. Os dados live só serão exibidos quando uma API com cobertura e timestamps adequados estiver conectada ao painel.</div>
+</section>
+<section id="conversa" class="view">
+<div class="intro"><h2>Assistente do laboratório</h2><p>Área de conversação planejada para consultar partidas, análises, dados e relatórios.</p></div>
+<div class="chatbox"><div class="chathead"><b>Conversa · TRADER NO LIVE</b><span class="tag">Interface inicial</span></div><div class="messages" id="messages"><div class="bubble system"><b>TRADER NO LIVE</b><br>O espaço de conversa está criado. A conexão com um modelo de IA e com os dados operacionais ainda precisa ser implementada no backend. Por enquanto, esta tela não envia mensagens nem gera análises fictícias.</div></div><form class="composer" id="chatForm"><input id="chatInput" placeholder="A conversa será habilitada após conectar o backend…" disabled><button type="submit" disabled>Enviar</button></form></div>
+<div class="notice">Próxima integração: autenticação, serviço de conversa, contexto científico do projeto, consulta ao banco de eventos e registro auditável das respostas.</div>
+</section>
+<section id="rotinas" class="view">
+<div class="intro"><h2>Rotinas e histórico</h2><p>Atalhos para acompanhar o que o sistema executa atualmente.</p></div>
+<div class="card list">
+<div class="rowitem"><div><b>Observação live — Fase 3</b><div class="muted">Polling programado; cobertura depende do provedor.</div></div><a class="tag" href="https://github.com/Villasamps/TRADER-NO-LIVE/actions/workflows/phase3-live-observation.yml">Ver execuções ↗</a></div>
+<div class="rowitem"><div><b>Smoke test do feed</b><div class="muted">Verificação autenticada de conectividade.</div></div><a class="tag" href="https://github.com/Villasamps/TRADER-NO-LIVE/actions/workflows/live-feed-smoke.yml">Ver execuções ↗</a></div>
+<div class="rowitem"><div><b>Suítes de testes</b><div class="muted">Testes do motor e da integração.</div></div><a class="tag" href="https://github.com/Villasamps/TRADER-NO-LIVE/actions/workflows/tests.yml">Ver execuções ↗</a></div>
+</div>
+<div class="notice">Os links abrem o GitHub Actions. Esta versão não lê automaticamente os resultados dos workflows nem armazena histórico próprio.</div>
+</section>
+<footer>TRADER NO LIVE · Interface inicial · Motor científico V1.0 preservado · Sem execução automática de apostas</footer>
+</main>
+<script>
+document.querySelectorAll('[data-tab]').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));btn.classList.add('active');document.getElementById(btn.dataset.tab).classList.add('active')}));
+document.getElementById('chatForm').addEventListener('submit',e=>e.preventDefault());
+</script></body></html>
