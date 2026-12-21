@@ -122,12 +122,13 @@ export default {
     const origin = request.headers.get("Origin") || "";
     const allowedOrigin = env.ALLOWED_ORIGIN || "";
     const cors = corsHeaders(origin, allowedOrigin);
-    if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
-    if (origin !== allowedOrigin || !allowedOrigin) return json({ error: "forbidden_origin" }, 403, cors);
     const pathname = new URL(request.url).pathname;
+    // Public, read-only deployment probe: deliberately independent of browser Origin.
     if (request.method === "GET" && pathname === "/health") {
       return json({ ok: true, service: "trader-no-live", model: env.GEMINI_MODEL || "gemini-3.8-flash", geminiConfigured: Boolean(env.GEMINI_API_KEY) }, 200, cors);
     }
+    if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
+    if (origin !== allowedOrigin || !allowedOrigin) return json({ error: "forbidden_origin" }, 403, cors);
     if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405, cors);
 
     const clientKey = request.headers.get("cf-connecting-ip") || "unknown-client";
