@@ -1,6 +1,6 @@
 export interface Env {
-  OPENAI_API_KEY: string;
-  OPENAI_MODEL?: string;
+  GEMINI_API_KEY: string;
+  GEMINI_MODEL?: string;
   ALLOWED_ORIGIN: string;
   CHAT_BEARER_TOKEN?: string;
   CHAT_LIMITER: { limit: (options: { key: string }) => Promise<{ success: boolean }> };
@@ -42,6 +42,26 @@ function extensionFor(bytes: Uint8Array): { ext: string; type: string } | null {
   if (bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return { ext: "jpg", type: "image/jpeg" };
   if (bytes.length >= 12 && String.fromCharCode(...bytes.slice(0, 4)) === "RIFF" && String.fromCharCode(...bytes.slice(8, 12)) === "WEBP") return { ext: "webp", type: "image/webp" };
   return null;
+}
+
+async function callGemini(env: Env, contents: Array<Record<string, unknown>>, maxOutputTokens: number): Promise<{ ok: boolean; answer?: string; detail?: string }> {
+  const model = env.GEMINI_MODEL || "gemini-3.7-flash";
+  const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+    method: "POST",
+    headers: { "x-goog-api-key": env.GEMINI_API_KEY, "content-type": "application/json" },
+    body: JSON.stringify({
+      systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+      contents,
+      generationConfig: { maxOutputTokens, temperature: 0.2 }
+    })
+  });
+  const data = await response.json() as {
+    candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+    error?: { message?: string };
+  };
+  if (!response.ok) return { ok: false, detail: data.error?.message || "Gemini API error" };
+  const answer = data.candidates?.flatMap(candidate => candidate.content?.parts || []).map(part => part.text || "").join("").trim() || "";
+  return answer ? { ok: true, answer } : { ok: false, detail: "Gemini não retornou texto." };
 }
 
 async function cloudinarySignature(params: Record<string, string>, apiSecret: string): Promise<string> {
@@ -108,7 +128,7 @@ export default {
     const pathname = new URL(request.url).pathname;
     const clientKey = request.headers.get("cf-connecting-ip") || "unknown-client";
     if (pathname === "/api/analyze-prints") {
-      if (!env.OPENAI_API_KEY) return json({ error: "vision_not_configured", message: "A chave de IA ainda não foi configurada no Worker." }, 503, cors);
+      if (!env.GEMINI_API_KEY) return json({ error: "vision_not_configured", message: "A chave de IA ainda não foi configurada no Worker." }, 503, cors);
       const rate = await env.CHAT_LIMITER.limit({ key: `vision:${clientKey}` });
       if (!rate.success) return json({ error: "rate_limited" }, 429, cors);
       let form: FormData;
@@ -116,7 +136,7 @@ export default {
       const files = form.getAll("prints").filter((entry): entry is File => entry instanceof File);
       if (files.length < 1 || files.length > 8) return json({ error: "select_between_1_and_8_images" }, 400, cors);
       const note = String(form.get("note") || "").slice(0, 1000);
-      const content: Array<Record<string, unknown>> = [{ type: "input_text", text: "Leia as imagens de estatísticas de uma partida de futebol. Extraia somente dados claramente visíveis: competição, equipes, minuto, placar, chutes totais, chutes no alvo, escanteios, faltas, cartões, posse e outros campos visíveis. Responda em português, em JSON válido com as chaves match, minute, score, teams, statistics, unclear_fields, confidence, notes. Para qualquer dado ausente ou ilegível use null e liste em unclear_fields. Não deduza valores, não invente eventos nem timestamps. Não calcule probabilidades nem recomende apostas. Observação opcional do usuário: " + note }];
+      const parts: Array<Record<string, unknown>> = [{ text: "Leia as imagens de estatísticas de uma partida de futebol. Extraia somente dados claramente visíveis: competição, equipes, minuto, placar, chutes totais, chutes no alvo, escanteios, faltas, cartões, posse e outros campos visíveis. Responda em português, em JSON válido com as chaves match, minute, score, teams, statistics, unclear_fields, confidence, notes. Para qualquer dado ausente ou ilegível use null e liste em unclear_fields. Não deduza valores, não invente eventos nem timestamps. Não calcule probabilidades nem recomende apostas. Observação opcional do usuário: " + note }];
       for (const file of files) {
         if (file.size < 1 || file.size > 8 * 1024 * 1024) return json({ error: "each_image_must_be_under_8mb" }, 413, cors);
         const bytes = new Uint8Array(await file.arrayBuffer());
@@ -125,19 +145,12 @@ export default {
         let binary = "";
         for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
         const dataUrl = "data:" + detected.type + ";base64," + btoa(binary);
-        content.push({ type: "input_image", image_url: dataUrl, detail: "high" });
+        parts.push({ inlineData: { mimeType: detected.type, data: dataUrl.slice(dataUrl.indexOf(",") + 1) } });
       }
       try {
-        const upstream = await fetch("https://api.openai.com/v1/responses", {
-          method: "POST",
-          headers: { authorization: `Bearer ${env.OPENAI_API_KEY}`, "content-type": "application/json" },
-          body: JSON.stringify({ model: env.OPENAI_MODEL || "gpt-6.3-astra", instructions: SYSTEM_PROMPT, input: [{ role: "user", content }], max_output_tokens: 1400, store: false })
-        });
-        const data = await upstream.json() as { output_text?: string; error?: { message?: string }; output?: Array<{ content?: Array<{ type?: string; text?: string }> }> };
-        if (!upstream.ok) return json({ error: "openai_request_failed", detail: data?.error?.message || "Upstream API error" }, 502, cors);
-        const answer = data.output_text || data.output?.flatMap(x => x.content || []).filter(x => x.type === "output_text").map(x => x.text || "").join("") || "";
-        if (!answer) return json({ error: "empty_model_response" }, 502, cors);
-        return json({ ok: true, extracted: answer, status: "needs_human_review" }, 200, cors);
+        const result = await callGemini(env, [{ role: "user", parts }], 1400);
+        if (!result.ok) return json({ error: "gemini_request_failed", detail: result.detail || "Gemini API error" }, 502, cors);
+        return json({ ok: true, extracted: result.answer, status: "needs_human_review" }, 200, cors);
       } catch { return json({ error: "vision_upstream_unavailable" }, 502, cors); }
     }
 
@@ -149,7 +162,7 @@ export default {
     }
 
     if (pathname !== "/api/chat") return json({ error: "not_found" }, 404, cors);
-    if (!env.OPENAI_API_KEY) return json({ error: "chat_not_configured" }, 503, cors);
+    if (!env.GEMINI_API_KEY) return json({ error: "chat_not_configured" }, 503, cors);
     if (env.CHAT_BEARER_TOKEN && request.headers.get("Authorization") !== `Bearer ${env.CHAT_BEARER_TOKEN}`) {
       return json({ error: "unauthorized" }, 401, cors);
     }
@@ -168,16 +181,13 @@ export default {
     if (messages[messages.length - 1].role !== "user") return json({ error: "last_message_must_be_user" }, 400, cors);
 
     try {
-      const upstream = await fetch("https://api.openai.com/v1/responses", {
-        method: "POST",
-        headers: { authorization: `Bearer ${env.OPENAI_API_KEY}`, "content-type": "application/json" },
-        body: JSON.stringify({ model: env.OPENAI_MODEL || "gpt-6.3-astra", instructions: SYSTEM_PROMPT, input: messages, max_output_tokens: 900, store: false })
-      });
-      const data = await upstream.json() as { output_text?: string; error?: { message?: string }; output?: Array<{ content?: Array<{ type?: string; text?: string }> }> };
-      if (!upstream.ok) return json({ error: "openai_request_failed", detail: data?.error?.message || "Upstream API error" }, 502, cors);
-      const answer = data.output_text || data.output?.flatMap(x => x.content || []).filter(x => x.type === "output_text").map(x => x.text || "").join("") || "";
-      if (!answer) return json({ error: "empty_model_response" }, 502, cors);
-      return json({ answer }, 200, cors);
-    } catch { return json({ error: "upstream_unavailable" }, 502, cors); }
+      const contents = messages.map(message => ({
+        role: message.role === "assistant" ? "model" : "user",
+        parts: [{ text: message.content }]
+      }));
+      const result = await callGemini(env, contents, 900);
+      if (!result.ok) return json({ error: "gemini_request_failed", detail: result.detail || "Gemini API error" }, 502, cors);
+      return json({ answer: result.answer }, 200, cors);
+    } catch { return json({ error: "gemini_upstream_unavailable" }, 502, cors); }
   }
 };
