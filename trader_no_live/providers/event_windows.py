@@ -1,9 +1,9 @@
-"""Auditable post-snapshot event evaluation. Missing event times are never guessed."""
+"""Auditable post-snapshot event evaluation. Missing event times or identities are never guessed."""
 from datetime import datetime, timezone
 
 
 def _utc(value):
-    if not value:
+    if not isinstance(value, str) or not value:
         return None
     try:
         parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
@@ -15,15 +15,20 @@ def _utc(value):
 
 
 def evaluate_window(events, snapshot_timestamp_utc, window_end_utc):
-    """Count corners/goals strictly after snapshot and at/before window end."""
+    """Count uniquely identified corners/goals strictly after snapshot and at/before window end."""
     start, end = _utc(snapshot_timestamp_utc), _utc(window_end_utc)
     if start is None or end is None or end <= start:
-        raise ValueError("snapshot and window end must be valid timezone-aware UTC timestamps")
+        raise ValueError("snapshot and window end must be valid timezone-aware timestamps")
     corners = goals = 0
     included, excluded = [], []
     seen = set()
-    for event in events:
-        key = (event.get("provider"), event.get("provider_event_id"))
+    for index, event in enumerate(events):
+        provider = event.get("provider")
+        event_id = event.get("provider_event_id")
+        if not isinstance(provider, str) or not provider.strip() or not isinstance(event_id, str) or not event_id.strip():
+            excluded.append({"event_index": index, "reason": "missing_or_invalid_event_identity"})
+            continue
+        key = (provider, event_id)
         if key in seen:
             excluded.append({"event": key, "reason": "duplicate_in_input"})
             continue
