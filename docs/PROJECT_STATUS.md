@@ -85,3 +85,77 @@ Há documentos posteriores catalogados no Library — estudos científicos, prot
 ## 7. Critério de confiança
 
 Só considerar um artefato publicado quando o arquivo existir na branch remota e puder ser listado/recuperado do GitHub. Só considerar uma execução de teste confirmada quando o comando for executado e o resultado estiver registrado. Não inferir sucesso operacional a partir de resumos antigos.
+
+
+## 8. Auditoria final da publicação documental V1.0 — 2026-12-21
+
+Auditoria realizada na branch `main` após a publicação manual dos dois documentos.
+
+### 8.1 Documentos confirmados no remoto
+
+| Arquivo | Caminho remoto | Bytes | Git blob SHA |
+|---|---|---:|---|
+| Documento de Consolidação V1.0 | `release/TRADER_NO_LIVE_RELEASE_V1.0/TRADER_NO_LIVE_Documento_Consolidacao_V1.0.docx` | 38.049 | `66937398d4ecac728a7f26421614af3533d7047d` |
+| Resumo Executivo V1.0 | `release/TRADER_NO_LIVE_RELEASE_V1.0/TRADER_NO_LIVE_Resumo_Executivo_V1.0.pdf` | 2.969 | `bb9e13f50a106589bbe39fb048c033f7e04e24c1` |
+
+Commit que publicou os dois arquivos: `c60b26ac461293a5a55e1a22338e0f583e5d9477` (`Add files via upload`, 2026-12-21 01:47:07 UTC). O commit contém exatamente esses dois arquivos.
+
+### 8.2 Árvore verificada do pacote
+
+```text
+release/TRADER_NO_LIVE_RELEASE_V1.0/
+├── .github/
+│   └── workflows/
+│       └── tests.yml
+├── .gitignore
+├── CHANGELOG.md
+├── README.md
+├── TRADER_NO_LIVE_Documento_Consolidacao_V1.0.docx
+├── TRADER_NO_LIVE_RELEASE_V1.0.zip
+├── TRADER_NO_LIVE_Resumo_Executivo_V1.0.pdf
+├── data/
+│   └── templates/
+│       ├── event_log.csv
+│       ├── live_match_input.json
+│       └── prediction_log.csv
+├── docs/
+│   ├── ARQUITETURA_E_ROADMAP.md
+│   ├── ESTADO_DOS_DADOS.md
+│   ├── PLANO_DE_OPERACAO.md
+│   ├── PROTOCOLO_OPERACIONAL_V1.0.md
+│   └── SCHEMA_EVENTOS.md
+├── requirements.txt
+├── src/
+│   └── cli.py
+├── tests/
+│   └── test_engine.py
+└── trader_no_live/
+    └── engine.py
+```
+
+O ZIP está presente no caminho `release/TRADER_NO_LIVE_RELEASE_V1.0/TRADER_NO_LIVE_RELEASE_V1.0.zip`, com 60.716 bytes. Os arquivos de código, testes, documentação e templates listados acima permanecem na árvore remota.
+
+### 8.3 Preservação e README
+
+- ZIP fundador: presente no remoto, 60.716 bytes.
+- Código e testes: presentes; os blobs de `src/cli.py`, `trader_no_live/engine.py` e `tests/test_engine.py` permanecem com os mesmos SHAs registrados antes da publicação documental.
+- Documentação e templates preexistentes do pacote: permanecem listados na árvore.
+- README da raiz: não alterado nesta publicação; Git blob SHA permanece `85e5da890763545ca965627683c300c5bb1de654` (4.033 bytes conforme árvore Git).
+- O commit documental contém somente os dois documentos DOCX/PDF; não alterou README, código, testes ou ZIP.
+
+### 8.4 Quadro de implantação
+
+**Concluído**
+- [x] Confirmar repositório privado correto e branch `main`.
+- [x] Publicar e confirmar os dois documentos binários originais.
+- [x] Registrar tamanhos e Git blob SHAs.
+- [x] Confirmar ZIP, código, testes, templates e documentos preexistentes na árvore.
+- [x] Confirmar que o README da raiz não foi alterado pela publicação.
+- [x] Registrar o commit da publicação documental.
+
+**Pendente / fora do escopo desta auditoria**
+- [ ] Verificar checksums SHA-256 dos arquivos binários contra cópias-fonte locais; os valores acima são Git blob SHAs, não SHA-256.
+- [ ] Integrar provedores de dados esportivos ao vivo com eventos timestamped e odds executáveis.
+- [ ] Validar snapshots nos marcos, ausência de leakage, calibração, validação temporal e paper trading.
+
+A integração com provedores live permanece uma etapa independente. Nenhuma atividade dessa integração foi iniciada nesta auditoria.
