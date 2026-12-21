@@ -105,6 +105,30 @@ A Fase 4 deve ser dividida em entregas verificáveis:
 
 **Estado:** requisito registrado e priorizado; ainda não implementado. O chat atual permanece apenas como registro local até que backend, credencial segura e integração sejam implantados e testados.
 
+
+### 4.7 Implementação inicial do backend e preparação do frontend — 2026-12-21
+
+**Implementado no repositório:**
+- Worker Cloudflare em `backend/chat/src/index.ts`, usando a OpenAI Responses API.
+- Prompt de sistema com regras essenciais da metodologia V1.0, limites de evidência e estado OBSERVAR.
+- Segredo `OPENAI_API_KEY` mantido como variável secreta do Worker; nenhuma chave foi inserida no código.
+- CORS restrito à origem configurada, validação de mensagens, limites de tamanho/histórico, respostas sem cache e `store:false`.
+- Rate limit Cloudflare configurado para 10 solicitações por minuto por identificador de cliente/IP; é aproximado e pode ser compartilhado por usuários na mesma rede.
+- Configuração Wrangler, instruções de implantação e workflow CI para validar o bundle.
+- Aba Conversação do dashboard atualizada para enviar histórico ao endpoint configurável e renderizar respostas reais quando o backend estiver disponível.
+
+**Ainda não implantado / não testado ponta a ponta:**
+- Worker não publicado em uma conta Cloudflare.
+- Não há `OPENAI_API_KEY` configurada no ambiente de produção.
+- URL do Worker ainda não existe; por isso `window.TNL_CHAT_API_URL` permanece vazio e a interface informa que o backend aguarda configuração.
+- A integração não foi testada com uma resposta real da OpenAI.
+- CORS não é autenticação. Rate limiting é uma proteção aproximada, não autenticação forte; antes de disponibilizar publicamente, adicionar autenticação adequada, limites de gasto/uso e monitoramento.
+- O modelo está configurado por variável `OPENAI_MODEL` (padrão inicial `gpt-6.3-astra`); deve ser confirmado como habilitado na organização API antes do deploy.
+
+**Arquivos principais:** `backend/chat/src/index.ts`, `backend/chat/wrangler.toml`, `backend/chat/package.json`, `backend/chat/README.md`, `.github/workflows/chat-backend-check.yml`, `dashboard/index.html`.
+
+**Critério de conclusão:** somente marcar como integrado após deploy do Worker, configuração segura dos secrets/vars, URL inserida no frontend, CI aprovado e teste real de conversa de ida e volta. A metodologia e o motor científico permanecem inalterados.
+
 ## 5. Conclusão
 
 A interface operacional assistida está implementada no repositório, mas sua publicação web falhou na etapa de configuração do GitHub Pages. A conexão de IA e o backend ainda não existem. A análise ao vivo com liquidação temporal rigorosa permanece bloqueada até a validação do feed. Não declarar a Fase 3 aprovada nem o sistema pronto para trading.
