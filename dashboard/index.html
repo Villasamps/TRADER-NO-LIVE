@@ -16,7 +16,7 @@
 @media(max-width:520px){.head{align-items:flex-start}.intro h1{font-size:21px}.commands,.formgrid{grid-template-columns:1fr}.msg{max-width:96%}.tab{padding:9px 12px}.hero-art{max-width:230px}}
 </style></head><body><main class="app">
 <header class="head"><div class="logo"><div class="mark">TNL</div><div><b>TRADER NO LIVE</b><small>Central operacional · V1.0</small></div></div><span class="pill">● OBSERVAR</span></header>
-<nav class="tabs"><button class="tab on" data-page="home">Painel</button><button class="tab" data-page="analisar">Análise assistida</button><button class="tab" data-page="chat">Conversação</button><button class="tab" data-page="rotinas">Rotinas e histórico</button></nav>
+<nav class="tabs"><button class="tab on" data-page="home">Painel</button><button class="tab" data-page="lista">Lista de jogos</button><button class="tab" data-page="analisar">Análise assistida</button><button class="tab" data-page="chat">Conversação</button><button class="tab" data-page="rotinas">Rotinas e histórico</button></nav>
 <section id="home" class="page on">
 <div class="hero"><div><div class="eyebrow">Central operacional · V1.0</div><h1>Encontre o momento.<br>Receba o sinal.</h1><p>Uma central para acompanhar jogos, investigar oportunidades em gols e escanteios e receber alertas com justificativa.</p><div class="actions"><button class="btn" type="button" onclick="document.querySelector('[data-page=analisar]').click()">Analisar uma partida →</button><a class="btn alt" href="https://github.com/Villasamps/TRADER-NO-LIVE/tree/main/docs" target="_blank" rel="noopener">Ver metodologia</a></div></div>
 <svg class="hero-art" viewBox="0 0 430 240" role="img" aria-label="Ilustração de campo de futebol com sinal de monitoramento"><defs><linearGradient id="field" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#1d765f"/><stop offset="1" stop-color="#103f42"/></linearGradient><linearGradient id="glow" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#64e5d2"/><stop offset="1" stop-color="#5aa7ff"/></linearGradient></defs><rect x="20" y="18" width="390" height="204" rx="20" fill="url(#field)" stroke="#68c9b4" stroke-opacity=".55" stroke-width="2"/><path d="M215 18V222M20 120H410M20 70H410M20 170H410" stroke="#b9f3df" stroke-opacity=".12"/><rect x="20" y="68" width="48" height="104" fill="none" stroke="#b9f3df" stroke-opacity=".65" stroke-width="2"/><rect x="362" y="68" width="48" height="104" fill="none" stroke="#b9f3df" stroke-opacity=".65" stroke-width="2"/><circle cx="215" cy="120" r="38" fill="none" stroke="#b9f3df" stroke-opacity=".65" stroke-width="2"/><circle cx="215" cy="120" r="3" fill="#b9f3df"/><path d="M95 148L147 130L183 141L235 94L279 108L334 67" fill="none" stroke="url(#glow)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g fill="#fff" stroke="#0c3941" stroke-width="2"><circle cx="95" cy="148" r="6"/><circle cx="147" cy="130" r="6"/><circle cx="183" cy="141" r="6"/><circle cx="235" cy="94" r="6"/><circle cx="279" cy="108" r="6"/></g><circle cx="334" cy="67" r="13" fill="#55dfd0" fill-opacity=".22"/><circle cx="334" cy="67" r="6" fill="#72f2db"/><rect x="276" y="156" width="106" height="40" rx="12" fill="#081c2c" stroke="#4a8b9a"/><circle cx="293" cy="176" r="4" fill="#55d6a0"/><text x="305" y="180" fill="#eafaff" font-size="11" font-family="system-ui">SINAL DETECTADO</text></svg></div>
@@ -29,6 +29,16 @@
 <article class="card command"><div>📡</div><h3>Observação ao vivo</h3><p>Execuções e registros do coletor atual.</p><a class="btn alt" href="https://github.com/Villasamps/TRADER-NO-LIVE/actions/workflows/phase3-live-observation.yml" target="_blank" rel="noopener">Abrir monitor</a></article>
 <article class="card command"><div>🧪</div><h3>Testes do sistema</h3><p>Verificar a integridade do código.</p><a class="btn alt" href="https://github.com/Villasamps/TRADER-NO-LIVE/actions/workflows/tests.yml" target="_blank" rel="noopener">Ver testes</a></article>
 <article class="card command"><div>📚</div><h3>Documentação</h3><p>Estudos, auditorias e decisões.</p><a class="btn alt" href="https://github.com/Villasamps/TRADER-NO-LIVE/tree/main/docs" target="_blank" rel="noopener">Abrir documentos</a></article></div></section>
+
+<section id="lista" class="page"><div class="intro"><h1>Lista diária de jogos</h1><p>Envie vários prints do iScore de uma só vez. Esta etapa organiza os arquivos; a leitura automática e o monitoramento serão ativados após integrar OCR e dados ao vivo.</p></div>
+<div class="card">
+<label for="matchPrints" style="display:block;font-weight:700;margin-bottom:8px">Selecionar prints do iScore</label>
+<input id="matchPrints" type="file" accept="image/*" multiple style="padding:12px">
+<p class="small" style="margin:9px 0">Você pode selecionar várias imagens. Prefira prints nítidos, com campeonato, equipes e horário visíveis.</p>
+<div id="printQueue" class="results" aria-live="polite">Nenhum print selecionado.</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn alt" id="clearPrints" type="button">Limpar seleção</button></div>
+<div class="warn">Estado atual: recebimento e pré-visualização local. Ainda não há OCR, identificação confirmada de partidas nem envio ao monitoramento.</div>
+</div></section>
 <section id="analisar" class="page"><div class="intro"><h1>Análise assistida de partida</h1><p>Registre observações manuais e prepare um resumo estruturado. Este formulário não calcula probabilidades nem substitui dados temporais validados.</p></div>
 <div class="card"><div class="formgrid">
 <div class="field"><label>Competição</label><input id="league" placeholder="Ex.: Premier League"></div><div class="field"><label>Partida</label><input id="match" placeholder="Mandante x Visitante"></div>
@@ -52,6 +62,27 @@
 <script>
 const tabs=[...document.querySelectorAll('.tab')];tabs.forEach(t=>t.onclick=()=>{tabs.forEach(x=>x.classList.remove('on'));document.querySelectorAll('.page').forEach(x=>x.classList.remove('on'));t.classList.add('on');document.getElementById(t.dataset.page).classList.add('on')});
 const val=id=>document.getElementById(id).value.trim();
+
+const printInput=document.getElementById('matchPrints');
+const printQueue=document.getElementById('printQueue');
+let selectedPrints=[];
+function renderPrintQueue(){
+ if(!selectedPrints.length){printQueue.textContent='Nenhum print selecionado.';return;}
+ printQueue.innerHTML='';
+ selectedPrints.forEach((file,index)=>{
+  const row=document.createElement('div');row.style.display='flex';row.style.alignItems='center';row.style.gap='12px';row.style.padding='8px 0';row.style.borderBottom='1px solid var(--line)';
+  const img=document.createElement('img');img.src=URL.createObjectURL(file);img.alt='Prévia do print '+(index+1);img.style.width='76px';img.style.height='76px';img.style.objectFit='cover';img.style.borderRadius='9px';
+  const info=document.createElement('div');info.style.flex='1';const name=document.createElement('b');name.textContent=(index+1)+'. '+file.name;const size=document.createElement('div');size.className='small';size.textContent=(file.size/1024).toFixed(0)+' KB';info.append(name,size);row.append(img,info);printQueue.append(row);
+ });
+}
+printInput?.addEventListener('change',()=>{
+ const incoming=Array.from(printInput.files||[]);
+ const keys=new Set(selectedPrints.map(f=>f.name+'|'+f.size+'|'+f.lastModified));
+ incoming.forEach(f=>{const key=f.name+'|'+f.size+'|'+f.lastModified;if(!keys.has(key)){selectedPrints.push(f);keys.add(key)}});
+ renderPrintQueue();printInput.value='';
+});
+document.getElementById('clearPrints')?.addEventListener('click',()=>{selectedPrints=[];renderPrintQueue()});
+
 let reportText='';
 document.getElementById('makeReport').onclick=()=>{const fields=[['Competição','league'],['Partida','match'],['Minuto observado','minute'],['Placar','score'],['Escanteios mandante','ch'],['Escanteios visitante','ca'],['Gols mandante','gh'],['Gols visitante','ga'],['Favorito de mercado','fav'],['Estado do favorito','state'],['Observações/fonte','notes']];reportText='TRADER NO LIVE — FICHA DE OBSERVAÇÃO\nData de registro: '+new Date().toISOString()+'\n\n'+fields.map(([n,id])=>n+': '+(val(id)||'Não informado')).join('\n')+'\n\nStatus: OBSERVAÇÃO MANUAL — não é liquidação temporal nem recomendação de entrada.';const el=document.getElementById('report');el.textContent=reportText;el.hidden=false};
 document.getElementById('copyReport').onclick=()=>{if(!reportText){alert('Gere a ficha primeiro.');return}navigator.clipboard?.writeText(reportText).then(()=>alert('Ficha copiada.')).catch(()=>alert('Não foi possível copiar automaticamente.'))};
