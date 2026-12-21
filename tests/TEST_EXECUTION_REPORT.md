@@ -38,7 +38,7 @@ Este documento mantém o registro histórico da importação. Seu texto inicial 
 
 - Workflow raiz atual: .github/workflows/tests.yml.
 - Suíte do pacote fundador: 5 testes em release/TRADER_NO_LIVE_RELEASE_V1.0/tests.
-- Suíte de integração na raiz: 14 testes distribuídos em test_provider_adapter.py, test_event_integrity.py e test_live_observer.py.
+- Suíte de integração na raiz: 15 testes distribuídos em test_provider_adapter.py, test_event_integrity.py e test_live_observer.py.
 - Execução hospedada confirmada: GitHub Actions run 50715216205, commit b7cd0bf929666b7adc2ed9f06b43374b79b38708, conclusão success; etapas de testes do motor V1.0 e integração da raiz concluídas com sucesso.
 - Execuções posteriores em commits de documentação/README também são consultadas no relatório final da auditoria. Não atribuir resultado a um commit posterior sem consultar sua execução correspondente.
 
