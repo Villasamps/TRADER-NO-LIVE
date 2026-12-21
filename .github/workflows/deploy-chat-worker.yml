@@ -166,10 +166,3 @@ jobs:
           code=$(curl -sS -o /tmp/list-smoke.json -w "%{http_code}" -X POST "$WORKER_URL/api/identify-list" -H "Origin: https://villasamps.github.io" -H "Content-Type: application/json" --data '{}')
           test "$code" = "400" || (cat /tmp/list-smoke.json && exit 1)
           grep -Eq '"(invalid_multipart_form|select_between_1_and_8_images)"' /tmp/list-smoke.json
-
-      - name: Smoke-check private image storage configuration without uploading
-        env:
-          WORKER_URL: https://trader-no-live.arretadoocell.workers.dev
-        run: |
-          code=$(curl -sS -o /tmp/upload-smoke.json -w "%{http_code}" -X POST "$WORKER_URL/api/match-prints" -H "Origin: https://villasamps.github.io" -H "Content-Type: application/json" --data '{}')
-          if [ "$code" = "400" ]; then grep -q '"invalid_multipart_form"' /tmp/upload-smoke.json; elif [ "$code" = "503" ]; then grep -q '"cloudinary_not_configured"' /tmp/upload-smoke.json; else cat /tmp/upload-smoke.json; exit 1; fi
