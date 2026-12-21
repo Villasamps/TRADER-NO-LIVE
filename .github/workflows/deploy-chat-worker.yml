@@ -59,12 +59,20 @@ jobs:
             exit 1
           fi
 
-      - name: Smoke-check chat configuration without calling OpenAI
+      - name: Smoke-test real Gemini chat response
         env:
           WORKER_URL: https://trader-no-live.arretadoocell.workers.dev
         run: |
-          code=$(curl -sS -o /tmp/chat-smoke.json -w "%{http_code}" -X POST "$WORKER_URL/api/chat" -H "Origin: https://villasamps.github.io" -H "Content-Type: application/json" --data '{"messages":[]}')
-          if [ "$code" = "400" ]; then grep -q '"messages_must_contain_1_to_20_items"' /tmp/chat-smoke.json; elif [ "$code" = "503" ]; then grep -q '"chat_not_configured"' /tmp/chat-smoke.json; else cat /tmp/chat-smoke.json; exit 1; fi
+          code=$(curl -sS -o /tmp/chat-smoke.json -w "%{http_code}" -X POST "$WORKER_URL/api/chat" -H "Origin: https://villasamps.github.io" -H "Content-Type: application/json" --data '{"messages":[{"role":"user","content":"Responda somente OK."}]}')
+          test "$code" = "200" || (cat /tmp/chat-smoke.json && exit 1)
+          jq -e '.answer | type == "string" and length > 0' /tmp/chat-smoke.json >/dev/null || (cat /tmp/chat-smoke.json && exit 1)
+      - name: Smoke-check list OCR endpoint validation
+        env:
+          WORKER_URL: https://trader-no-live.arretadoocell.workers.dev
+        run: |
+          code=$(curl -sS -o /tmp/list-smoke.json -w "%{http_code}" -X POST "$WORKER_URL/api/identify-list" -H "Origin: https://villasamps.github.io" -H "Content-Type: application/json" --data '{}')
+          test "$code" = "400" || (cat /tmp/list-smoke.json && exit 1)
+          grep -q '"invalid_multipart_form"' /tmp/list-smoke.json
 
       - name: Smoke-check private image storage configuration without uploading
         env:
