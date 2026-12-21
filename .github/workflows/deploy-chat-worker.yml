@@ -45,3 +45,19 @@ jobs:
           test -n "$CLOUDFLARE_API_TOKEN" || (echo "::error::Missing GitHub Actions secret CLOUDFLARE_API_TOKEN" && exit 1)
           test -n "$CLOUDFLARE_ACCOUNT_ID" || (echo "::error::Missing GitHub Actions secret CLOUDFLARE_ACCOUNT_ID" && exit 1)
           npx wrangler deploy --config wrangler.toml
+
+      - name: Smoke-check chat configuration without calling OpenAI
+        env:
+          WORKER_URL: https://trader-no-live.arretadoocell.workers.dev
+        run: |
+          code=$(curl -sS -o /tmp/chat-smoke.json -w "%{http_code}" -X POST "$WORKER_URL/api/chat" -H "Origin: https://villasamps.github.io" -H "Content-Type: application/json" --data '{"messages":[]}')
+          test "$code" = "400"
+          grep -q '"messages_must_contain_1_to_20_items"' /tmp/chat-smoke.json
+
+      - name: Smoke-check private image storage configuration without uploading
+        env:
+          WORKER_URL: https://trader-no-live.arretadoocell.workers.dev
+        run: |
+          code=$(curl -sS -o /tmp/upload-smoke.json -w "%{http_code}" -X POST "$WORKER_URL/api/match-prints" -H "Origin: https://villasamps.github.io" -H "Content-Type: application/json" --data '{}')
+          test "$code" = "400"
+          grep -q '"invalid_multipart_form"' /tmp/upload-smoke.json
