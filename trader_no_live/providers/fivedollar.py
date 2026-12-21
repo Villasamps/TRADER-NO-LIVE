@@ -27,9 +27,17 @@ class FiveDollarFootballProvider:
         if not isinstance(data,dict) or data.get("success") != 1: raise ProviderError("Unsuccessful provider payload")
         return data
     def list_live_matches(self):
-        # Free tier permits fixture listing, but batch odds require a paid plan.
-        data=self._get("/fixtures", {"status":"live","per_page":"500","include":"events,stats"}).get("data",[])
+        # Free tier permits live fixture listing; batch odds require a paid plan.
+        data=self._get("/fixtures", {"status":"live","per_page":"500"}).get("data",[])
         if not isinstance(data,list): raise ProviderError("Unexpected live fixtures response")
+        return data
+    def list_window_fixtures(self, status="all", start_time=None, end_time=None, per_page=50):
+        # Daily window (max 24h); events and stats are available on the Free plan.
+        params={"status":status,"per_page":str(min(int(per_page),50)),"include":"events,stats"}
+        if start_time is not None: params["start_time"]=str(int(start_time))
+        if end_time is not None: params["end_time"]=str(int(end_time))
+        data=self._get("/fixtures",params).get("data",[])
+        if not isinstance(data,list): raise ProviderError("Unexpected fixtures response")
         return data
     def get_match(self, match_id):
         data=self._get(f"/fixtures/{match_id}", {"include":"events,stats"}).get("data")
