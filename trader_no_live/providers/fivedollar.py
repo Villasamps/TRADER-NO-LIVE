@@ -57,14 +57,40 @@ class FiveDollarFootballProvider:
             if not pagination.get("has_more"):
                 break
         return matches
-    def list_window_fixtures(self, status="all", start_time=None, end_time=None, per_page=50):
-        # Daily window (max 24h); events and stats are available on the Free plan.
-        params={"status":status,"per_page":str(min(int(per_page),50)),"include":"events,stats"}
-        if start_time is not None: params["start_time"]=str(int(start_time))
-        if end_time is not None: params["end_time"]=str(int(end_time))
-        data=self._get("/fixtures",params).get("data",[])
-        if not isinstance(data,list): raise ProviderError("Unexpected fixtures response")
-        return data
+    def list_window_fixtures(self, status="all", start_time=None, end_time=None, per_page=50, max_pages=10):
+        """Fetch a complete bounded fixture window or fail instead of silently truncating."""
+        page_size = int(per_page)
+        page_limit = int(max_pages)
+        if not 1 <= page_size <= 50:
+            raise ValueError("per_page must be between 1 and 50 when events/stats are included")
+        if not 1 <= page_limit <= 100:
+            raise ValueError("max_pages must be between 1 and 100")
+        if start_time is not None and end_time is not None and int(end_time) <= int(start_time):
+            raise ValueError("end_time must be greater than start_time")
+        fixtures, seen = [], set()
+        for page in range(1, page_limit + 1):
+            params = {"status": status, "per_page": str(page_size), "page": str(page),
+                      "include": "events,stats"}
+            if start_time is not None:
+                params["start_time"] = str(int(start_time))
+            if end_time is not None:
+                params["end_time"] = str(int(end_time))
+            envelope = self._get("/fixtures", params)
+            data = envelope.get("data", [])
+            if not isinstance(data, list):
+                raise ProviderError("Unexpected fixtures response")
+            for item in data:
+                fixture_id = str(item.get("id", ""))
+                if fixture_id and fixture_id not in seen:
+                    seen.add(fixture_id)
+                    fixtures.append(item)
+                elif not fixture_id:
+                    fixtures.append(item)
+            pagination = envelope.get("pagination") or {}
+            if not pagination.get("has_more"):
+                return fixtures
+        raise ProviderError(f"Fixture window exceeds configured pagination limit ({page_limit} pages); result is incomplete")
+
     def get_match(self, match_id):
         data=self._get(f"/fixtures/{match_id}", {"include":"events,stats"}).get("data")
         if not isinstance(data,dict): raise ProviderError("Unexpected fixture response")
