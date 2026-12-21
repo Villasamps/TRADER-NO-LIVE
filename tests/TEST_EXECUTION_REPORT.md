@@ -30,3 +30,18 @@ Workflow adicionado em `.github/workflows/tests.yml`, na raiz do repositório, p
 
 ## Limites
 Os testes unitários não validam integração com provedores externos, eventos live timestamped, odds in-play executáveis, paper trading prolongado ou rentabilidade. Nenhuma aposta automática foi habilitada.
+
+
+## Aditivo — CI consolidado da raiz e da Fase 3 (2026-12-21)
+
+Este documento mantém o registro histórico da importação. Seu texto inicial descreve a etapa de 20/12/2026 e não deve ser interpretado como estado atual.
+
+- Workflow raiz atual: .github/workflows/tests.yml.
+- Suíte do pacote fundador: 5 testes em release/TRADER_NO_LIVE_RELEASE_V1.0/tests.
+- Suíte de integração na raiz: 14 testes distribuídos em test_provider_adapter.py, test_event_integrity.py e test_live_observer.py.
+- Execução hospedada confirmada: GitHub Actions run 50715216205, commit b7cd0bf929666b7adc2ed9f06b43374b79b38708, conclusão success; etapas de testes do motor V1.0 e integração da raiz concluídas com sucesso.
+- Execuções posteriores em commits de documentação/README também são consultadas no relatório final da auditoria. Não atribuir resultado a um commit posterior sem consultar sua execução correspondente.
+
+Os testes do observador usam fixtures sintéticas para verificar deduplicação heurística, revisão de payload, desaparecimento sem falsa retração e ausência de timestamp inventado. Não constituem evidência de comportamento real do provedor.
+
+A primeira sessão real da Fase 3 está registrada como Actions run 50715216228. Na data desta atualização, ainda estava in_progress; nenhum resultado esportivo ou artefato final foi declarado.
