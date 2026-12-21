@@ -15,14 +15,18 @@ class FiveDollarFootballProvider:
             raise ProviderError("Missing TRADER_NO_LIVE_5DOLLAR_API_KEY; create a free account at 5dollarfootballapi.com.")
         self.timeout = timeout
         self.request_history = []
+        self.last_response = None
     def _get(self, path, params=None):
         url = BASE_URL + path + (("?" + urlencode(params)) if params else "")
         req = Request(url, headers={"Authorization": f"Bearer {self.api_key}", "Accept":"application/json", "User-Agent":"TRADER-NO-LIVE/phase2"})
         try:
             with urlopen(req, timeout=self.timeout) as r:
                 http_status = r.status
-                data = json.loads(r.read().decode("utf-8"))
-            self.request_history.append({"path": path, "http_status": http_status, "success": True})
+                body = r.read().decode("utf-8")
+                data = json.loads(body)
+                rate_headers = {k.lower(): r.headers.get(k) for k in ("X-RateLimit-Limit", "X-RateLimit-Remaining", "X-RateLimit-Reset")}
+            self.last_response = {"body": body, "headers": rate_headers}
+            self.request_history.append({"path": path, "http_status": http_status, "success": True, "rate_limit": rate_headers})
         except HTTPError as e:
             self.request_history.append({"path": path, "http_status": e.code, "success": False})
             # Do not expose response bodies that could contain provider or account details.
@@ -33,11 +37,26 @@ class FiveDollarFootballProvider:
         if not isinstance(data,dict) or data.get("success") != 1:
             raise ProviderError("Unsuccessful provider payload")
         return data
-    def list_live_matches(self):
-        # Free tier permits live fixture listing; batch odds require a paid plan.
-        data=self._get("/fixtures", {"status":"live","per_page":"500"}).get("data",[])
-        if not isinstance(data,list): raise ProviderError("Unexpected live fixtures response")
-        return data
+    def list_live_matches(self, include="events,stats", max_pages=3):
+        # Live view is volatile. include caps per_page at 50; page metadata is honored.
+        matches, seen = [], set()
+        for page in range(1, max_pages + 1):
+            params = {"status": "live", "per_page": "50", "page": str(page)}
+            if include:
+                params["include"] = include
+            envelope = self._get("/fixtures", params)
+            data = envelope.get("data", [])
+            if not isinstance(data, list):
+                raise ProviderError("Unexpected live fixtures response")
+            for item in data:
+                match_id = str(item.get("id", ""))
+                if match_id and match_id not in seen:
+                    seen.add(match_id)
+                    matches.append(item)
+            pagination = envelope.get("pagination") or {}
+            if not pagination.get("has_more"):
+                break
+        return matches
     def list_window_fixtures(self, status="all", start_time=None, end_time=None, per_page=50):
         # Daily window (max 24h); events and stats are available on the Free plan.
         params={"status":status,"per_page":str(min(int(per_page),50)),"include":"events,stats"}
