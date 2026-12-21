@@ -7,6 +7,7 @@ Laboratório experimental de estudos, coleta e auditoria de dados de futebol e m
 ## Interface operacional
 - [Abrir painel inicial](dashboard/index.html)
 - [Escopo e arquitetura do módulo operacional e chat](docs/MODULO_OPERACIONAL_PAINEl_CHAT_V0.1.md)
+- [Fase 4 — Central operacional e preparação para análises ao vivo](docs/FASE4_CENTRAL_OPERACIONAL_E_ANALISES_LIVE.md)
 
 ## Metodologia congelada — V1.0
 - Favorito de mercado: menor odd pré-jogo 1X2 entre mandante e visitante; empate não define favorito.
@@ -20,10 +21,10 @@ Laboratório experimental de estudos, coleta e auditoria de dados de futebol e m
 
 ## Organização do repositório
     TRADER-NO-LIVE/
-    ├── .github/workflows/       # testes, smoke autenticado e observação live
+    ├── .github/workflows/       # testes, smoke autenticado, observação live e deploy do painel
     ├── data/                    # orientação para dados; sem bases brutas versionadas
     ├── dashboard/               # interface web operacional inicial
-    ├── docs/                    # status, auditorias técnicas e relatório final
+    ├── docs/                    # status, auditorias técnicas e relatórios
     ├── release/TRADER_NO_LIVE_RELEASE_V1.0/
     │   ├── docs/                # documentos oficiais do pacote fundador
     │   ├── data/templates/      # modelos CSV/JSON
@@ -60,6 +61,7 @@ O workflow .github/workflows/tests.yml executa as duas suítes separadamente em 
 - Smoke test autenticado: .github/workflows/live-feed-smoke.yml.
 - Observador: scripts/observe_live.py.
 - Agendamento: .github/workflows/phase3-live-observation.yml, sessões limitadas, com artefatos privados de retenção temporária.
+- Deploy do painel: .github/workflows/deploy-dashboard-pages.yml (requer GitHub Pages habilitado).
 
 Uma execução autenticada anterior retornou HTTP 200, mas observou apenas duas partidas agendadas em duas competições e nenhum evento live. Isso comprova conectividade básica, não cobertura total, qualidade temporal nem feed live contínuo. A execução recorrente atual deve ser inspecionada após conclusão.
 
