@@ -11,5 +11,6 @@ jobs:
           python-version: '3.11'
       - name: Verify authenticated live fixtures
         env:
+          PYTHONPATH: ${{ github.workspace }}
           TRADER_NO_LIVE_5DOLLAR_API_KEY: ${{ secrets.TRADER_NO_LIVE_5DOLLAR_API_KEY }}
         run: python scripts/check_live_feed.py
