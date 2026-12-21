@@ -1,58 +1,70 @@
 # TRADER NO LIVE
 
-Laboratório experimental de estudos e pesquisas sobre futebol e mercados ao vivo.
+Laboratório experimental de estudos, coleta e auditoria de dados de futebol e mercados ao vivo.
 
-> **Status:** experimental. Este repositório não representa um sistema pronto para apostas automáticas. Não há integração validada com provedores reais de dados ao vivo, eventos timestamped ou odds in-play executáveis.
+> **Estado atual:** motor científico V1.0 preservado; integração read-only com 5DollarFootballAPI autenticada e conectividade básica comprovadas. A observação recorrente está configurada no GitHub Actions. Ainda não há comprovação de timestamp individual de eventos nem de reconstrução temporal rigorosa dos marcos 30:00/78:00. O sistema permanece em **OBSERVAR**: não executa apostas nem entradas automáticas.
 
-## Regras metodológicas congeladas — V1.0
+## Metodologia congelada — V1.0
+- Favorito de mercado: menor odd pré-jogo 1X2 entre mandante e visitante; empate não define favorito.
+- Classificação da tabela é indicador independente; divergências são registradas, não corrigidas artificialmente.
+- Estado do favorito (perdendo, empatando, vencendo) é acompanhado separadamente.
+- Marcos metodológicos: 30' e 78'.
+- Eventos anteriores ao marco são contexto; não podem ser contabilizados como posteriores.
+- A = 2+ escanteios; B = 1+ gol; C = A e B na mesma janela. C é estimado diretamente.
+- Pressão ofensiva não equivale automaticamente à ocorrência de gol ou escanteio.
+- Nenhum limiar científico foi alterado pela integração de provedores.
 
-- **Favorito de mercado:** equipe com a menor odd pré-jogo no mercado 1X2, comparando mandante e visitante. O empate não define o favorito entre equipes.
-- **Tabela:** indicador independente. Divergências entre a classificação/tabela e o favorito de mercado são registradas separadamente, sem forçar concordância.
-- **Estados do favorito:** analisar separadamente quando estiver vencendo, empatando ou perdendo.
-- **Marcos de observação:** 30 minutos e 78 minutos.
-- **Controle temporal:** eventos anteriores ao marco são contexto; não podem ser contabilizados como eventos ocorridos depois dele.
-- **Desfechos:** A (2 ou mais escanteios), B (1 ou mais gol) e C (A e B na mesma janela) são avaliados separadamente. C deve ser estimado diretamente.
-- **Pressão ofensiva** não equivale automaticamente à capacidade de produzir escanteios ou gols.
+## Organização do repositório
+    TRADER-NO-LIVE/
+    ├── .github/workflows/       # testes, smoke autenticado e observação live
+    ├── data/                    # orientação para dados; sem bases brutas versionadas
+    ├── docs/                    # status, auditorias técnicas e relatório final
+    ├── release/TRADER_NO_LIVE_RELEASE_V1.0/
+    │   ├── docs/                # documentos oficiais do pacote fundador
+    │   ├── data/templates/      # modelos CSV/JSON
+    │   ├── src/                 # CLI original
+    │   ├── trader_no_live/      # motor determinístico original
+    │   ├── tests/               # testes originais
+    │   ├── *.docx, *.pdf        # documentos binários originais publicados
+    │   └── *.zip                # pacote fundador original
+    ├── scripts/                 # smoke test e coletor read-only
+    ├── tests/                   # testes da integração e integridade temporal
+    └── trader_no_live/providers/ # contratos, adaptador, armazenamento, ledger e janelas
 
-## Escopo do motor inicial
+## Documentos de referência
+- [Status consolidado e proveniência](docs/PROJECT_STATUS.md)
+- [Auditoria técnica de provedores — Fase 2](docs/FASE2_AUDITORIA_PROVEDORES_POC.md)
+- [Observação live e validação temporal — Fase 3](docs/FASE3_OBSERVACAO_LIVE_VALIDACAO_TEMPORAL.md)
+- [Relatório final de auditoria estrutural](docs/RELATORIO_FINAL_AUDITORIA_ESTRUTURA.md)
+- [Relatório histórico de testes do pacote fundador](tests/TEST_EXECUTION_REPORT.md)
+- [README do pacote fundador V1.0](release/TRADER_NO_LIVE_RELEASE_V1.0/README.md)
 
-O motor determinístico inicial recebe snapshots estruturados e produz uma orientação de observação. A saída operacional é **OBSERVAR**; não libera entradas automaticamente.
+## Testes
+Na raiz:
+    python -m unittest discover -s tests -v
 
-## Limitações conhecidas
+Motor fundador:
+    cd release/TRADER_NO_LIVE_RELEASE_V1.0
+    python -m unittest discover -s tests -v
 
-- Ainda não existe integração validada com provedores reais de dados ao vivo.
-- Faltam eventos individuais de escanteios e gols com timestamp confiável para demonstrar ocorrências após os marcos.
-- Faltam cotações in-play com timestamp, histórico de preço, spread, suspensões e evidência de execução.
-- Totais agregados do segundo tempo não substituem eventos individuais após 78 minutos.
-- Odds pré-jogo ainda não têm correspondência exata suficiente com toda a amostra analítica.
-- Frequência de eventos não demonstra, por si só, expectativa matemática positiva ou rentabilidade.
+O workflow .github/workflows/tests.yml executa as duas suítes separadamente em push e pull request.
 
-## Estrutura prevista do laboratório
+## Integração e automação
+- Adaptador read-only: trader_no_live/providers/fivedollar.py.
+- Secret exigido: TRADER_NO_LIVE_5DOLLAR_API_KEY, configurado no GitHub Actions; nunca inserir a chave no código.
+- Smoke test autenticado: .github/workflows/live-feed-smoke.yml.
+- Observador: scripts/observe_live.py.
+- Agendamento: .github/workflows/phase3-live-observation.yml, sessões limitadas, com artefatos privados de retenção temporária.
 
-Consulte [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md) para distinguir o material fundador do acervo científico/metodológico posterior e acompanhar as pendências de implantação.
+Uma execução autenticada anterior retornou HTTP 200, mas observou apenas duas partidas agendadas em duas competições e nenhum evento live. Isso comprova conectividade básica, não cobertura total, qualidade temporal nem feed live contínuo. A execução recorrente atual deve ser inspecionada após conclusão.
 
-## Próximas etapas técnicas
+## Limitações e segurança
+- Eventos apenas com minuto inteiro não provam ocorrência estritamente após 30:00/78:00.
+- Horário de recebimento é armazenado separadamente e nunca substitui o horário real do evento.
+- Paginação é limitada por ciclo e pela cota do plano gratuito; não representa cobertura universal.
+- Artefatos de observação são enviados como artefatos do Actions, não commitados como dados brutos na branch.
+- Não versionar segredos, tokens, arquivos .env, caches, logs locais ou credenciais.
+- Não há promessa de lucro, sinal de aposta ou execução automática. A saída operacional permanece OBSERVAR.
 
-1. Importar o pacote fundador V1.0 original, preservando os caminhos e arquivos originais.
-2. Executar e registrar os testes unitários do código recebido.
-3. Formalizar contratos de dados para odds pré-jogo, snapshots e eventos ao vivo timestamped.
-4. Integrar provedores reais e auditar cobertura, latência, sincronização e qualidade.
-5. Validar A, B e C separadamente, com divisão temporal treino/teste, calibração e custos de execução.
-6. Realizar paper trading antes de qualquer consideração de operação real.
-
-## Segurança e uso
-
-Ferramenta experimental, sem garantia de lucro. Não utilizar isoladamente para apostar dinheiro real. Nenhuma credencial, token ou segredo deve ser versionado neste repositório.
-
-
-## Estado real da implantação no GitHub
-
-**Auditoria de 20/12/2026:** três commits iniciais foram confirmados, e a árvore remota foi verificada. O relatório está em [tests/TEST_EXECUTION_REPORT.md](tests/TEST_EXECUTION_REPORT.md).
-
-- Documentação inicial e política de dados publicadas.
-- Pacote fundador ZIP localizado no Library, mas sua extração foi bloqueada pela indisponibilidade de acesso aos bytes nesta sessão.
-- Código-fonte e testes originais ainda não foram importados.
-- **Nenhum teste unitário foi executado nesta implantação.** O resumo histórico menciona cinco testes aprovados, mas esse resultado não foi reproduzido aqui.
-- Integração com dados live timestamped e odds in-play ainda não existe/foi validada.
-
-Para concluir a importação, anexar diretamente à conversa o arquivo original `TRADER_NO_LIVE_RELEASE_V1.0.zip` ou disponibilizar os arquivos extraídos. Não substituir arquivos existentes sem comparação.
+## Estado da auditoria
+O estado corrente e as evidências verificadas constam no relatório final de auditoria estrutural. O histórico anterior de implantação permanece nos documentos de status e auditoria, com suas datas e ressalvas preservadas.
