@@ -220,3 +220,33 @@ Esta seção prevalece sobre checklists históricos anteriores quando houver div
 - Pacote fundador em release/TRADER_NO_LIVE_RELEASE_V1.0/ preservado; não houve alteração de motor ou metodologia.
 
 Pendências: concluir e auditar artefato real da sessão live; comprovar timestamp por evento e semântica de acréscimos/retrações; validar cobertura/paginação real e cotas; executar verificação externa de histórico completo e Secret Scanning nativo do GitHub. A busca textual e inspeção dos diffs recentes não encontrou credenciais, mas não substitui o Secret Scanning do provedor nem prova ausência em todo o histórico remoto.
+
+
+## 11. Integração Gemini e leitura por imagens — atualização 2026-12-21
+
+### Implementado no repositório
+- Backend Cloudflare Worker migrado da OpenAI para Gemini API em `/api/chat` e `/api/analyze-prints`.
+- Secret `GEMINI_API_KEY` armazenado no GitHub Actions e transferido ao Cloudflare Worker pelo workflow. O valor não é versionado nem exposto nos logs.
+- Corrigido o workflow para fornecer também `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID` à etapa `wrangler secret put`.
+- Criado endpoint `POST /api/identify-list` para extração de competição, equipes, data e horário de prints de listas. A resposta é candidata e exige confirmação humana.
+- Painel atualizado para enviar prints da lista diretamente ao endpoint Gemini; o caminho não depende do Cloudinary.
+- Painel de análise ao vivo envia imagens diretamente ao endpoint `/api/analyze-prints`.
+- Modelo configurado em `backend/chat/wrangler.toml`: `gemini-3.7-flash`.
+
+### Evidência técnica observada
+- Run 50869897597 — deploy Worker e configuração do secret Gemini: sucesso.
+- Run 50869897581 — validação do backend: sucesso.
+- Run 50869897508 — testes de projeto: sucesso.
+- Run 50869933792 — nova publicação com smoke test funcional de chat Gemini e validação de rota de lista: em execução na última consulta.
+- A conclusão do deploy não equivale à validação da qualidade de OCR em prints reais. Ainda é necessário teste humano com imagens reais no painel.
+- O endpoint legado `/api/match-prints` e a integração Cloudinary permanecem no código, mas não são o caminho dos dois fluxos de leitura direta.
+
+### Pendências e limites
+- Testar no navegador móvel um print real de lista e um print real de estatísticas ao vivo.
+- Avaliar precisão de extração, campos ausentes, nomes parecidos, datas e horários; corrigir prompt/UX com base em evidência.
+- A lista extraída ainda é exibida como texto bruto; não há grade estruturada, botão de confirmação por partida nem persistência em lista monitorada.
+- Não há monitoramento automático de jogos oriundo da lista de prints nem alertas Telegram conectados a esse fluxo.
+- O chat e as imagens estão sujeitos às cotas, limites e disponibilidade do plano Gemini AI Studio; não prometer uso ilimitado.
+- Reforçar autenticação do operador, proteção contra abuso e limites de consumo. CORS e rate limit por IP não equivalem a autenticação.
+- Rever o modelo antes da data de desativação publicada pelo Google.
+- Preservar metodologia V1.0 e estado OBSERVAR. Nenhuma regra, limiar ou operação automática foi alterada.
