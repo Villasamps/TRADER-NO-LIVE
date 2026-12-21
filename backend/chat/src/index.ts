@@ -127,6 +127,38 @@ export default {
 
     const pathname = new URL(request.url).pathname;
     const clientKey = request.headers.get("cf-connecting-ip") || "unknown-client";
+    if (pathname === "/api/identify-list") {
+      if (!env.GEMINI_API_KEY) return json({ error: "vision_not_configured", message: "A chave Gemini ainda não foi configurada no Worker." }, 503, cors);
+      const rate = await env.CHAT_LIMITER.limit({ key: `list-vision:${clientKey}` });
+      if (!rate.success) return json({ error: "rate_limited" }, 429, cors);
+      let form: FormData;
+      try { form = await request.formData(); } catch { return json({ error: "invalid_multipart_form" }, 400, cors); }
+      const files = form.getAll("prints").filter((entry): entry is File => entry instanceof File);
+      if (files.length < 1 || files.length > 8) return json({ error: "select_between_1_and_8_images" }, 400, cors);
+      const note = String(form.get("note") || "").slice(0, 1000);
+      const parts: Array<Record<string, unknown>> = [{
+        text: "Analise os prints de listas de jogos de futebol. Extraia apenas partidas legíveis e visíveis. Para cada partida, identifique competição/campeonato, equipe mandante, equipe visitante, data e horário exatamente como exibidos. Se algum campo não estiver visível, use null. Não complete nomes, datas ou horários por suposição. Remova duplicatas somente quando a mesma partida aparecer repetida nos prints. Responda em JSON válido com as chaves games (array de objetos com competition, home_team, away_team, date, time), unclear_fields (array), notes. Não consulte a internet, não adicione partidas e não inicie monitoramento. Todas as partidas extraídas são candidatas e exigem confirmação humana antes de qualquer monitoramento. Observação opcional: " + note
+      }];
+      let totalBytes = 0;
+      for (const file of files) {
+        if (file.size < 1 || file.size > 8 * 1024 * 1024) return json({ error: "each_image_must_be_under_8mb" }, 413, cors);
+        totalBytes += file.size;
+        if (totalBytes > 25 * 1024 * 1024) return json({ error: "request_too_large", maxTotalBytes: 25 * 1024 * 1024 }, 413, cors);
+        const bytes = new Uint8Array(await file.arrayBuffer());
+        const detected = extensionFor(bytes);
+        if (!detected) return json({ error: "unsupported_or_invalid_image", accepted: ["PNG", "JPEG", "WebP"] }, 415, cors);
+        let binary = "";
+        for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+        const dataUrl = "data:" + detected.type + ";base64," + btoa(binary);
+        parts.push({ inlineData: { mimeType: detected.type, data: dataUrl.slice(dataUrl.indexOf(",") + 1) } });
+      }
+      try {
+        const result = await callGemini(env, [{ role: "user", parts }], 1800);
+        if (!result.ok) return json({ error: "gemini_request_failed", detail: result.detail || "Gemini API error" }, 502, cors);
+        return json({ ok: true, extracted: result.answer, status: "needs_human_confirmation" }, 200, cors);
+      } catch { return json({ error: "vision_upstream_unavailable" }, 502, cors); }
+    }
+
     if (pathname === "/api/analyze-prints") {
       if (!env.GEMINI_API_KEY) return json({ error: "vision_not_configured", message: "A chave de IA ainda não foi configurada no Worker." }, 503, cors);
       const rate = await env.CHAT_LIMITER.limit({ key: `vision:${clientKey}` });
