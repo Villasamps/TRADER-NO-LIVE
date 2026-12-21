@@ -6,10 +6,10 @@ Laboratório experimental de estudos, coleta e auditoria de dados de futebol e m
 
 ## Interface operacional
 
-O painel oferece leitura direta de prints de partidas e listas via Gemini. A extração de listas gera candidatas; nenhuma partida entra em monitoramento sem confirmação humana.
+O painel oferece leitura direta de prints de partidas e listas via Cloudflare Workers AI. A extração de listas gera candidatas; nenhuma partida entra em monitoramento sem confirmação humana.
 - [Abrir painel inicial](dashboard/index.html)
 - [Escopo e arquitetura do módulo operacional e chat](docs/MODULO_OPERACIONAL_PAINEl_CHAT_V0.1.md)
-- [Backend Gemini — código e implantação](backend/chat/README.md)
+- [Backend Cloudflare Workers AI — código e implantação](backend/chat/README.md)
 - [Fase 4 — Central operacional e preparação para análises ao vivo](docs/FASE4_CENTRAL_OPERACIONAL_E_ANALISES_LIVE.md)
 - [Fase 5 — Pesquisa de dados ao vivo, hospedagem e Telegram](docs/FASE5_PESQUISA_DADOS_AO_VIVO_HOSPEDAGEM_TELEGRAM.md)
 
