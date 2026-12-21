@@ -20,13 +20,15 @@ class FiveDollarFootballProvider:
         try:
             with urlopen(req, timeout=self.timeout) as r: data=json.loads(r.read().decode("utf-8"))
         except HTTPError as e:
-            raise ProviderError(f"Provider HTTP {e.code}: {e.read().decode('utf-8','replace')[:500]}") from e
+            # Do not expose response bodies that could contain provider or account details.
+            raise ProviderError(f"Provider HTTP {e.code}") from e
         except (URLError, TimeoutError, json.JSONDecodeError) as e:
-            raise ProviderError(f"Provider request failed: {e}") from e
-        if not isinstance(data,dict) or data.get("success") != 1: raise ProviderError(f"Unsuccessful provider payload: {data}")
+            raise ProviderError(f"Provider request failed: {type(e).__name__}") from e
+        if not isinstance(data,dict) or data.get("success") != 1: raise ProviderError("Unsuccessful provider payload")
         return data
     def list_live_matches(self):
-        data=self._get("/fixtures", {"status":"live","per_page":"500","include":"odds,events,stats"}).get("data",[])
+        # Free tier permits fixture listing, but batch odds require a paid plan.
+        data=self._get("/fixtures", {"status":"live","per_page":"500","include":"events,stats"}).get("data",[])
         if not isinstance(data,list): raise ProviderError("Unexpected live fixtures response")
         return data
     def get_match(self, match_id):
