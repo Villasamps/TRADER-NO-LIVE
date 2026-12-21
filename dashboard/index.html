@@ -70,7 +70,7 @@ const printInput=document.getElementById('matchPrints');
 const printQueue=document.getElementById('printQueue');
 const uploadButton=document.getElementById('uploadPrints');
 const uploadStatus=document.getElementById('uploadStatus');
-const uploadEndpoint=window.TNL_UPLOAD_API_URL||(window.TNL_CHAT_API_URL||'').replace(/\/api\/chat\/?$/,'/api/match-prints');
+const uploadEndpoint=window.TNL_UPLOAD_API_URL||(window.TNL_CHAT_API_URL||'').replace(/\/api\/chat\/?$/,'/api/identify-list');
 let selectedPrints=[];
 function renderPrintQueue(){
  uploadButton.disabled=!selectedPrints.length||selectedPrints.length>8;
@@ -93,7 +93,7 @@ printInput?.addEventListener('change',()=>{
 document.getElementById('clearPrints')?.addEventListener('click',()=>{selectedPrints=[];renderPrintQueue();uploadStatus.textContent='Seleção limpa.'});
 uploadButton?.addEventListener('click',async()=>{
  if(!selectedPrints.length||selectedPrints.length>8)return;
- if(!uploadEndpoint){uploadStatus.textContent='Backend de upload ainda não configurado. Depois do deploy do Worker, informe TNL_UPLOAD_API_URL em dashboard/config.js.';return;}
+ if(!uploadEndpoint){uploadStatus.textContent='Leitura de lista ainda não configurada. Confira TNL_UPLOAD_API_URL em dashboard/config.js.';return;}
  const total=selectedPrints.reduce((n,file)=>n+file.size,0);
  if(selectedPrints.some(file=>file.size>8*1024*1024)||total>25*1024*1024){uploadStatus.textContent='Limite excedido: até 8 MB por imagem e 25 MB por lote.';return;}
  const form=new FormData();selectedPrints.forEach(file=>form.append('prints',file,file.name));
@@ -101,7 +101,6 @@ uploadButton?.addEventListener('click',async()=>{
  try{
   const response=await fetch(uploadEndpoint,{method:'POST',body:form});let data={};try{data=await response.json()}catch{}
   if(!response.ok)throw new Error(data.detail||data.error||('HTTP '+response.status));
-  const ids=(data.items||[]).map(item=>item.id).join(', ');
   uploadStatus.textContent='Leitura concluída. Partidas extraídas para conferência:\\n'+(data.extracted||'Nenhuma partida foi identificada.')+'\\n\\nConfirme os confrontos antes de qualquer monitoramento.';
  }catch(error){uploadStatus.textContent='Falha no envio: '+(error.message||'erro de conexão')+'. Confira a publicação do Worker e a configuração da chave Gemini.';}
  finally{uploadButton.textContent='Enviar prints';uploadButton.disabled=!selectedPrints.length||selectedPrints.length>8;}
