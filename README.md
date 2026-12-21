@@ -4,6 +4,10 @@ Laboratório experimental de estudos, coleta e auditoria de dados de futebol e m
 
 > **Estado atual:** motor científico V1.0 preservado; integração read-only com 5DollarFootballAPI autenticada e conectividade básica comprovadas. A observação recorrente está configurada no GitHub Actions. Ainda não há comprovação de timestamp individual de eventos nem de reconstrução temporal rigorosa dos marcos 30:00/78:00. O sistema permanece em **OBSERVAR**: não executa apostas nem entradas automáticas.
 
+## Interface operacional
+- [Abrir painel inicial](dashboard/index.html)
+- [Escopo e arquitetura do módulo operacional e chat](docs/MODULO_OPERACIONAL_PAINEl_CHAT_V0.1.md)
+
 ## Metodologia congelada — V1.0
 - Favorito de mercado: menor odd pré-jogo 1X2 entre mandante e visitante; empate não define favorito.
 - Classificação da tabela é indicador independente; divergências são registradas, não corrigidas artificialmente.
@@ -18,6 +22,7 @@ Laboratório experimental de estudos, coleta e auditoria de dados de futebol e m
     TRADER-NO-LIVE/
     ├── .github/workflows/       # testes, smoke autenticado e observação live
     ├── data/                    # orientação para dados; sem bases brutas versionadas
+    ├── dashboard/               # interface web operacional inicial
     ├── docs/                    # status, auditorias técnicas e relatório final
     ├── release/TRADER_NO_LIVE_RELEASE_V1.0/
     │   ├── docs/                # documentos oficiais do pacote fundador
