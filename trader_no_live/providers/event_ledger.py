@@ -9,12 +9,16 @@ class EventLedger:
         self.path.parent.mkdir(parents=True, exist_ok=True)
 
     def append_revision(self, provider, provider_event_id, payload, status="active"):
+        if not isinstance(provider, str) or not provider.strip():
+            raise ValueError("provider must be a non-empty string")
+        if not isinstance(provider_event_id, str) or not provider_event_id.strip():
+            raise ValueError("provider_event_id must be a non-empty stable identifier")
         if status not in {"active", "retracted"}:
             raise ValueError("status must be active or retracted")
-        record = {"provider": provider, "provider_event_id": str(provider_event_id),
+        record = {"provider": provider, "provider_event_id": provider_event_id,
                   "status": status, "payload": payload}
         with self.path.open("a", encoding="utf-8") as stream:
-            stream.write(json.dumps(record, ensure_ascii=False, sort_keys=True) + "\n")
+            stream.write(json.dumps(record, ensure_ascii=False, sort_keys=True) + "\\n")
         return record
 
     def current_events(self):
