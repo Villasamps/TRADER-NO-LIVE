@@ -45,15 +45,16 @@ jobs:
           test -n "$CLOUDFLARE_API_TOKEN" || (echo "::error::Missing GitHub Actions secret CLOUDFLARE_API_TOKEN" && exit 1)
           test -n "$CLOUDFLARE_ACCOUNT_ID" || (echo "::error::Missing GitHub Actions secret CLOUDFLARE_ACCOUNT_ID" && exit 1)
           npx wrangler deploy --config wrangler.toml
-      - name: Configure OpenAI secret when supplied
+      - name: Configure Gemini API secret when supplied
         working-directory: backend/chat
         env:
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
-          if [ -n "$OPENAI_API_KEY" ]; then
-            printf "%s" "$OPENAI_API_KEY" | npx wrangler secret put OPENAI_API_KEY --config wrangler.toml
+          if [ -n "$GEMINI_API_KEY" ]; then
+            printf "%s" "$GEMINI_API_KEY" | npx wrangler secret put GEMINI_API_KEY --config wrangler.toml
           else
-            echo "OPENAI_API_KEY not present in GitHub Actions secrets; chat and image analysis remain disabled."
+            echo "::error::Missing GitHub Actions secret GEMINI_API_KEY"
+            exit 1
           fi
 
       - name: Smoke-check chat configuration without calling OpenAI
