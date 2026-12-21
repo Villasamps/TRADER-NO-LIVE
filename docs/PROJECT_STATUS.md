@@ -159,3 +159,45 @@ O ZIP está presente no caminho `release/TRADER_NO_LIVE_RELEASE_V1.0/TRADER_NO_L
 - [ ] Validar snapshots nos marcos, ausência de leakage, calibração, validação temporal e paper trading.
 
 A integração com provedores live permanece uma etapa independente. Nenhuma atividade dessa integração foi iniciada nesta auditoria.
+
+
+## 9. Fase 2 — integração de dados live (atualização 2026-12-21)
+
+### 9.1 Auditoria e provedor candidato
+- [x] Auditoria do motor v1.0 e confirmação de que ele analisa snapshots, não coleta dados live.
+- [x] Comparação documental de TotalCorner, 5DollarFootballAPI, API-Football, Betfair Historical Data e Sportradar.
+- [x] 5DollarFootballAPI selecionada como primeiro candidato de POC por oferecer conta gratuita sem cartão, dados de eventos/estatísticas/odds e documentação pública de qualidade/latência. A seleção é provisória até autenticação e teste de cobertura real.
+- [ ] Validar feed com chamada autenticada e partidas em curso.
+
+### 9.2 Componentes publicados na raiz do repositório
+- [x] Contratos provider-neutral e adaptador HTTP read-only 5DollarFootballAPI.
+- [x] Persistência JSONL append-only para snapshots e eventos.
+- [x] Ledger append-only de revisões/retrações por provedor e ID de evento.
+- [x] Avaliador A/B/C que exige timestamps timezone-aware e aplica `snapshot < evento <= fim_da_janela`.
+- [x] Eventos minute-only excluídos de contagem pós-marco, sem inferência de segundos.
+- [x] Testes unitários locais: 5 testes do motor v1.0 + 5 testes do adaptador/armazenamento + 5 testes de integridade temporal = 15 aprovados na execução local do pacote de trabalho. Uma execução isolada do conjunto de integração da raiz também aprovou 10 testes.
+- [x] Workflow atualizado para executar separadamente a suíte v1.0 e a suíte de integração na raiz.
+- [x] Documentação de auditoria atualizada.
+
+### 9.3 Commits da integração
+- `d872e229b9647fe902471f416abe0ed56f5ef424` — adaptador inicial e auditoria de provedores.
+- `17bbebfaafe062a364a471f375e1fa46f9c228f0` — avaliador temporal pós-snapshot.
+- `0870679ef028972ce514f7030c67fa6f87293f21` — ledger de revisões/retrações.
+- `d9cb9a77141a970c8eca5f7aef3fb48b2c853a6d` — testes de integridade de eventos.
+- `675f192d6ff920ab4def23e3caba5d5bb3feb1f6` — exportação dos utilitários.
+- `ca8bcab32ac083d42018a78c2b68a74076e27146` — documentação técnica atualizada.
+- `4ef0f993e6a90f81abc6f5fc6e510cae5191c5f6` — workflow com duas suítes.
+
+### 9.4 Limites e bloqueios reais
+- A chave `TRADER_NO_LIVE_5DOLLAR_API_KEY` ainda não está disponível; nenhuma chamada autenticada foi executada e nenhum dado real foi recebido.
+- O exemplo de evento documentado pelo provedor fornece minuto inteiro, não timestamp individual com segundos. Até prova em payload autenticado, eventos desse tipo não podem liquidar resultados estritamente pós-30'/78'.
+- O CI do GitHub foi consultado para o commit do workflow, mas a API retornou zero execuções e nenhum status; portanto CI remoto permanece **não confirmado**. Os testes locais foram executados separadamente e passaram.
+- Ainda não há polling, snapshots automáticos nos marcos, mapeamento confirmado de retrações do provedor ou auditoria da cobertura da competição-alvo.
+- O motor científico e suas regras não foram alterados.
+
+### 9.5 Próxima sequência automática
+1. Obter credencial de API e executar requisição live autenticada.
+2. Inspecionar payload real sanitizado e confirmar cobertura, IDs, relógio, timestamps e revisões.
+3. Corrigir o adaptador com base no payload real e adicionar fixture sanitizada reproduzível.
+4. Implementar polling limitado à cota, persistência e captura auditável dos snapshots 30'/78'.
+5. Confirmar CI remoto e iniciar validação em partidas observadas sem execução de apostas.
