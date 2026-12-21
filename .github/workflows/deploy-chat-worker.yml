@@ -36,7 +36,17 @@ jobs:
         working-directory: backend/chat
         run: npm run check
 
-      - name: Configure Gemini API secret when supplied
+      - name: Deploy existing Cloudflare Worker
+        working-directory: backend/chat
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN" || (echo "::error::Missing GitHub Actions secret CLOUDFLARE_API_TOKEN" && exit 1)
+          test -n "$CLOUDFLARE_ACCOUNT_ID" || (echo "::error::Missing GitHub Actions secret CLOUDFLARE_ACCOUNT_ID" && exit 1)
+          npx wrangler deploy --config wrangler.toml
+
+      - name: Configure Gemini API secret after deployment
         working-directory: backend/chat
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -49,15 +59,6 @@ jobs:
             echo "::error::Missing GitHub Actions secret GEMINI_API_KEY"
             exit 1
           fi
-      - name: Deploy existing Cloudflare Worker
-        working-directory: backend/chat
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: |
-          test -n "$CLOUDFLARE_API_TOKEN" || (echo "::error::Missing GitHub Actions secret CLOUDFLARE_API_TOKEN" && exit 1)
-          test -n "$CLOUDFLARE_ACCOUNT_ID" || (echo "::error::Missing GitHub Actions secret CLOUDFLARE_ACCOUNT_ID" && exit 1)
-          npx wrangler deploy --config wrangler.toml
 
 
       - name: Smoke-check Worker health endpoint
@@ -70,7 +71,7 @@ jobs:
             cat /tmp/health.json || true
             exit 1
           fi
-          jq -e ".ok == true and .service == \\\"trader-no-live\\\" and .geminiConfigured == true" /tmp/health.json >/dev/null || (echo "::error::Worker health response is invalid:"; cat /tmp/health.json; exit 1)
+          jq -e '.ok == true and .service == "trader-no-live" and .geminiConfigured == true' /tmp/health.json >/dev/null || (echo "::error::Worker health response is invalid:"; cat /tmp/health.json; exit 1)
           echo "Worker health endpoint passed; Gemini secret is present."
 
       - name: Smoke-test real Gemini chat response
