@@ -120,14 +120,14 @@ jobs:
           WORKER_URL: https://trader-no-live.arretadoocell.workers.dev
         run: |
           ready=false
-          for attempt in $(seq 1 10); do
+          for attempt in $(seq 1 20); do
             code=$(curl --connect-timeout 10 --max-time 20 -sS -D /tmp/health-headers.txt -o /tmp/health.json -w "%{http_code}" "$WORKER_URL/health" -H "Origin: https://villasamps.github.io") || code="000"
             if [ "$code" = "200" ] && jq -e '.ok == true and .service == "trader-no-live" and .aiConfigured == true' /tmp/health.json >/dev/null 2>&1; then
               ready=true
               break
             fi
-            echo "Worker health not ready yet (attempt $attempt/10; HTTP $code)."
-            sleep 3
+            echo "Worker health not ready yet (attempt $attempt/20; HTTP $code)."
+            sleep 5
           done
           if [ "$ready" != "true" ]; then
             echo "::error::Worker health did not confirm Workers AI binding after retries. Last response headers and body:"
