@@ -204,3 +204,19 @@ A integração com provedores live permanece uma etapa independente. Nenhuma ati
 
 - [x] Preparado script seguro `scripts/check_live_feed.py` e workflow manual `.github/workflows/live-feed-smoke.yml`. Após configurar o secret de repositório `TRADER_NO_LIVE_5DOLLAR_API_KEY`, o workflow pode ser executado em GitHub Actions (workflow_dispatch). Ele reporta apenas contagem de fixtures e presença de campos; nunca imprime chave nem payload bruto.
 - [ ] Executar o workflow autenticado após o usuário criar/configurar o secret.
+
+
+
+## 10. Estado consolidado após Fase 3 — auditoria estrutural (2026-12-21)
+
+Esta seção prevalece sobre checklists históricos anteriores quando houver divergência de status. As seções anteriores foram preservadas como registro cronológico, não apagadas.
+
+- A integração autenticada básica com 5DollarFootballAPI foi comprovada em run 50714816742: duas respostas HTTP 200, duas fixtures agendadas, zero live e zero eventos. A antiga frase de que a chave ainda não estava disponível está superada por essa evidência.
+- O workflow de testes executou com sucesso as suítes do pacote fundador e da raiz. Execução confirmada: run 50715216205 (commit b7cd0bf); o CI segue configurado para push e pull_request.
+- Fase 3: scripts/observe_live.py, workflow .github/workflows/phase3-live-observation.yml e testes do observador foram publicados. O agendamento está ativo a cada seis horas; a primeira sessão run 50715216228 permanece em andamento nesta atualização. Não há artefato de observação concluído a registrar ainda.
+- A evidência real continua insuficiente para validar eventos live, timestamp individual, segundos, acréscimos, retrações e reconstrução exata dos marcos 30:00/78:00.
+- A raiz agora tem .gitignore para caches, ambientes, arquivos .env, chaves locais, logs e saída local de observação. Os artefatos do Actions são externos à árvore Git.
+- README raiz atualizado para refletir a estrutura e o estado efetivo da integração.
+- Pacote fundador em release/TRADER_NO_LIVE_RELEASE_V1.0/ preservado; não houve alteração de motor ou metodologia.
+
+Pendências: concluir e auditar artefato real da sessão live; comprovar timestamp por evento e semântica de acréscimos/retrações; validar cobertura/paginação real e cotas; executar verificação externa de histórico completo e Secret Scanning nativo do GitHub. A busca textual e inspeção dos diffs recentes não encontrou credenciais, mas não substitui o Secret Scanning do provedor nem prova ausência em todo o histórico remoto.
