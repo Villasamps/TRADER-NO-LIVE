@@ -5,9 +5,11 @@ Laboratório experimental de estudos, coleta e auditoria de dados de futebol e m
 > **Estado atual:** motor científico V1.0 preservado; integração read-only com 5DollarFootballAPI autenticada e conectividade básica comprovadas. A observação recorrente está configurada no GitHub Actions. Ainda não há comprovação de timestamp individual de eventos nem de reconstrução temporal rigorosa dos marcos 30:00/78:00. O sistema permanece em **OBSERVAR**: não executa apostas nem entradas automáticas.
 
 ## Interface operacional
+
+O painel oferece leitura direta de prints de partidas e listas via Gemini. A extração de listas gera candidatas; nenhuma partida entra em monitoramento sem confirmação humana.
 - [Abrir painel inicial](dashboard/index.html)
 - [Escopo e arquitetura do módulo operacional e chat](docs/MODULO_OPERACIONAL_PAINEl_CHAT_V0.1.md)
-- [Backend ChatGPT — código e implantação](backend/chat/README.md)
+- [Backend Gemini — código e implantação](backend/chat/README.md)
 - [Fase 4 — Central operacional e preparação para análises ao vivo](docs/FASE4_CENTRAL_OPERACIONAL_E_ANALISES_LIVE.md)
 - [Fase 5 — Pesquisa de dados ao vivo, hospedagem e Telegram](docs/FASE5_PESQUISA_DADOS_AO_VIVO_HOSPEDAGEM_TELEGRAM.md)
 
