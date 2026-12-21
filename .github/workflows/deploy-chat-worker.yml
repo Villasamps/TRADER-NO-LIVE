@@ -61,6 +61,20 @@ jobs:
           fi
 
 
+      - name: Inspect Cloudflare Worker public routing
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          code=$(curl --connect-timeout 10 --max-time 20 -sS -o /tmp/worker-meta.json -w "%{http_code}" "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/workers/trader-no-live" -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN")
+          if [ "$code" != "200" ]; then
+            echo "::error::Cloudflare Worker metadata lookup failed with HTTP $code."
+            jq -c '{success, errors, messages}' /tmp/worker-meta.json 2>/dev/null || head -c 1000 /tmp/worker-meta.json
+            exit 1
+          fi
+          jq '{name: .result.name, subdomain: .result.subdomain, modified_on: .result.modified_on}' /tmp/worker-meta.json
+          jq -e '.success == true and .result.name == "trader-no-live"' /tmp/worker-meta.json >/dev/null
+
       - name: Smoke-check Worker health endpoint
         env:
           WORKER_URL: https://trader-no-live.arretadoocell.workers.dev
