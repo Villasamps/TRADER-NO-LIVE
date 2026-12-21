@@ -38,6 +38,7 @@ def observe(fixtures, received_at, previous):
     """Return immutable snapshots, event observations and change audit records."""
     snapshots, events, changes = [], [], []
     current = {}
+    observed_match_ids = {str(f.get('id', '')) for f in fixtures if f.get('id') is not None}
     for fixture in fixtures:
         match_id = str(fixture.get("id", ""))
         if not match_id:
@@ -86,7 +87,7 @@ def observe(fixtures, received_at, previous):
                                 "old_payload_sha256": old.get("payload_sha256") if old else None,
                                 "new_payload_sha256": digest})
     for key, old in previous.items():
-        if key not in current:
+        if key not in current and old['match_id'] in observed_match_ids:
             changes.append({"received_at_utc": received_at, "match_id": old["match_id"],
                             "heuristic_event_key": key, "change": "not_seen_in_this_complete_poll",
                             "old_payload_sha256": old.get("payload_sha256"),
