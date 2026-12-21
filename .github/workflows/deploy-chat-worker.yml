@@ -61,20 +61,54 @@ jobs:
             exit 1
           fi
 
-
-      - name: Inspect Cloudflare Worker public routing
+      - name: Inspect Cloudflare Worker deployment and routing APIs
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
-          code=$(curl --connect-timeout 10 --max-time 20 -sS -o /tmp/worker-meta.json -w "%{http_code}" "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/workers/trader-no-live" -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN")
-          if [ "$code" != "200" ]; then
-            echo "::error::Cloudflare Worker metadata lookup failed with HTTP $code."
-            jq -c '{success, errors, messages}' /tmp/worker-meta.json 2>/dev/null || head -c 1000 /tmp/worker-meta.json
-            exit 1
-          fi
-          jq '{name: .result.name, subdomain: .result.subdomain, modified_on: .result.modified_on}' /tmp/worker-meta.json
+          base="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers"
+          for endpoint in "workers/trader-no-live" "scripts/trader-no-live/subdomain" "scripts/trader-no-live/deployments" "scripts/trader-no-live/settings"; do
+            safe_name=$(echo "$endpoint" | tr '/' '_')
+            code=$(curl --connect-timeout 10 --max-time 20 -sS -o "/tmp/$safe_name.json" -w "%{http_code}" "$base/$endpoint" -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN")
+            echo "Cloudflare API $endpoint -> HTTP $code"
+            jq -c '{success, errors, messages, result: (if (.result|type) == "array" then [.result[] | {id, created_on, source, deployment_id, version_id, strategy, versions}] elif (.result|type) == "object" then {name, enabled, previews_enabled, url, preview_url_suffix, default_environment, compatibility_date, routes, domains, deployment_id, versions} else .result end)}' "/tmp/$safe_name.json" 2>/dev/null | head -c 5000 || head -c 1000 "/tmp/$safe_name.json"
+            echo
+          done
+          code=$(curl --connect-timeout 10 --max-time 20 -sS -o /tmp/worker-meta.json -w "%{http_code}" "$base/workers/trader-no-live" -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN")
+          test "$code" = "200" || (echo "::error::Worker metadata lookup failed with HTTP $code"; exit 1)
           jq -e '.success == true and .result.name == "trader-no-live"' /tmp/worker-meta.json >/dev/null
+          echo "Worker metadata confirms the script exists."
+
+      - name: Diagnose production and version-preview routes
+        env:
+          WORKER_URL: https://trader-no-live.arretadoocell.workers.dev
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          base="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers"
+          code=$(curl --connect-timeout 10 --max-time 20 -sS -o /tmp/deployments.json -w "%{http_code}" "$base/scripts/trader-no-live/deployments" -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN")
+          if [ "$code" = "200" ]; then
+            version=$(jq -r '.result[0].versions[0].id // .result[0].id // empty' /tmp/deployments.json)
+            if [ -n "$version" ]; then
+              preview="https://$version-trader-no-live.arretadoocell.workers.dev"
+              echo "Testing active version preview route (version identifier only): $preview"
+              preview_code=$(curl --connect-timeout 10 --max-time 20 -sS -D /tmp/preview-headers.txt -o /tmp/preview-health.json -w "%{http_code}" "$preview/health")
+              echo "Preview health HTTP $preview_code"
+              grep -iE "^(HTTP/|content-type:|server:|cf-ray:|x-tnl-worker:)" /tmp/preview-headers.txt || true
+              head -c 1200 /tmp/preview-health.json || true
+              echo
+            else
+              echo "No active deployment version identifier was returned by Cloudflare."
+            fi
+          else
+            echo "Could not list deployments for preview test (HTTP $code)."
+            jq -c '{success, errors, messages}' /tmp/deployments.json 2>/dev/null || true
+          fi
+          code=$(curl --connect-timeout 10 --max-time 20 -sS -D /tmp/production-headers.txt -o /tmp/production-health.json -w "%{http_code}" "$WORKER_URL/health")
+          echo "Production health HTTP $code"
+          grep -iE "^(HTTP/|content-type:|server:|cf-ray:|x-tnl-worker:)" /tmp/production-headers.txt || true
+          head -c 1200 /tmp/production-health.json || true
+          echo
 
       - name: Smoke-check Worker health endpoint
         env:
@@ -118,6 +152,7 @@ jobs:
           fi
           jq -e '.answer | type == "string" and length > 0' /tmp/chat-smoke.json >/dev/null || (echo "::error::Worker returned HTTP 200 without a non-empty answer."; head -c 2000 /tmp/chat-smoke.json; exit 1)
           echo "Gemini chat smoke test passed with HTTP 200 and a non-empty answer."
+
       - name: Smoke-check list OCR endpoint validation
         env:
           WORKER_URL: https://trader-no-live.arretadoocell.workers.dev
