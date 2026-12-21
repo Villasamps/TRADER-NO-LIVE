@@ -11,7 +11,7 @@ Cloudflare Worker para conversação e leitura multimodal de imagens usando Clou
 
 ## Configuração
 
-O workflow `.github/workflows/deploy-chat-worker.yml` publica o Worker e transfere o segredo `GEMINI_API_KEY` do GitHub Actions para o Cloudflare usando as credenciais `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID`.
+O workflow `.github/workflows/deploy-chat-worker.yml` publica o Worker, configura a binding `AI` do Cloudflare Workers AI e remove o segredo Gemini legado do Worker. As credenciais de implantação são `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID`.
 
 Secrets exigidos no repositório GitHub:
 - `CLOUDFLARE_API_TOKEN`
