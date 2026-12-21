@@ -24,7 +24,7 @@ O adaptador mapeia IDs/nomes, score, corners, odds opening 1X2, odds in-play e e
 
 ## Testes e limites
 Foram executados localmente 10 testes: cinco do motor original e cinco novos testes unitários de normalização, período, precisão temporal, armazenamento JSONL e ausência de chave. Todos passaram. São testes com payloads controlados, não chamadas reais autenticadas.
-Não foi possível executar uma requisição live real nesta sessão porque nenhuma chave foi fornecida; endpoints de API não disponibilizaram payload acessível sem autenticação. Portanto, a integração live ainda não está validada.
+Uma execução autenticada real foi concluída em 2026-12-21 pelo GitHub Actions (run 50714816742). As duas consultas `/fixtures` retornaram HTTP 200 e payload `success=1`; isso valida autenticação e conectividade básica, mas não valida cobertura live completa nem precisão temporal de eventos.
 Próximos bloqueios: chave gratuita, consulta real em partida em curso, verificação de cobertura da competição-alvo, validação de correções/retrações e semântica do relógio, polling e snapshots nos marcos 30'/78'. A precisão de segundos/UTC por evento continua não comprovada pelo exemplo público 5Dollar.
 
 
@@ -41,3 +41,34 @@ Cinco testes novos cobrem limite estrito do snapshot, limite final inclusivo, au
 
 ### Limitações ainda abertas
 O adaptador 5Dollar ainda não recebe um timestamp absoluto individual demonstrado para cada evento na documentação pública examinada. Portanto, seus eventos atuais marcados `minute_only` continuarão inelegíveis para liquidação pós-marco até que uma chamada autenticada confirme campo temporal adequado ou outro provedor seja integrado. A camada de ledger está pronta para revisões, mas a ingestão do feed ainda precisa mapear os identificadores e sinais reais de retração/correção do fornecedor. Nenhum polling automático ou captura automática dos marcos 30'/78' foi ativado nesta entrega.
+
+
+## Evidência de feed real — 2026-12-21
+
+Execução GitHub Actions: [run 50714816742](https://github.com/Villasamps/TRADER-NO-LIVE/actions/runs/50714816742), workflow `TRADER NO LIVE — authenticated provider smoke test`, disparado por push na branch `main`. O job `smoke` concluiu com sucesso. Nenhuma credencial ou payload bruto foi impresso.
+
+### Resposta HTTP e cobertura observada
+- Duas chamadas autenticadas ao endpoint `/fixtures`; ambas retornaram **HTTP 200** e `success=true`.
+- Janela consultada: 2 fixtures retornadas; 0 partidas live.
+- Status das duas partidas: `scheduled`.
+- Competições observadas: England Premier League (1) e Spain La Liga (1).
+- Isso é uma amostra real da conta/plano naquele instante, não uma medição da cobertura total do fornecedor. A consulta limita `per_page=50`, e não foi feita paginação de todos os resultados.
+- A consulta live separada retornou zero partidas.
+
+### Campos efetivamente observados na resposta
+Em ambas as fixtures havia ID, nome da competição, nomes das equipes, score e corners. Os objetos de estatísticas continham as chaves:
+`attacks`, `dangerous_attacks`, `first_half`, `possession`, `shots_off_target`, `shots_on_target`, `xg`.
+
+A presença de score/corners em fixtures agendadas não deve ser interpretada como estatística live válida; os valores não foram publicados no relatório de smoke test, apenas a presença das chaves.
+
+### Eventos e relógio
+As duas fixtures observadas eram agendadas e retornaram zero eventos. Portanto, esta chamada real **não forneceu amostra de evento para validar** campos de minuto, segundos ou timestamp UTC. A execução não permite afirmar que o provedor entrega segundos ou timestamps absolutos por evento.
+
+A documentação pública e os testes sintéticos do adaptador continuam indicando minuto inteiro como precisão conhecida; o normalizador preserva `time_precision=minute_only`, sem inventar segundos/timestamp. Assim, ainda não é permitido reconstruir com rigor eventos estritamente posteriores aos snapshots de 30' e 78'. Para avaliar A/B/C nessas janelas, é necessário observar uma partida em andamento com timeline real e timestamp individual confiável, ou integrar feed alternativo com esse nível temporal.
+
+### Próximas limitações técnicas
+1. Repetir coleta durante partidas em andamento e guardar apenas amostras sanitizadas com proveniência.
+2. Inspecionar paginação e cobertura por competição/horário; a amostra de duas fixtures não mede cobertura total.
+3. Validar estrutura de eventos reais, incluindo correções/retrações e timestamp individual.
+4. Não habilitar liquidação de A/B/C por minuto inteiro; manter a regra temporal estrita já implementada.
+5. Nenhuma entrada automática foi ativada.
