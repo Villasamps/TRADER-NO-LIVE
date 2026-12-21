@@ -26,3 +26,18 @@ O adaptador mapeia IDs/nomes, score, corners, odds opening 1X2, odds in-play e e
 Foram executados localmente 10 testes: cinco do motor original e cinco novos testes unitários de normalização, período, precisão temporal, armazenamento JSONL e ausência de chave. Todos passaram. São testes com payloads controlados, não chamadas reais autenticadas.
 Não foi possível executar uma requisição live real nesta sessão porque nenhuma chave foi fornecida; endpoints de API não disponibilizaram payload acessível sem autenticação. Portanto, a integração live ainda não está validada.
 Próximos bloqueios: chave gratuita, consulta real em partida em curso, verificação de cobertura da competição-alvo, validação de correções/retrações e semântica do relógio, polling e snapshots nos marcos 30'/78'. A precisão de segundos/UTC por evento continua não comprovada pelo exemplo público 5Dollar.
+
+
+## Incremento seguinte — integridade temporal e revisões de eventos
+Foi adicionada uma camada independente do motor científico:
+- `event_windows.evaluate_window` conta corners e goals somente quando existe timestamp absoluto timezone-aware e respeita a regra estrita `snapshot < evento <= fim_da_janela`.
+- Eventos sem timestamp, com timestamp inválido ou apenas minuto inteiro são excluídos com motivo explícito; não são tratados como zero nem estimados.
+- Duplicatas no mesmo lote são contadas uma única vez por par provedor/ID.
+- `EventLedger` mantém revisões append-only; a revisão mais recente define se um evento continua ativo ou foi retraído pelo provedor.
+- A/B/C são calculados separadamente conforme o protocolo: A = 2+ corners; B = 1+ gol; C = ambos na mesma janela. C não é inferido pelo produto das probabilidades.
+
+### Testes adicionais
+Cinco testes novos cobrem limite estrito do snapshot, limite final inclusivo, ausência de timestamp, duplicidade, retração e timestamps inválidos/sem fuso. Execução local completa após as alterações: **15 testes passaram** (5 motor original, 5 adaptador/armazenamento, 5 integridade temporal). São testes unitários com dados sintéticos de teste; não constituem validação com feed real.
+
+### Limitações ainda abertas
+O adaptador 5Dollar ainda não recebe um timestamp absoluto individual demonstrado para cada evento na documentação pública examinada. Portanto, seus eventos atuais marcados `minute_only` continuarão inelegíveis para liquidação pós-marco até que uma chamada autenticada confirme campo temporal adequado ou outro provedor seja integrado. A camada de ledger está pronta para revisões, mas a ingestão do feed ainda precisa mapear os identificadores e sinais reais de retração/correção do fornecedor. Nenhum polling automático ou captura automática dos marcos 30'/78' foi ativado nesta entrega.
