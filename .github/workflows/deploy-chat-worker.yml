@@ -55,6 +55,7 @@ jobs:
         run: |
           if [ -n "$GEMINI_API_KEY" ]; then
             printf "%s" "$GEMINI_API_KEY" | npx wrangler secret put GEMINI_API_KEY --config wrangler.toml
+            npx wrangler secret list --config wrangler.toml | jq -e 'any(.[]; .name == "GEMINI_API_KEY")' >/dev/null
           else
             echo "::error::Missing GitHub Actions secret GEMINI_API_KEY"
             exit 1
