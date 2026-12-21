@@ -55,8 +55,8 @@ class FiveDollarFootballProvider:
                     matches.append(item)
             pagination = envelope.get("pagination") or {}
             if not pagination.get("has_more"):
-                break
-        return matches
+                return matches
+        raise ProviderError(f"Live fixture list exceeds configured pagination limit ({max_pages} pages); result is incomplete")
     def list_window_fixtures(self, status="all", start_time=None, end_time=None, per_page=50, max_pages=10):
         """Fetch a complete bounded fixture window or fail instead of silently truncating."""
         page_size = int(per_page)
@@ -115,7 +115,9 @@ class FiveDollarFootballProvider:
                 period=e.get("period") or period; continue
             minute=e.get("minute")
             if not isinstance(minute,int): continue
-            event_period=period or ("first_half" if minute<=45 else "second_half")
+            # Do not infer period from the minute: 45+ and 90+ stoppage-time
+            # events make that heuristic unsafe. Keep it unknown without a marker.
+            event_period=period or e.get("period")
             out.append(NormalizedEvent(self.name,f"{match_id}:{e.get('type')}:{e.get('team')}:{minute}:{e.get('count',i)}",
                 str(match_id),str(e.get("type","unknown")),e.get("team"),event_period,minute,None,None,None,received,
                 "minute_only",e))
