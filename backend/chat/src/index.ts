@@ -19,10 +19,10 @@ Diferencie fatos fornecidos, inferências e hipóteses. Se faltarem dados,
 declare a limitação. Não altere pesos/limiares, não recomende aposta e não
 execute operações. O estado operacional é OBSERVAR.`;
 
-const json = (data: unknown, status = 200) =>
+const json = (data: unknown, status = 200, extraHeaders: Record<string, string> = {}) =>
   new Response(JSON.stringify(data), {
     status,
-    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }
+    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", ...extraHeaders }
   });
 
 function corsHeaders(origin: string, allowed: string) {
