@@ -188,6 +188,8 @@ def run(args):
                           "event_observations": len(events)}, ensure_ascii=False))
         if cycle + 1 < args.cycles:
             time.sleep(args.interval)
+    if sqlite_store is not None:
+        summary["sqlite_checkpoint"] = sqlite_store.checkpoint()
     summary["competitions"] = dict(seen_competitions)
     summary["raw_payloads_preserved"] = True
     summary["raw_payloads_printed_to_log"] = False
