@@ -103,3 +103,6 @@ Documentação consultada:
 Outras referências pesquisadas:
 - SportRadar Soccer Live Timelines oferece atualização frequente, mas a documentação esclarece que o campo `time` é hora de criação/atualização do registro no sistema, não o instante em que o fato ocorreu no campo. Não tratar esse campo como timestamp de ocorrência: https://developer.sportradar.com/soccer/reference/soccer-live-timelines
 - iSportsAPI documenta eventos individuais de escanteio com `eventId`, minuto e acréscimo, mas sem segundos no esquema público consultado; não atende sozinho ao requisito de precisão temporal estrita: https://www.isportsapi.com/docs.html?id=63
+
+
+**Ressalva temporal importante sobre STATSCORE:** a documentação detalhada da linha do tempo esclarece que `ut` é o momento em que o registro foi gravado e que `occurred_at` também é tratado como horário de entrega/registro, não como relógio confiável da ocorrência em campo. Portanto, não mapear nenhum dos dois para `event_timestamp_utc`. O valor potencialmente útil para os marcos é o relógio de jogo `minute` + `second`, sempre combinado com a fase/period e com um snapshot de relógio de jogo comparável. Essa reconstrução ainda precisa de amostra live real e validação do contrato do provedor; a STATSCORE continua não aprovada.
