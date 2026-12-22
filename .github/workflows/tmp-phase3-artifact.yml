@@ -21,20 +21,18 @@ jobs:
           fs = [f for f in glob.glob('/tmp/a/**', recursive=True) if os.path.isfile(f)]
           note('files', [(os.path.basename(f), os.path.getsize(f)) for f in fs])
           get = lambda n: [json.loads(l) for f in fs if f.endswith(n) for l in open(f)]
-          s = [json.load(open(f)) for f in fs if f.endswith('summary.json')]
-          for x in s:
-              h = x.pop('request_history'); x['http'] = C.Counter(str(r.get('http_status')) for r in h); note('summary', json.dumps(x, ensure_ascii=False))
-          er = get('errors.jsonl'); note('errors', [len(er), C.Counter(e['error'] for e in er)])
-          sn = get('snapshots.jsonl'); m = C.OrderedDict()
-          for r in sn:
-              p = r['raw_payload']; t = p.get('teams') or {}
-              k = f"{r['match_id']} {(p.get('league') or {}).get('name')}: {(t.get('home') or {}).get('name')} x {(t.get('away') or {}).get('name')}"
-              m.setdefault(k, []).append((r['received_at_utc'][11:19], r['provider_status'], r['provider_status_code'], r['provider_minute'], len(p.get('events') or [])))
-          for k, v in list(m.items())[:3]: note('match', k + f' n={len(v)} ' + str(v))
-          if sn:
-              p = sn[-1]['raw_payload']; note('fields', json.dumps({k: (v if not isinstance(v, (list, dict)) else (list(v)[:12])) for k, v in p.items()}, ensure_ascii=False))
-          ev = get('event_observations.jsonl'); ch = get('event_changes.jsonl')
-          uniq = {e['heuristic_event_key']: e for e in ev}
-          note('events', [len(ev), len(uniq), C.Counter(str(e['event_type']) for e in uniq.values()), 'ids', sum(bool(e['provider_event_id']) for e in uniq.values()), 'chg', C.Counter(c['change'] for c in ch)])
-          note('event-samples', json.dumps([e['raw_event'] for e in list(uniq.values())[:25]], ensure_ascii=False))
+          sn = get('snapshots.jsonl'); ev = get('event_observations.jsonl'); ch = get('event_changes.jsonl')
+          note('keys', [sorted(ev[0]), sorted(ch[0]), C.Counter(c['change'] for c in ch)])
+          by = C.OrderedDict()
+          for r in sn: by.setdefault(r['match_id'], []).append(r)
+          for mid, rows in by.items():
+              note('polls ' + mid, json.dumps([[r['received_at_utc'][11:19], r['raw_payload']['status_code'], r['raw_payload']['goals'].get('home'), r['raw_payload']['goals'].get('away'), r['raw_payload']['corners'].get('home'), r['raw_payload']['corners'].get('away')] for r in rows]))
+              first = C.OrderedDict()
+              for r in rows:
+                  for e in r['raw_payload'].get('events') or []:
+                      if e.get('type') in ('goal', 'corner', 'period_score'):
+                          first.setdefault(json.dumps([e['type'], e.get('team'), e.get('minute'), e.get('count')]), r['raw_payload']['status_code'])
+              note('events ' + mid, '; '.join(k + '@' + str(v) for k, v in first.items()))
+              dup = max(C.Counter((e['type'], e.get('team'), e.get('count')) for e in rows[-1]['raw_payload']['events'] if e['type'] in ('goal', 'corner')).values())
+              note('misc ' + mid, json.dumps([dup, rows[-1]['raw_payload']['statistics'], rows[-1]['raw_payload']['goals'], rows[-1]['raw_payload']['corners'], rows[-1]['raw_payload']['kickoff_utc'], rows[0]['raw_payload'].get('odds')]))
           PY
