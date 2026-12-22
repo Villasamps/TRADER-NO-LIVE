@@ -71,6 +71,17 @@ class SQLiteStoreTests(unittest.TestCase):
         finally:
             connection.close()
 
+    def test_checkpoint_flushes_database_for_artifact_copy(self):
+        record = {
+            "provider": "demo", "match_id": "match-1",
+            "observed_at_utc": "2026-12-22T12:00:00Z",
+        }
+        self.store.append("snapshots", record)
+        result = self.store.checkpoint()
+        self.assertEqual(result["busy"], 0)
+        reopened = SQLiteStore(self.store.path)
+        self.assertEqual(len(reopened.records("snapshots")), 1)
+
     def test_invalid_stream_and_non_json_values_rejected(self):
         with self.assertRaises(ValueError):
             self.store.append("other", {})
