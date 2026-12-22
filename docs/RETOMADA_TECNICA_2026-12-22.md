@@ -1,0 +1,36 @@
+# Retomada técnica — 2026-12-22
+
+## Escopo
+Auditoria de continuidade do TRADER NO LIVE após a interrupção da sessão longa de observação. A metodologia científica V1.0 permanece congelada. Nenhuma regra, limiar, janela ou definição de mercado foi alterada.
+
+## Evidências confirmadas no GitHub
+
+- HEAD da branch `main`: `14f3835f6b91ba8905d93e85c6866af0cb882f24`.
+- O commit `14f3835` removeu o gatilho `schedule` e o gatilho `push` do workflow `.github/workflows/phase3-live-observation.yml`; a observação fica apenas manual (`workflow_dispatch`). Isso impede novas sessões recorrentes automáticas.
+- Workflow de testes no commit `14f3835`: run `51099565186`, conclusão `success`.
+- Publicação do painel após as correções de timeout: run `51067754166`, conclusão `success`.
+- Worker Cloudflare: deploy e smoke test completos no run `50895317424`, conclusão `success`. Passaram build Wrangler, deploy, verificação de binding/health, chamada real de `POST /api/chat` com resposta não vazia, chamada multimodal de `POST /api/analyze-prints` com PNG sintético e validação de entrada inválida em `POST /api/identify-list`.
+- O smoke test de imagem comprova transporte e resposta multimodal do Worker com imagem sintética; não comprova precisão de OCR em prints esportivos reais.
+- O Worker implementa `/api/chat`, `/api/analyze-prints` e `/api/identify-list`. O painel aponta para os endpoints correspondentes. A metodologia do prompt do Worker mantém estado OBSERVAR e proíbe inventar dados ou recomendar/executar apostas.
+
+## Execução longa ainda aberta na consulta
+A execução `51062474292` ainda aparece como `in_progress`; o job está no passo de polling. A remoção do agendamento não cancela uma execução já iniciada. A conexão GitHub disponível nesta sessão permite leitura e escrita de arquivos, mas não expõe a ação REST de cancelamento. Não declarar essa execução cancelada sem confirmação no Actions.
+
+## Bloqueios para operação esportiva
+1. A integração 5DollarFootballAPI comprovou conectividade autenticada HTTP 200, mas as sessões documentadas retornaram zero partidas live e zero eventos; fixtures agendadas não comprovam cobertura ao vivo.
+2. O adaptador observado registra eventos com minuto inteiro e sem timestamp UTC/segundos individual. Isso não permite liquidação temporal estrita após 30:00 ou 78:00.
+3. O coletor é somente leitura; ainda não existe fluxo operacional comprovado de lista confirmada -> partidas monitoradas -> snapshots/eventos -> motor V1.0 -> alertas/histórico.
+4. O painel ainda exige revisão humana dos dados extraídos. O OCR precisa ser testado com prints esportivos reais.
+5. O workflow de deploy do Worker valida e publica, mas não equivale a um teste de cobertura de feed esportivo nem a paper trading.
+
+## Próximas etapas de conclusão
+- Confirmar a interrupção da execução antiga no GitHub Actions e preservar qualquer artefato produzido.
+- Testar OCR com prints reais de lista e de partida, conferindo campos extraídos e incertezas.
+- Validar provedor alternativo com cobertura das competições efetivamente usadas; não contratar serviço sem decisão explícita do operador.
+- Implementar persistência e gerenciamento de partidas confirmadas, snapshots, eventos e histórico.
+- Integrar motor de análise em modo OBSERVAR, sem execução de apostas.
+- Executar teste ponta a ponta e paper monitoring com dados reais, incluindo idade do dado, latência, proveniência e deduplicação.
+- Manter entrada automática e recomendação financeira desativadas até validação científica independente.
+
+## Parecer
+Painel, Worker, chat e transporte multimodal têm evidência de funcionamento técnico em produção. A leitura precisa de prints reais ainda não foi avaliada. O feed esportivo live e a integridade temporal não estão aprovados. O sistema ainda não está pronto para trading ao vivo; está pronto para avançar para a validação com imagens reais e integração de dados esportivos adequada.
