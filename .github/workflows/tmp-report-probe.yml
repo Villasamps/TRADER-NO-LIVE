@@ -1,0 +1,41 @@
+name: TMP report probe
+on:
+  push:
+    branches: [arena/ea835bdf-trader-no-live]
+    paths: ['.github/workflows/tmp-report-probe.yml']
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          W: https://trader-no-live.arretadoocell.workers.dev
+        run: |
+          python3 - <<'PY'
+          flag='<svg width=44 height=44><path d="M8 4 L8 40 M8 4 L30 13 L8 22" stroke="#e33" fill="#e33" stroke-width=4 /><path d="M4 40 L40 40 L40 26 Z" fill="#fff"/></svg>'
+          card=lambda c:f'<svg width=44 height=44><rect x=10 y=4 width=26 height=36 fill="{c}"/></svg>'
+          y,r=card('#fc3'),card('#e33')
+          col=lambda i,n:f'<div style="text-align:center;width:80px">{i}<br>{n}</div>'
+          css='<meta charset=utf-8><style>body{background:#101517;color:#eee;font:34px sans-serif;margin:30px}.r{display:flex;justify-content:space-between;align-items:center;margin:34px 0}.c{text-align:center}</style>'
+          head='<div class=r><b>Sporting Lisbon</b><b style="font-size:60px">0 - 1</b><b>Estoril</b></div><div class=c>79\'</div>'
+          names='<div class=r><b>Sporting Lisbon</b><b>Estoril</b></div>'
+          body='<div class=r>'+''.join(f'<div class=c>{n}<br><b>{a}</b> &#9711; <b>{b}</b></div>' for n,a,b in [('Ataques',86,55),('Ataque perigoso',60,25),('Posse de bola',71,29)])+'</div>'
+          body+='<div class=r>'+col(flag,6)+col(y,2)+col(r,0)+'<div class=c style="width:460px"><div class=r><b>7</b>Chutes ao gol<b>3</b></div><div class=r><b>10</b>Remates fora do alvo/ bloqueados<b>3</b></div></div>'+col(r,0)+col(y,5)+col(flag,4)+'</div>'
+          open('/tmp/full.html','w').write(css+head+body); open('/tmp/crop.html','w').write(css+names+body)
+          PY
+          for n in full crop; do google-chrome --headless=new --no-sandbox --hide-scrollbars --window-size=1080,900 --screenshot=/tmp/$n.png file:///tmp/$n.html >/dev/null 2>&1; done
+          cat > /tmp/r.js <<'JS'
+          const a=require(process.env.GITHUB_WORKSPACE+'/dashboard/print-analysis.js'),d=JSON.parse(require('fs').readFileSync('/tmp/b','utf8')),r=a.parse(d.extracted);
+          console.log(r?a.toText(r,a.assess(r)).replace(/\n/g,' | ')+' | unclear: '+r.unclear:'SEM RELATORIO '+JSON.stringify(d).slice(0,800));
+          JS
+          for n in full crop full crop; do
+            m=$(curl --max-time 110 -sS -o /tmp/b -w 'http=%{http_code} t=%{time_total}' -F "prints=@/tmp/$n.png;type=image/png" -F note= "$W/api/analyze-prints")
+            echo "::notice title=$n::$m $(node /tmp/r.js 2>&1 | tr '\n' ' ' | head -c 2500)"; cp /tmp/b /tmp/$n.json
+          done
+          node -e 'const a=require("./dashboard/print-analysis.js"),r=a.parse(JSON.parse(require("fs").readFileSync("/tmp/full.json")).extracted);require("fs").writeFileSync("/tmp/q.json",JSON.stringify({messages:[{role:"user",content:"Print enviado"},{role:"assistant",content:a.toText(r,a.assess(r))},{role:"user",content:"Vale a pena entrar? Qual a chance de acerto?"}]}))'
+          m=$(curl --max-time 80 -sS -o /tmp/b -w 'http=%{http_code} t=%{time_total}' -H 'content-type: application/json' -d @/tmp/q.json "$W/api/chat")
+          echo "::notice title=chat::$m $(tr '\r\n' '  ' < /tmp/b | head -c 2500)"
+          echo "::notice title=pages::$(curl -s https://villasamps.github.io/TRADER-NO-LIVE/ | grep -c 'report-view.js') $(curl -s -o /dev/null -w '%{http_code}' https://villasamps.github.io/TRADER-NO-LIVE/report-view.js)"
