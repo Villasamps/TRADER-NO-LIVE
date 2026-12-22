@@ -94,6 +94,14 @@ class SQLiteStore:
             )
             return {"id": cursor.lastrowid, "payload_sha256": digest}
 
+    def checkpoint(self):
+        """Flush WAL pages into the main database before artifact transfer."""
+        with self._connect() as connection:
+            result = connection.execute("PRAGMA wal_checkpoint(TRUNCATE)").fetchone()
+        if result and result[0] != 0:
+            raise RuntimeError("SQLite WAL checkpoint remained busy")
+        return {"busy": result[0], "log_frames": result[1], "checkpointed_frames": result[2]}
+
     def records(self, stream=None, match_id=None):
         if stream is not None and stream not in self.ALLOWED_STREAMS:
             raise ValueError("invalid stream")
