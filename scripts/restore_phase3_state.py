@@ -6,6 +6,7 @@ single-writer and must run in the existing serialized workflow group.
 import argparse
 import json
 import os
+import sqlite3
 from pathlib import Path
 import urllib.error
 import urllib.request
@@ -58,8 +59,21 @@ def extract_database(archive_bytes, destination):
         data = archive.read(info)
         if len(data) != info.file_size:
             raise ValueError("artifact database size mismatch")
+        if not data.startswith(b"SQLite format 3\\x00"):
+            raise ValueError("artifact does not contain a valid SQLite database header")
         temp = destination.with_suffix(destination.suffix + ".restore-tmp")
         temp.write_bytes(data)
+        try:
+            connection = sqlite3.connect("file:" + str(temp) + "?mode=ro", uri=True)
+            try:
+                check = connection.execute("PRAGMA quick_check").fetchone()
+                if not check or check[0] != "ok":
+                    raise ValueError("restored SQLite database failed quick_check")
+            finally:
+                connection.close()
+        except sqlite3.DatabaseError as exc:
+            temp.unlink(missing_ok=True)
+            raise ValueError("artifact SQLite database is corrupt") from exc
         temp.replace(destination)
         return True
 
