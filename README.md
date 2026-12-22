@@ -2,13 +2,14 @@
 
 Laboratório experimental de estudos, coleta e auditoria de dados de futebol e mercados ao vivo.
 
-> **Estado atual:** motor científico V1.0 preservado; integração read-only com 5DollarFootballAPI autenticada e conectividade básica comprovadas. A observação recorrente está configurada no GitHub Actions. Ainda não há comprovação de timestamp individual de eventos nem de reconstrução temporal rigorosa dos marcos 30:00/78:00. O sistema permanece em **OBSERVAR**: não executa apostas nem entradas automáticas.
+> **Estado atual (22/12/2026):** motor científico V1.0 preservado; testes automatizados do motor e da integração aprovados no GitHub Actions (run 51100037081). Worker Cloudflare + Workers AI implantado e smoke tests de saúde, chat e imagem sintética aprovados. O painel está publicado. O observador da Fase 3 foi alterado para execução exclusivamente manual (`workflow_dispatch`), sem cron ou gatilho por push. Ainda não há comprovação de timestamp individual de eventos, cobertura live útil ou reconstrução temporal rigorosa dos marcos 30:00/78:00. O sistema permanece em **OBSERVAR**: não executa apostas nem entradas automáticas.
 
 ## Interface operacional
 
 O painel oferece leitura direta de prints de partidas e listas via Cloudflare Workers AI. A extração de listas gera candidatas; nenhuma partida entra em monitoramento sem confirmação humana.
 - [Abrir painel inicial](dashboard/index.html)
 - [Escopo e arquitetura do módulo operacional e chat](docs/MODULO_OPERACIONAL_PAINEl_CHAT_V0.1.md)
+- [Retomada técnica e evidências verificadas — 22/12/2026](docs/RETOMADA_TECNICA_2026-12-22.md)
 - [Backend Cloudflare Workers AI — código e implantação](backend/chat/README.md)
 - [Fase 4 — Central operacional e preparação para análises ao vivo](docs/FASE4_CENTRAL_OPERACIONAL_E_ANALISES_LIVE.md)
 - [Fase 5 — Pesquisa de dados ao vivo, hospedagem e Telegram](docs/FASE5_PESQUISA_DADOS_AO_VIVO_HOSPEDAGEM_TELEGRAM.md)
@@ -25,7 +26,7 @@ O painel oferece leitura direta de prints de partidas e listas via Cloudflare Wo
 
 ## Organização do repositório
     TRADER-NO-LIVE/
-    ├── .github/workflows/       # testes, smoke autenticado, observação live e deploy do painel
+    ├── .github/workflows/       # testes, smoke autenticado, observação manual live e deploys
     ├── data/                    # orientação para dados; sem bases brutas versionadas
     ├── dashboard/               # interface web operacional inicial
     ├── docs/                    # status, auditorias técnicas e relatórios
@@ -69,7 +70,7 @@ O workflow .github/workflows/tests.yml executa as duas suítes separadamente em 
 - Agendamento: .github/workflows/phase3-live-observation.yml, sessões limitadas, com artefatos privados de retenção temporária.
 - Deploy do painel: .github/workflows/deploy-dashboard-pages.yml (requer GitHub Pages habilitado).
 
-Uma execução autenticada anterior retornou HTTP 200, mas observou apenas duas partidas agendadas em duas competições e nenhum evento live. Isso comprova conectividade básica, não cobertura total, qualidade temporal nem feed live contínuo. A execução recorrente atual deve ser inspecionada após conclusão.
+Uma execução autenticada anterior retornou HTTP 200, mas observou apenas duas partidas agendadas em duas competições e nenhum evento live. Isso comprova conectividade básica, não cobertura total, qualidade temporal nem feed live contínuo. A execução manual em andamento deve ser inspecionada após conclusão. Uma execução antiga pode continuar ativa mesmo após a remoção dos gatilhos automáticos.
 
 ## Limitações e segurança
 - Eventos apenas com minuto inteiro não provam ocorrência estritamente após 30:00/78:00.
