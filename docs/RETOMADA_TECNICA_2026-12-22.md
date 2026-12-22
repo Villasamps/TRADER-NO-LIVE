@@ -106,3 +106,27 @@ Outras referências pesquisadas:
 
 
 **Ressalva temporal importante sobre STATSCORE:** a documentação detalhada da linha do tempo esclarece que `ut` é o momento em que o registro foi gravado e que `occurred_at` também é tratado como horário de entrega/registro, não como relógio confiável da ocorrência em campo. Portanto, não mapear nenhum dos dois para `event_timestamp_utc`. O valor potencialmente útil para os marcos é o relógio de jogo `minute` + `second`, sempre combinado com a fase/period e com um snapshot de relógio de jogo comparável. Essa reconstrução ainda precisa de amostra live real e validação do contrato do provedor; a STATSCORE continua não aprovada.
+
+
+## Implementação técnica de precisão temporal — 2026-12-22
+
+Para não depender de timestamps UTC inexistentes no provedor atual, foi adicionada uma segunda via de avaliação temporal, separada da função UTC já existente:
+
+- `evaluate_match_clock_window` avalia eventos pelo relógio oficial cumulativo exibido da partida, em segundos, usando limites estritos `snapshot < evento <= fim da janela`.
+- Não deriva relógio a partir de horário de recebimento nem aceita minuto sem segundos; exige identidade estável e relógio em segundos já normalizado pelo adaptador.
+- O resultado C continua calculado diretamente como presença simultânea de 2+ cantos e 1+ gol na mesma janela.
+- Eventos explicitamente `tbd` ou `cancelled` pelo provedor são excluídos da liquidação.
+
+Também foi criado `trader_no_live/providers/statscore.py`, um **normalizador puro de payload documentado**, sem cliente HTTP nem credenciais. Ele reconhece os incidentes documentados Corner (408) e Goal (413), preserva ID, fase, minuto/segundo, confirmação e timestamps de registro como metadados, e deixa `event_timestamp_utc` nulo. O campo `match_clock_seconds` é construído apenas de minuto+segundo de jogo do payload; `ut` e `occurred_at` não são usados como instante do evento.
+
+**Limite:** isso é uma base de integração e teste de esquema, não uma integração STATSCORE ativa. Ainda exige token de demonstração/contrato, amostras reais de partidas ao vivo e validação de que o pacote contratado entrega Corner e Goal nas competições desejadas. Nenhuma chamada STATSCORE foi realizada.
+
+### Testes após as alterações
+
+- Run `51108622849`: sucesso, motor V1.0 + integração raiz após a inclusão do avaliador de relógio de jogo.
+- Run `51108642329`: sucesso, testes após o normalizador STATSCORE.
+- Run `51108653383`: sucesso, testes após o filtro de incidentes pendentes/cancelados.
+- Smoke autenticado 5Dollar run `51108642262`: sucesso técnico HTTP 200, mas a resposta da janela diária e da lista live foi vazia (0 fixtures em ambos os campos). A autenticação e a API responderam; não houve dados de partidas para validar.
+- Smoke 5Dollar run `51108611642`: sucesso técnico; também sem dados de partidas (0 fixtures diárias e 0 live).
+
+O código novo não altera pesos, limiares, mercados, marcos nem definições do método V1.0.
