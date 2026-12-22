@@ -65,6 +65,8 @@ class RestorePhase3StateTests(unittest.TestCase):
             connection.close()
             with zipfile.ZipFile(valid, "w") as archive:
                 archive.write(source, "observations.sqlite3")
+            corrupt.seek(0)
+            valid.seek(0)
             artifacts = [
                 {"name": ARTIFACT_PREFIX + "new", "created_at": "2026-12-22T12:00:00Z", "expired": False, "archive_download_url": "https://example.test/new"},
                 {"name": ARTIFACT_PREFIX + "old", "created_at": "2026-12-21T12:00:00Z", "expired": False, "archive_download_url": "https://example.test/old"},
