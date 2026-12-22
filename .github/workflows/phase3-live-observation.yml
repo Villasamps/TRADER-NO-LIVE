@@ -1,6 +1,9 @@
 name: TRADER NO LIVE — Fase 3 live observation
 on:
   workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
 concurrency:
   group: trader-no-live-phase3-observer
   cancel-in-progress: false
@@ -13,6 +16,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      - name: Restore SQLite state from the newest prior Phase 3 artifact
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python scripts/restore_phase3_state.py --out live-observation/observations.sqlite3
       - name: Poll live fixtures for a bounded observation window
         env:
           PYTHONPATH: ${{ github.workspace }}
