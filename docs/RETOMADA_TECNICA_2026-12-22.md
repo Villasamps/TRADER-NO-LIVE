@@ -177,3 +177,24 @@ Limite operacional:
 - O estado permanece **OBSERVAR**. A metodologia V1.0 não foi alterada e nenhum mercado foi habilitado para execução automática.
 
 Próximo bloco: integrar o SQLite ao observador por opção explícita de armazenamento e validar recuperação após interrupção; em paralelo, definir um banco compartilhado somente quando houver infraestrutura autorizada e feed real útil.
+
+
+## Integração do observador com SQLite — 22/12/2026
+
+Foi conectado o coletor `scripts/observe_live.py` ao `SQLiteStore` por meio da opção explícita `--sqlite-db`.
+
+Comportamento:
+- Ao iniciar com um banco existente, o observador restaura o estado corrente dos eventos com identidade fornecida pelo provedor; assim, uma repetição idêntica após reinício não é tratada como evento novo.
+- Cada ciclo grava snapshots na tabela append-only.
+- Eventos só são gravados no ledger SQLite quando o payload contém ID real do provedor (`id`, `event_id` ou `uuid`). A chave heurística do coletor não é promovida artificialmente a ID estável.
+- Eventos sem ID estável continuam registrados nos artefatos JSONL de observação e são contabilizados em `sqlite_events_without_stable_id`, mas não entram no ledger de identidade estável.
+- O resumo informa quantos snapshots e eventos foram persistidos no SQLite.
+
+O workflow manual da Fase 3 foi atualizado para passar `--sqlite-db live-observation/observations.sqlite3`; o banco segue junto do pacote de artefatos da execução.
+
+Testes adicionados:
+- recuperação do estado após reabrir o mesmo arquivo SQLite;
+- repetição de evento com ID real é classificada como `unchanged_repeat` após reinício;
+- evento com identidade apenas heurística não é inserido no ledger de eventos.
+
+**Limite importante:** o runner GitHub Actions é efêmero. O SQLite dentro do artefato preserva os dados daquela execução, mas o workflow ainda não baixa automaticamente o banco do artefato anterior para uma nova execução. Portanto, isso comprova recuperação ao reabrir o mesmo arquivo/banco, não continuidade automática entre runs distintas nem armazenamento central compartilhado. A integração entre runs exige um volume persistente ou banco gerenciado autorizado. O feed 5Dollar continua sem fixtures live nos smoke tests; não houve validação com partidas reais. Estado operacional: **OBSERVAR**.
