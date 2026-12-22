@@ -1,6 +1,17 @@
 name: TRADER NO LIVE — Fase 3 live observation
 on:
   workflow_dispatch:
+    inputs:
+      cycles:
+        description: "Quantidade de consultas (1 para validação rápida; 65 para janela operacional)"
+        required: true
+        default: "65"
+        type: string
+      interval:
+        description: "Intervalo em segundos entre consultas (mínimo 1)"
+        required: true
+        default: "300"
+        type: string
 permissions:
   actions: read
   contents: read
@@ -24,7 +35,10 @@ jobs:
         env:
           PYTHONPATH: ${{ github.workspace }}
           TRADER_NO_LIVE_5DOLLAR_API_KEY: ${{ secrets.TRADER_NO_LIVE_5DOLLAR_API_KEY }}
-        run: python scripts/observe_live.py --cycles 65 --interval 300 --max-pages 3 --out live-observation --sqlite-db live-observation/observations.sqlite3
+          OBSERVER_CYCLES: ${{ inputs.cycles }}
+          OBSERVER_INTERVAL: ${{ inputs.interval }}
+        run: |
+          python scripts/observe_live.py --cycles "$OBSERVER_CYCLES" --interval "$OBSERVER_INTERVAL" --max-pages 3 --out live-observation --sqlite-db live-observation/observations.sqlite3
       - name: Upload immutable observation package
         if: always()
         uses: actions/upload-artifact@v4
