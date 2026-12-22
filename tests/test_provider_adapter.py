@@ -1,5 +1,5 @@
 import tempfile, unittest
-from trader_no_live.providers import FiveDollarFootballProvider, ProviderError, JsonlStore
+from trader_no_live.providers import FiveDollarFootballProvider, ProviderError, JsonlStore, normalize_statscore_important_incident
 class ProviderAdapterTests(unittest.TestCase):
  def setUp(self): self.p=FiveDollarFootballProvider(api_key="unit-test-key")
  def raw(self):
@@ -74,5 +74,30 @@ class ProviderAdapterTests(unittest.TestCase):
    {"type":"corner","minute":45,"team":"home"}
   ])
   self.assertEqual(events[0].period, "first_half")
+
+
+ def test_statscore_important_incident_normalizes_match_clock_and_stable_id(self):
+  raw = {"id":"5-337932808","incident_id":408,"incident_name":"Corner",
+         "participant_id":4053,"participant_name":"Home","event_status_id":34,
+         "minute":78,"second":12,"ut":1785513708,
+         "occurred_at":"2026-12-22T18:00:00Z","confirmation":"confirmed"}
+  row = normalize_statscore_important_incident("match-1", raw, "2026-12-22T18:00:01Z")
+  self.assertEqual(row["provider_event_id"], "5-337932808")
+  self.assertEqual(row["event_type"], "corner")
+  self.assertEqual(row["period"], "second_half")
+  self.assertEqual(row["match_clock_seconds"], 4692)
+  self.assertIsNone(row["event_timestamp_utc"])
+  self.assertEqual(row["received_at_utc"], "2026-12-22T18:00:01Z")
+
+ def test_statscore_goal_maps_to_goal_and_unknown_incident_is_ignored(self):
+  goal = normalize_statscore_important_incident("m", {"id":"g1","incident_id":413,"minute":82,"second":1})
+  self.assertEqual(goal["event_type"], "goal")
+  self.assertIsNone(normalize_statscore_important_incident("m", {"id":"x","incident_id":419,"minute":82,"second":1}))
+
+ def test_statscore_rejects_missing_identity_or_imprecise_clock(self):
+  with self.assertRaises(ValueError):
+   normalize_statscore_important_incident("m", {"incident_id":408,"minute":78,"second":0})
+  with self.assertRaises(ValueError):
+   normalize_statscore_important_incident("m", {"id":"x","incident_id":408,"minute":78})
 
 if __name__=="__main__": unittest.main()
