@@ -3,10 +3,11 @@ import tempfile
 import unittest
 import zipfile
 import sqlite3
+from unittest.mock import patch
 from pathlib import Path
 
 from scripts.restore_phase3_state import (
-    extract_database, newest_phase3_artifact, ARTIFACT_PREFIX,
+    extract_database, newest_phase3_artifact, restore_latest, ARTIFACT_PREFIX,
 )
 
 
@@ -50,6 +51,30 @@ class RestorePhase3StateTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 extract_database(buffer.getvalue(), destination)
             self.assertEqual(destination.read_bytes(), b"previous-valid-file")
+
+    def test_restore_skips_corrupt_newest_artifact_and_uses_older_valid_one(self):
+        corrupt = io.BytesIO()
+        with zipfile.ZipFile(corrupt, "w") as archive:
+            archive.writestr("observations.sqlite3", b"broken")
+        valid = io.BytesIO()
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "source.sqlite3"
+            connection = sqlite3.connect(source)
+            connection.execute("CREATE TABLE sample (value TEXT)")
+            connection.commit()
+            connection.close()
+            with zipfile.ZipFile(valid, "w") as archive:
+                archive.write(source, "observations.sqlite3")
+            artifacts = [
+                {"name": ARTIFACT_PREFIX + "new", "created_at": "2026-12-22T12:00:00Z", "expired": False, "archive_download_url": "https://example.test/new"},
+                {"name": ARTIFACT_PREFIX + "old", "created_at": "2026-12-21T12:00:00Z", "expired": False, "archive_download_url": "https://example.test/old"},
+            ]
+            with patch("scripts.restore_phase3_state.github_json", return_value={"artifacts": artifacts}), patch("scripts.restore_phase3_state.urllib.request.urlopen", side_effect=[corrupt, valid]):
+                destination = Path(directory) / "restored.sqlite3"
+                result = restore_latest("owner/repo", "token", destination)
+            self.assertTrue(result["restored"])
+            self.assertEqual(result["artifact_name"], ARTIFACT_PREFIX + "old")
+            self.assertEqual(sqlite3.connect(destination).execute("PRAGMA quick_check").fetchone()[0], "ok")
 
     def test_missing_database_does_not_create_destination(self):
         buffer = io.BytesIO()
