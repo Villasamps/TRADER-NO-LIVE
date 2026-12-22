@@ -1,0 +1,114 @@
+"""Restore the newest Phase 3 SQLite database from a prior Actions artifact.
+
+The artifact is a continuity bridge, not a shared database. The observer remains
+single-writer and must run in the existing serialized workflow group.
+"""
+import argparse
+import json
+import os
+from pathlib import Path
+import urllib.error
+import urllib.request
+import zipfile
+
+
+ARTIFACT_PREFIX = "trader-no-live-phase3-"
+DATABASE_NAME = "observations.sqlite3"
+MAX_ARCHIVE_BYTES = 100 * 1024 * 1024
+MAX_DATABASE_BYTES = 500 * 1024 * 1024
+
+
+def github_json(url, token):
+    request = urllib.request.Request(
+        url, headers={"Authorization": f"Bearer {token}",
+                      "Accept": "application/vnd.github+json",
+                      "X-GitHub-Api-Version": "2022-11-28"})
+    with urllib.request.urlopen(request, timeout=30) as response:
+        return json.loads(response.read().decode("utf-8"))
+
+
+def newest_phase3_artifact(artifacts):
+    eligible = [
+        item for item in artifacts
+        if item.get("name", "").startswith(ARTIFACT_PREFIX)
+        and not item.get("expired", False)
+        and item.get("archive_download_url")
+    ]
+    if not eligible:
+        return None
+    return max(eligible, key=lambda item: item.get("created_at", ""))
+
+
+def extract_database(archive_bytes, destination):
+    if len(archive_bytes) > MAX_ARCHIVE_BYTES:
+        raise ValueError("artifact archive exceeds safety limit")
+    destination = Path(destination)
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(__import__("io").BytesIO(archive_bytes)) as archive:
+        candidates = [
+            info for info in archive.infolist()
+            if Path(info.filename).name == DATABASE_NAME
+            and not info.is_dir()
+        ]
+        if not candidates:
+            return False
+        info = max(candidates, key=lambda item: item.file_size)
+        if info.file_size > MAX_DATABASE_BYTES:
+            raise ValueError("SQLite database exceeds safety limit")
+        data = archive.read(info)
+        if len(data) != info.file_size:
+            raise ValueError("artifact database size mismatch")
+        temp = destination.with_suffix(destination.suffix + ".restore-tmp")
+        temp.write_bytes(data)
+        temp.replace(destination)
+        return True
+
+
+def restore_latest(repository, token, destination, current_run_id=None):
+    api = f"https://api.github.com/repos/{repository}/actions/artifacts?per_page=100"
+    payload = github_json(api, token)
+    artifacts = payload.get("artifacts", [])
+    if current_run_id is not None:
+        artifacts = [a for a in artifacts
+                     if str((a.get("workflow_run") or {}).get("id")) != str(current_run_id)]
+    artifact = newest_phase3_artifact(artifacts)
+    if artifact is None:
+        return {"restored": False, "reason": "no_previous_phase3_artifact"}
+    request = urllib.request.Request(
+        artifact["archive_download_url"],
+        headers={"Authorization": f"Bearer {token}",
+                 "Accept": "application/vnd.github+json"})
+    with urllib.request.urlopen(request, timeout=60) as response:
+        archive_bytes = response.read(MAX_ARCHIVE_BYTES + 1)
+    restored = extract_database(archive_bytes, destination)
+    return {
+        "restored": restored,
+        "artifact_id": artifact.get("id"),
+        "artifact_name": artifact.get("name"),
+        "created_at": artifact.get("created_at"),
+        "reason": None if restored else "database_not_found_in_latest_artifact",
+    }
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--out", default="live-observation/observations.sqlite3")
+    args = parser.parse_args()
+    token = os.getenv("GITHUB_TOKEN")
+    repository = os.getenv("GITHUB_REPOSITORY")
+    run_id = os.getenv("GITHUB_RUN_ID")
+    if not token or not repository:
+        print(json.dumps({"restored": False, "reason": "missing_github_context"}))
+        return 2
+    try:
+        result = restore_latest(repository, token, args.out, run_id)
+    except (urllib.error.URLError, TimeoutError, ValueError, zipfile.BadZipFile) as exc:
+        print(json.dumps({"restored": False, "reason": "restore_error",
+                          "error": str(exc)}))
+        return 1
+    print(json.dumps(result))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
