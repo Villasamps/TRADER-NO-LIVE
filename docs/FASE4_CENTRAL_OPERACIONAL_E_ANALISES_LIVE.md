@@ -132,3 +132,39 @@ A Fase 4 deve ser dividida em entregas verificáveis:
 ## 5. Conclusão
 
 A interface operacional assistida está implementada no repositório, mas sua publicação web falhou na etapa de configuração do GitHub Pages. A conexão de IA e o backend ainda não existem. A análise ao vivo com liquidação temporal rigorosa permanece bloqueada até a validação do feed. Não declarar a Fase 3 aprovada nem o sistema pronto para trading.
+
+
+---
+
+## 5. Atualização de implantação e estado real — 2026-12-22
+
+Esta seção atualiza o estado de implantação sem apagar o histórico das etapas anteriores.
+
+### 5.1 Entregas confirmadas
+
+- Painel estático publicado no GitHub Pages; execução de publicação confirmada com sucesso (run `51067754166`).
+- Worker `trader-no-live` implantado em Cloudflare Workers, com binding Cloudflare Workers AI; implantação e smoke tests confirmados com sucesso (run `50895317424`).
+- `POST /api/chat`: resposta real não vazia confirmada por smoke test HTTP 200.
+- `POST /api/analyze-prints`: smoke test multimodal com PNG sintético confirmado HTTP 200. Isso valida transporte e chamada multimodal, não a precisão de OCR em prints reais de partidas.
+- `POST /api/identify-list`: contrato de erro para entrada inválida verificado; ainda falta validação de extração com prints reais.
+- A aba Conversação do painel já chama o Worker e recebe respostas reais de Workers AI. O backend usa o modelo `@cf/google/gemma-4-26b-a4b-it`; não é a integração OpenAI Responses API originalmente proposta nesta seção histórica.
+- A configuração do frontend direciona a leitura de listas para `/api/identify-list` e a análise de partida para `/api/analyze-prints`.
+- Testes do pacote fundador V1.0 e da integração raiz aprovados no run `51100037081` (commit `bca6b8c48cbcf2b65e5e88dce52f55f0615b8f03`).
+
+### 5.2 Limitações ainda abertas
+
+- Não foi realizado teste de precisão com prints reais de listas ou estatísticas de futebol fornecidos por operador.
+- A extração de listas retorna candidatas em texto/JSON; a confirmação humana e a criação de uma lista monitorada ainda não estão integradas.
+- A aba Conversação mantém histórico local da sessão do navegador; não há persistência central/auditável do histórico.
+- O endpoint legado `/api/match-prints` armazena arquivos em Cloudinary e retorna `received_pending_ocr`; não confundir esse endpoint com OCR ativo.
+- O Worker aplica CORS e rate limit, mas CORS não é autenticação. O segredo `CHAT_BEARER_TOKEN` é opcional e o painel público não deve receber um segredo estático. Antes de uso público amplo, implementar autenticação adequada do operador, controles antiabuso e política de retenção.
+- A integração 5DollarFootballAPI ainda não comprovou cobertura live útil nem timestamp UTC individual dos eventos. Eventos com minuto inteiro não podem liquidar com rigor os marcos 30:00/78:00.
+- Não há ainda fluxo completo de persistência de partidas confirmadas, snapshots, eventos e alertas integrado ao painel.
+
+### 5.3 Controle da observação
+
+O workflow `.github/workflows/phase3-live-observation.yml` está configurado somente com `workflow_dispatch`. Foram removidos os gatilhos de push e schedule para evitar observações recorrentes não controladas. A execução antiga `51062474292` ainda constava como `in_progress` na última consulta; a alteração dos gatilhos não cancela uma execução já iniciada. Não registrar como cancelada sem confirmação do GitHub.
+
+### 5.4 Critério para avançar
+
+Manter **OBSERVAR**. Não declarar o sistema pronto para trading, não estimar probabilidade operacional nem liberar automação até haver: (1) prints reais validados; (2) feed live com timestamps individuais e IDs estáveis; (3) persistência imutável e deduplicação auditáveis; (4) reconstrução sem leakage dos marcos; (5) validação temporal e paper monitoring. A metodologia científica V1.0 permanece inalterada.
