@@ -1,8 +1,10 @@
 import io
 import tempfile
+import threading
 import unittest
 import zipfile
 import sqlite3
+from http.server import BaseHTTPRequestHandler, HTTPServer
 from unittest.mock import patch
 from pathlib import Path
 
@@ -77,6 +79,48 @@ class RestorePhase3StateTests(unittest.TestCase):
             self.assertTrue(result["restored"])
             self.assertEqual(result["artifact_name"], ARTIFACT_PREFIX + "old")
             self.assertEqual(sqlite3.connect(destination).execute("PRAGMA quick_check").fetchone()[0], "ok")
+
+    def test_token_is_not_forwarded_when_download_redirects_to_storage(self):
+        seen = {}
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "source.sqlite3"
+            connection = sqlite3.connect(source)
+            connection.execute("CREATE TABLE sample (value TEXT)")
+            connection.commit()
+            connection.close()
+            buffer = io.BytesIO()
+            with zipfile.ZipFile(buffer, "w") as archive:
+                archive.write(source, "observations.sqlite3")
+
+            class Handler(BaseHTTPRequestHandler):
+                def do_GET(self):
+                    seen[self.path] = self.headers.get("Authorization")
+                    if self.path == "/artifact":
+                        self.send_response(302)
+                        self.send_header("Location", "/storage")
+                        self.end_headers()
+                        return
+                    refused = seen[self.path] is not None
+                    self.send_response(401 if refused else 200)
+                    self.end_headers()
+                    if not refused:
+                        self.wfile.write(buffer.getvalue())
+
+                def log_message(self, *args):
+                    pass
+
+            server = HTTPServer(("127.0.0.1", 0), Handler)
+            threading.Thread(target=server.serve_forever, daemon=True).start()
+            try:
+                artifacts = [{"name": ARTIFACT_PREFIX + "1", "created_at": "2026-12-22T12:00:00Z", "expired": False,
+                              "archive_download_url": f"http://127.0.0.1:{server.server_port}/artifact"}]
+                with patch("scripts.restore_phase3_state.github_json", return_value={"artifacts": artifacts}):
+                    result = restore_latest("owner/repo", "token", Path(directory) / "restored.sqlite3")
+            finally:
+                server.shutdown()
+                server.server_close()
+        self.assertTrue(result["restored"])
+        self.assertEqual(seen, {"/artifact": "Bearer token", "/storage": None})
 
     def test_missing_database_does_not_create_destination(self):
         buffer = io.BytesIO()
