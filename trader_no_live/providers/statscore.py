@@ -35,6 +35,8 @@ def normalize_statscore_important_incident(match_id, raw, received_at_utc=None):
 
     received = received_at_utc or datetime.now(timezone.utc).isoformat()
     phase_id = raw.get("event_status_id")
+    if phase_id not in PERIODS:
+        raise ValueError("event_status_id must identify a known match period")
     return {
         "provider": "statscore",
         "provider_event_id": str(event_id),
