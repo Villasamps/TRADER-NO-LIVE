@@ -323,3 +323,20 @@ A extração do banco de artefatos agora valida o cabeçalho SQLite e executa `P
 - Cada execução passa a mostrar, na própria página do run, o resultado da restauração e o resumo da coleta.
 - **Validação real:** o run `51195011262` restaurou o banco do run `51194939884`, com `quick_check` aprovado. As duas consultas retornaram zero partidas ao vivo, então a continuidade com dados de jogo ainda precisa ser observada.
 - **Worker após a correção de publicação:** a atualização da `main` das 23:12 UTC foi publicada somente pela integração Git da Cloudflare, e o Worker continuou respondendo em `/health` e na leitura de imagens.
+
+## Relatório visual, sugestão experimental E0.1 e prints no chat — 22/12/2026
+Pedido do operador: relatório fácil de ler, análise com sugestão de entrada após o print e envio de prints pelo chat.
+
+- **Relatório:** placar, minuto, comparação por barras, motivos e campos para corrigir a leitura. O mesmo relatório aparece na Análise assistida e na Conversação.
+- **Chat:** aceita até 8 prints por mensagem. O relatório é incluído no contexto das perguntas seguintes.
+- **Sugestão E0.1** (`dashboard/print-analysis.js`): camada separada do motor V1.0, que não foi alterado e continua em `OBSERVAR` com `entry_authorized=False`. As regras são fixas; a IA apenas lê o print e não escolhe a entrada.
+- **Resultados possíveis:** faltam dados, aguardar, sem entrada ou entrada possível.
+- **Critérios:** pelo menos 3 de 4 sinais (ataques perigosos, chutes, chutes no gol, escanteios) com 60% ou mais para a mesma equipe; equipe empatando ou perdendo, sem expulsos a mais; favorito pelas odds, quando informado, igual à equipe que pressiona; minuto entre 30 e 42 ou entre 78 e 87.
+- **Linhas:** 2 ou mais escanteios e 1 ou mais gols além do total atual. Escanteios e gols não são combinados.
+- **Dois prints da mesma partida**, com 3 a 20 minutos de diferença, substituem os totais pelo que ocorreu entre eles.
+
+### Limites
+- Os limiares foram escolhidos por simplicidade e **não têm validação estatística**. Nenhuma probabilidade, valor esperado ou stake é calculado.
+- Com um único print, a sugestão usa totais acumulados. O protocolo V1.0 não aceita isso como prova de pressão recente; o relatório mostra esse ponto em "Contra".
+- Sem odds informadas, o favorito fica indefinido e aparece em "Confirme antes".
+- Os resultados das sugestões ainda não são registrados. Sem esse registro, a taxa de acerto não pode ser medida.

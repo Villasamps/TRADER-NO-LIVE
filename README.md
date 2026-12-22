@@ -84,7 +84,7 @@ O run 50872803173 observou duas partidas ao vivo do início ao fim, com 65 consu
 - Paginação é limitada por ciclo e pela cota do plano gratuito; não representa cobertura universal.
 - Artefatos de observação são enviados como artefatos do Actions, não commitados como dados brutos na branch.
 - Não versionar segredos, tokens, arquivos .env, caches, logs locais ou credenciais.
-- Não há promessa de lucro, sinal de aposta ou execução automática. A saída operacional permanece OBSERVAR.
+- Não há promessa de lucro nem execução automática. O motor V1.0 permanece em OBSERVAR. O painel mostra uma sugestão experimental (E0.1) por regras fixas, sem validação estatística e sem probabilidade de acerto.
 
 ## Estado da auditoria
 
