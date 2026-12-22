@@ -65,3 +65,17 @@ Painel, Worker, chat e transporte multimodal têm evidência de funcionamento t�
 ### Estado após auditoria
 
 Infraestrutura de painel, Worker, chat e transporte multimodal: tecnicamente implantada e smoke-tested. Motor V1.0 e integração de provedor: testes automatizados aprovados. OCR em prints reais, lista confirmada/persistida, feed live útil, IDs de eventos estáveis e timestamps individuais: não aprovados. Estado operacional continua **OBSERVAR**.
+
+
+### Evidência adicional das sessões completas de observação
+
+Foram baixados e inspecionados os logs de duas execuções concluídas do workflow Fase 3:
+
+| Run | Polls | Partidas live vistas | Competições | Observações de eventos |
+|---|---:|---:|---:|---:|
+| `50939890810` | 65 | 0 | 0 | 0 |
+| `50995448301` | 65 | 0 | 0 | 0 |
+
+As duas execuções terminaram com sucesso técnico e publicaram artefatos, mas o resultado esportivo foi vazio. O sucesso do workflow significa que o coletor executou e salvou o pacote, não que o provedor entregou partidas ao vivo. Os logs mostram uma consulta por ciclo, sem erros de paginação, porém sem partidas. Isso reforça que a integração atual não está aprovada para monitoramento operacional.
+
+A execução mais recente `51062474292` ainda constava em andamento durante a última consulta. Como as duas sessões anteriores já demonstraram 130 ciclos sem partidas live, não há justificativa técnica para manter polling longo recorrente; o workflow permanece apenas manual. A execução já iniciada precisa terminar ou ser cancelada pelo controle do próprio GitHub Actions, pois a conexão de ferramentas disponível aqui não oferece a ação de cancelamento.
