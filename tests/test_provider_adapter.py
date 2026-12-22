@@ -19,7 +19,12 @@ class ProviderAdapterTests(unittest.TestCase):
   self.assertEqual(e.period,"second_half")
  def test_jsonl(self):
   with tempfile.TemporaryDirectory() as d:
-   p=JsonlStore(d).append("events",{"match_id":"123"}); self.assertEqual(len(p.read_text().splitlines()),1)
+   store=JsonlStore(d)
+   p=store.append("events",{"match_id":"123"})
+   store.append("events",{"match_id":"456"})
+   content=p.read_text()
+   self.assertTrue(content.endswith("\n"))
+   self.assertEqual(len(content.splitlines()),2)
  def test_missing_key(self):
   with self.assertRaises(ProviderError): FiveDollarFootballProvider(api_key="")
 
