@@ -34,3 +34,34 @@ A execução `51062474292` ainda aparece como `in_progress`; o job está no pass
 
 ## Parecer
 Painel, Worker, chat e transporte multimodal têm evidência de funcionamento técnico em produção. A leitura precisa de prints reais ainda não foi avaliada. O feed esportivo live e a integridade temporal não estão aprovados. O sistema ainda não está pronto para trading ao vivo; está pronto para avançar para a validação com imagens reais e integração de dados esportivos adequada.
+
+
+---
+
+## Aditivo de execução — 2026-12-22
+
+### Verificações posteriores
+
+- O workflow de testes do commit documental `bca6b8c48cbcf2b65e5e88dce52f55f0615b8f03` concluiu com sucesso: run `51100037081`, job `test`, incluindo testes do motor publicado V1.0 e da integração raiz.
+- O README foi corrigido para refletir o estado real do observador (manual, sem cron/schedule) e incluir o relatório de retomada. Commit: `7ba4392cc1035d6dfa8ea29ef8582b26a502c68e`. Seu workflow de testes concluiu com sucesso: run `51108074607`.
+- O documento da Fase 4 recebeu aditivo com as evidências de deploy do Worker, chat e multimodal, e com as pendências reais. Commit: `78173c6b3beabd513325bd797a398699ab509b78`. A execução de testes desse commit foi iniciada e estava em fila na última consulta.
+- A execução longa `51062474292` continua `in_progress`; o passo de polling ainda não concluiu. Não há evidência de cancelamento. Os logs ainda não estavam disponíveis para download durante a consulta.
+
+### Auditoria de fluxo do painel
+
+- `dashboard/config.js` aponta a leitura de listas para `/api/identify-list` e a conversa para `/api/chat`.
+- A análise de prints de partida deriva `/api/analyze-prints` da URL de chat.
+- Os endpoints de lista e partida validam PNG/JPEG/WebP, tamanho e número de arquivos, chamam Workers AI e retornam texto extraído com status de revisão humana.
+- A lista extraída ainda não tem tela de confirmação estruturada nem persistência central para criar partidas monitoradas. O painel apresenta a extração para conferência; não dispara monitoramento.
+- O endpoint Cloudinary `/api/match-prints` é legado e apenas armazena os arquivos como `received_pending_ocr`; não é parte do fluxo de OCR direto.
+
+### Auditoria temporal do provedor
+
+- Os testes do adaptador confirmam explicitamente que o 5Dollar normaliza eventos com `clock_minute`, sem segundos e sem `event_timestamp_utc`, marcados como `minute_only`.
+- O coletor registra o horário de recebimento, mas mantém `event_timestamp_utc = null`; não substitui hora do evento pelo recebimento.
+- Identidade de evento no coletor pode ser heurística quando o provedor não fornece ID estável. Isso é útil para auditoria de mudanças, mas não é prova de identidade estável do provedor.
+- Portanto, o feed atual não pode liquidar os resultados temporais dos marcos 30:00/78:00 com rigor. Manter esses eventos em observação/staging, sem utilizá-los como verdade temporal.
+
+### Estado após auditoria
+
+Infraestrutura de painel, Worker, chat e transporte multimodal: tecnicamente implantada e smoke-tested. Motor V1.0 e integração de provedor: testes automatizados aprovados. OCR em prints reais, lista confirmada/persistida, feed live útil, IDs de eventos estáveis e timestamps individuais: não aprovados. Estado operacional continua **OBSERVAR**.
