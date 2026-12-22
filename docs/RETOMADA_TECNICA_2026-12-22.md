@@ -229,3 +229,26 @@ Testes adicionados:
 
 ### Parecer desta rodada
 Os 50 testes automatizados passaram e a persistência local recebeu auditoria de implementação. O provedor autenticado segue sem partidas na janela consultada. Portanto, o software de coleta e armazenamento melhorou, mas a validação operacional com dados esportivos reais continua bloqueada pela ausência de feed live útil e de amostra temporal verificável.
+
+
+## Nova implementação — continuidade do SQLite entre execuções (22/12/2026)
+
+### Problema tratado
+O SQLite era criado dentro do runner efêmero. O upload do artefato preservava o arquivo ao fim da sessão, mas o workflow seguinte não recuperava esse banco. Portanto, a restauração após reinicialização do mesmo processo não comprovava continuidade entre runs independentes.
+
+### Implementação
+- Criado `scripts/restore_phase3_state.py`: consulta os artefatos do próprio repositório usando o token automático do GitHub Actions, seleciona artefatos Phase 3 não expirados em ordem cronológica, baixa o pacote e extrai somente `observations.sqlite3`.
+- A extração limita tamanho do arquivo compactado e do banco, escreve primeiro em arquivo temporário e substitui o destino somente após leitura completa. Artefatos antigos sem SQLite são ignorados.
+- O workflow agora concede somente `actions: read` e `contents: read`, restaura o banco antes da coleta e mantém a serialização do grupo de observação.
+- `SQLiteStore.checkpoint()` executa checkpoint WAL/TRUNCATE antes do upload para garantir que o banco principal contenha as transações confirmadas.
+- O observador executa checkpoint ao encerrar a coleta e o artefato existente continua retido por 30 dias.
+- Testes novos cobrem seleção do artefato, extração segura, ausência de banco e checkpoint WAL.
+
+### Evidência e limite de validação
+- Commits de implementação: `d819b272`, `63f6b64c`, `5d3d0599`, `feba38b3`, `8c7f44dc`, `8320c297`, `5af8ec12`.
+- Execuções CI em acompanhamento nesta atualização: `51163598911`, `51163581854` e `51163614048`; os dois primeiros estavam em andamento e o último em fila no momento do registro.
+- A restauração entre runs ainda não foi validada por uma execução real do workflow Phase 3 que gere um novo artefato contendo o SQLite. Artefatos históricos anteriores à implementação não possuem necessariamente o banco; por isso o script os ignora e inicia banco novo quando nenhum artefato compatível existe.
+- A continuidade por artefatos é uma ponte de persistência sequencial, não banco central transacional. O workflow deve continuar serializado; não iniciar dois observadores simultâneos. Retenção é limitada a 30 dias e a disponibilidade depende da política de artefatos do GitHub.
+- Não foi disparada sessão de 65 ciclos: o feed atual já retornou zero partidas live e não há justificativa para consumir uma janela longa sem fonte de dados útil.
+
+**Estado:** implementação adicionada; validação automatizada em curso; validação real entre duas execuções ainda pendente. Metodologia V1.0 inalterada. Operação permanece **OBSERVAR**.
