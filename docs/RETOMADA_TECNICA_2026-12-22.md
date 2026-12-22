@@ -321,3 +321,5 @@ A extração do banco de artefatos agora valida o cabeçalho SQLite e executa `P
 - Os runs `51193995091` e `51194054226` falharam na etapa de restauração, antes de qualquer coleta. A etapa nunca havia rodado no Actions, e os testes simulavam o download sem redirecionamento.
 - O GitHub redireciona o download para outro servidor, e o script repassava o token, que esse servidor recusa. O token agora vai somente ao GitHub; um teste usa um redirecionamento HTTP real.
 - Cada execução passa a mostrar, na própria página do run, o resultado da restauração e o resumo da coleta.
+- **Validação real:** o run `51195011262` restaurou o banco do run `51194939884`, com `quick_check` aprovado. As duas consultas retornaram zero partidas ao vivo, então a continuidade com dados de jogo ainda precisa ser observada.
+- **Worker após a correção de publicação:** a atualização da `main` das 23:12 UTC foi publicada somente pela integração Git da Cloudflare, e o Worker continuou respondendo em `/health` e na leitura de imagens.

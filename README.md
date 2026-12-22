@@ -88,7 +88,7 @@ O run 50872803173 observou duas partidas ao vivo do início ao fim, com 65 consu
 
 ## Estado da auditoria
 
-A continuidade do SQLite entre execuções foi implementada por meio de artefatos do GitHub Actions e restauração no início da Fase 3. A ponte está coberta por testes unitários, mas ainda não foi validada em duas execuções independentes consecutivas contendo um banco SQLite real. Artefatos anteriores inspecionados não continham o banco; a validação ponta a ponta depende de uma nova execução manual controlada.
+A continuidade do SQLite entre execuções foi implementada por meio de artefatos do GitHub Actions e restauração no início da Fase 3. A ponte foi validada em duas execuções reais consecutivas: o run 51195011262 restaurou e verificou o banco gerado pelo run 51194939884. O banco ainda estava sem partidas, porque não havia jogo coberto ao vivo no horário.
 
 O Worker aceita um código de acesso único para todas as rotas de IA. A proteção só fica ativa depois que o secret `TNL_ACCESS_CODE` é criado no GitHub e o Worker é republicado (ver [backend](backend/chat/README.md)). Sem esse secret, as rotas continuam abertas. CORS e rate limit não equivalem a autenticação. Não colocar segredo no frontend; exigir Cloudflare Access ou camada autenticada antes de exposição pública ampla. Ver relatório de segurança.
 
