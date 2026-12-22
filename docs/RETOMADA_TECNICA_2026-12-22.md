@@ -130,3 +130,11 @@ Também foi criado `trader_no_live/providers/statscore.py`, um **normalizador pu
 - Smoke 5Dollar run `51108611642`: sucesso técnico; também sem dados de partidas (0 fixtures diárias e 0 live).
 
 O código novo não altera pesos, limiares, mercados, marcos nem definições do método V1.0.
+
+
+### Validação final do normalizador STATSCORE
+
+A validação de período explícito foi acrescentada ao normalizador: incidentes Corner/Goal sem `event_status_id` reconhecido são rejeitados, evitando inferir a fase da partida pelo minuto isolado. O teste de regressão inicialmente detectou um fixture de teste sem fase; o fixture foi corrigido para refletir o contrato documentado. A execução final após a correção passou integralmente:
+
+- Run `51109020031`: job `test` concluído `success`; motor V1.0 e integração raiz aprovados.
+- O smoke 5Dollar da mesma sequência continuou a retornar HTTP 200, mas com `daily_window_fixture_count = 0` e `live_fixture_count = 0`. Logo, conectividade não significa cobertura.
