@@ -257,3 +257,62 @@ O SQLite era criado dentro do runner efêmero. O upload do artefato preservava o
 ## Reforço de integridade na restauração SQLite — 22/12/2026
 
 A extração do banco de artefatos agora valida o cabeçalho SQLite e executa `PRAGMA quick_check` em modo somente leitura antes de substituir o arquivo de destino. Arquivos inválidos/corrompidos são rejeitados sem substituir o banco existente; arquivos temporários de validação são removidos em falhas. A rotina de recuperação ignora artefatos Phase 3 corrompidos/incompatíveis e continua procurando um artefato anterior válido. Testes foram adicionados para banco SQLite real, rejeição de arquivo corrompido e fallback para artefato anterior. O CI identificou dois defeitos nos primeiros commits de validação (cabeçalho binário escapado incorretamente e buffers mockados sem rewind); ambos foram corrigidos e o novo teste foi reenviado ao CI. A aprovação final do teste de fallback depende do run mais recente e deve ser conferida antes de declarar esta camada integralmente aprovada.
+
+
+## Conferência e confirmação da lista de jogos — 22/12/2026
+
+### Implementação
+- `dashboard/match-list.js` interpreta a extração de `/api/identify-list` e mantém dois grupos: candidatas e confirmadas. Nenhuma extração é confirmada automaticamente.
+- Cada confirmada guarda o valor original lido, os campos corrigidos, os campos ausentes, a origem (print ou manual), o horário da confirmação e `status: confirmed_not_monitored`.
+- Resposta da IA cortada: só partidas completas são recuperadas e o painel avisa que podem faltar jogos.
+- Persistência em `localStorage`, por navegador, com exportação JSON (`tnl.confirmed_matches.v1`). Não é banco central nem é compartilhada entre aparelhos.
+- Corrigida a exibição de `\n` literal nas filas e resultados do painel.
+
+### Evidência
+- 11 testes em `tests/dashboard/match_list.test.js`, incluídos no workflow de testes.
+- Fluxo verificado em Chromium com resposta de IA **simulada**. A precisão do OCR com prints reais continua não avaliada.
+
+### Situação da Fase 3
+- A execução `51062474292`, descrita acima como em andamento, terminou com sucesso após 5h21.
+- O artefato da execução `50872803173` foi inspecionado depois; ver a seção seguinte.
+
+### Pendente
+- Ligar a lista confirmada ao observador; depende de fonte live aprovada e de armazenamento central autenticado.
+- Metodologia V1.0 inalterada. Estado: **OBSERVAR**.
+
+## Primeira observação ao vivo comprovada — run 50872803173
+
+**Corrige registros anteriores** que concluíam que o 5Dollar nunca entregou partidas ao vivo. Os documentos inspecionavam só os artefatos vazios.
+
+### O que foi observado
+- 65 consultas, todas HTTP 200, das 18:46 UTC de 21/12 às 00:06 UTC de 22/12, e nenhum erro.
+- Chelsea x Aston Villa (Premier League, 27 snapshots) e Athletic Club x Real Betis (La Liga, 28 snapshots), do pré-jogo ao minuto 97/98.
+- 57 eventos distintos em 551 observações. Nenhum evento mudou nem desapareceu entre consultas. Não houve amostra de gol anulado.
+- Placar, escanteios por equipe, chutes, posse, ataques e xG presentes. O campo `odds` não veio.
+
+### Semântica do feed nessas duas partidas
+- `status_code` traz o minuto corrente (`"04"`, `"78"`) ou `"half"`. `minute` da partida veio nulo. Antes do início o status já é `in_play` com código `"0"`.
+- O relógio se sobrepõe: `"47"` pode ser acréscimo do 1º tempo ou início do 2º. O evento `period_score` com `first_half` separa os tempos, porque aparece no **fim** do período.
+- Em gols e escanteios, `count` é o total da partida, não da equipe. O par tipo + `count` não se repetiu, mas não é um ID garantido pelo fornecedor.
+- Eventos de acréscimo aparecem com minuto 45 ou 90, sem o acréscimo discriminado.
+- **Hipótese a confirmar:** o minuto do evento parece ser o minuto em curso. Escanteios de minuto 31 e 36 já constavam quando o relógio marcava 30 e 35. Se for assim, "31" significa entre 30:00 e 30:59, e a maioria dos eventos poderia ser separada nos marcos sem segundos. São poucos casos; não usar para liquidação antes de confirmar com o fornecedor ou com mais partidas.
+
+### Defeitos corrigidos
+- `normalize_events` lia `period_score` como início do período e marcava eventos do 2º tempo como 1º tempo. Dois testes antigos fixavam essa leitura e foram ajustados à ordem real.
+- `normalize_snapshot` não reconhecia `"half"` nem definia o tempo a partir do minuto numérico do feed.
+- O observador duplicava o histórico de requisições no resumo após erro do provedor.
+- O workflow da Fase 3 passou a sugerir 160 consultas a cada 65 s. O intervalo anterior, de 5 minutos, pulava os marcos 30' e 78'. Com uma página por consulta, 65 s respeitam a cota de 60 por hora.
+
+### Consequência
+- O 5Dollar volta a ser candidato para as cinco grandes ligas europeias. A cobertura de ligas brasileiras não foi comprovada.
+- O bloqueio de precisão temporal continua: não há segundos nem horário individual. Metodologia V1.0 inalterada. Estado: **OBSERVAR**.
+
+## Queda do Worker e correções — 22/12/2026
+- O Worker respondia 404 em todas as rotas, inclusive `/health`. A republicação (run `51189900019`) restaurou o serviço.
+- **Causa:** a integração Git da Cloudflare (Workers Builds) publica a cada atualização da `main` a partir da raiz, onde não havia configuração. O Wrangler detectava um site estático e publicava `dashboard/` com o nome `trader-no-live`, por cima do Worker. O comportamento foi reproduzido com `wrangler deploy --dry-run` na raiz da `main`.
+- **Correção:** `wrangler.toml` movido para a raiz, como configuração única dos dois processos de publicação. Um teste impede que ele volte a faltar.
+- Verificação posterior (run `51190207601`): 24 de 24 respostas 200 em `/health` por cerca de 2 minutos; listas e estatísticas em telas **simuladas** de 1080x2000 lidas corretamente, duas vezes cada, em 8 a 37 segundos. Prints reais continuam não avaliados.
+- Limite de espera do painel para imagens: de 45 para 120 segundos. Limite de resposta da IA para listas: de 1.800 para 6.000 tokens, para não cortar listas longas.
+- Erros internos do Worker agora voltam com CORS, e o painel distingue falta de conexão, demora, limite de uso e código de acesso.
+- A análise de partida é exibida em texto legível, em vez de JSON bruto.
+- Código de acesso implementado; depende do secret `TNL_ACCESS_CODE` para ser ativado.

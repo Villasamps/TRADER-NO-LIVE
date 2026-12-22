@@ -10,12 +10,15 @@
 .statusrow{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0 26px}.status{display:flex;align-items:center;gap:10px;padding:13px 15px;border:1px solid var(--line);background:#0e1c2d;border-radius:14px}.dot{width:9px;height:9px;border-radius:50%;background:var(--orange);box-shadow:0 0 0 4px #ffb45e18;flex:none}.dot.blue{background:var(--blue);box-shadow:0 0 0 4px #58a6ff18}.dot.green{background:var(--green);box-shadow:0 0 0 4px #55d6a018}.status b{display:block;font-size:12px}.status small{display:block;color:var(--muted);font-size:11px}
 .section-title{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:25px 0 12px}.section-title h2{font-size:17px;margin:0;letter-spacing:-.02em}.section-title span{color:var(--muted);font-size:12px}
 .featuregrid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.feature{border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,#14283e,#0e1c2d);padding:20px;display:flex;gap:15px;align-items:flex-start}.feature-icon{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;background:#1c4261;color:var(--cyan);font-size:21px;flex:none}.feature h3{font-size:15px;margin:1px 0 5px}.feature p{font-size:13px;color:var(--muted);margin:0 0 13px}.mini-note{border:1px solid #35465a;background:#101c2a;color:#aebdd0;border-radius:13px;padding:12px 15px;font-size:12px;margin-top:16px}
-.card{background:linear-gradient(155deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:18px}h2{font-size:17px;margin:20px 0 11px}.commands{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.command{display:flex;flex-direction:column;min-height:140px;gap:8px}.command h3{font-size:14px;margin:0}.command p{font-size:12px;color:var(--muted);margin:0;flex:1}.warn{border:1px solid #67522f;background:#2b2419;color:#f2d9a8;padding:12px 14px;border-radius:12px;margin-top:14px;font-size:12px}
+.card{background:linear-gradient(155deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:18px}h2{font-size:17px;margin:20px 0 11px}.commands{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.command{display:flex;flex-direction:column;min-height:140px;gap:8px}.command h3{font-size:14px;margin:0}.command p{font-size:12px;color:var(--muted);margin:0;flex:1}.warn{white-space:pre-line;border:1px solid #67522f;background:#2b2419;color:#f2d9a8;padding:12px 14px;border-radius:12px;margin-top:14px;font-size:12px}
 .list{display:grid;gap:0}.item{display:flex;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}.tag{font-size:12px;color:var(--cyan);text-decoration:none}.chat{height:55vh;min-height:390px;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:16px;background:var(--panel);overflow:hidden}.chatlog{padding:17px;overflow:auto;flex:1;display:flex;flex-direction:column;gap:10px}.msg{max-width:85%;padding:11px 13px;border-radius:13px;background:#1a2c43;border:1px solid var(--line);font-size:14px;white-space:pre-wrap}.msg.me{align-self:flex-end;background:#17436b}.composer{display:flex;gap:8px;padding:11px;border-top:1px solid var(--line)}input,textarea,select{background:#091524;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:11px;font:inherit;width:100%}.composer input{flex:1;min-width:0}.formgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.field label{display:block;color:var(--muted);font-size:12px;margin-bottom:5px}.results{white-space:pre-wrap;background:#091524;border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:12px;font-size:13px}.foot{text-align:center;color:var(--muted);font-size:11px;padding:25px 10px}.small{font-size:12px;color:var(--muted)}
 @media(max-width:760px){.app{padding:17px 14px}.hero{grid-template-columns:1fr;padding:23px}.hero-art{max-width:280px;justify-self:center;margin-top:-3px}.statusrow{grid-template-columns:1fr}.featuregrid{grid-template-columns:1fr}.commands{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:520px){.head{align-items:flex-start}.intro h1{font-size:21px}.commands,.formgrid{grid-template-columns:1fr}.msg{max-width:96%}.tab{padding:9px 12px}.hero-art{max-width:230px}}
+.matches{display:grid;gap:10px}.match{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:14px}.matchfields{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}.matchfields .field{grid-column:span 2}.matchfields .team{grid-column:span 3}.matchfields .missing input{border-color:#8a6a35}.matchbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}.matchbar .small{flex:1;min-width:0}#listNotice{margin:0 0 12px}.matcherror{color:#ffb4a8;font-size:12px;margin-top:9px}.matcherror:empty{display:none}.saved{display:flex;justify-content:space-between;align-items:center;gap:12px}.saved b{overflow-wrap:anywhere}
+@media(max-width:520px){.matchfields .field,.matchfields .team{grid-column:span 6}.matchfields .half{grid-column:span 3}.matchbar .small{flex-basis:100%}.matchbar .btn{flex:1}}
 </style></head><body><main class="app">
 <header class="head"><div class="logo"><div class="mark">TNL</div><div><b>TRADER NO LIVE</b><small>Central operacional · V1.0</small></div></div><span class="pill">● OBSERVAR</span></header>
+<div id="accessBar" class="card" style="margin-bottom:18px" hidden><form id="accessForm"><label for="accessCode" style="display:block;font-weight:700;margin-bottom:8px">Código de acesso</label><div style="display:flex;gap:8px"><input id="accessCode" type="password" autocomplete="current-password" required><button class="btn" type="submit">Salvar</button></div><p class="small" style="margin:8px 0 0">Fica guardado somente até você fechar esta aba.</p></form></div>
 <nav class="tabs"><button class="tab on" data-page="home">Painel</button><button class="tab" data-page="lista">Lista de jogos</button><button class="tab" data-page="analisar">Análise assistida</button><button class="tab" data-page="chat">Conversação</button><button class="tab" data-page="rotinas">Rotinas e histórico</button></nav>
 <section id="home" class="page on">
 <div class="hero"><div><div class="eyebrow">Central operacional · V1.0</div><h1>Encontre o momento.<br>Receba o sinal.</h1><p>Uma central para acompanhar jogos, investigar oportunidades em gols e escanteios e receber alertas com justificativa.</p><div class="actions"><button class="btn" type="button" onclick="document.querySelector('[data-page=analisar]').click()">Analisar uma partida →</button><a class="btn alt" href="https://github.com/Villasamps/TRADER-NO-LIVE/tree/main/docs" target="_blank" rel="noopener">Ver metodologia</a></div></div>
@@ -30,7 +33,7 @@
 <article class="card command"><div>🧪</div><h3>Testes do sistema</h3><p>Verificar a integridade do código.</p><a class="btn alt" href="https://github.com/Villasamps/TRADER-NO-LIVE/actions/workflows/tests.yml" target="_blank" rel="noopener">Ver testes</a></article>
 <article class="card command"><div>📚</div><h3>Documentação</h3><p>Estudos, auditorias e decisões.</p><a class="btn alt" href="https://github.com/Villasamps/TRADER-NO-LIVE/tree/main/docs" target="_blank" rel="noopener">Abrir documentos</a></article></div></section>
 
-<section id="lista" class="page"><div class="intro"><h1>Lista diária de jogos</h1><p>Envie até 8 prints por lote. Envie os prints para leitura e organização da lista. O monitoramento só começa após a confirmação dos confrontos. A identificação dos jogos será feita a partir das imagens; depois você confirma a lista antes de ativar qualquer monitoramento.</p></div>
+<section id="lista" class="page"><div class="intro"><h1>Lista diária de jogos</h1><p>Envie até 8 prints por lote. O sistema lê os jogos das imagens, você corrige o que for preciso e confirma cada partida. O monitoramento automático ainda não está ativo.</p></div>
 <div class="card">
 <label for="matchPrints" style="display:block;font-weight:700;margin-bottom:8px">Selecionar prints do iScore</label>
 <input id="matchPrints" type="file" accept="image/*" multiple style="padding:12px">
@@ -39,7 +42,14 @@
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn" id="uploadPrints" type="button" disabled>Ler lista de jogos</button><button class="btn alt" id="clearPrints" type="button">Limpar seleção</button></div>
 <div id="uploadStatus" class="results" role="status" aria-live="polite">Selecione as imagens para habilitar o envio. A leitura usa o backend Cloudflare Workers AI.</div>
 <div class="warn">As imagens são enviadas diretamente ao Cloudflare Workers AI para leitura. O resultado é uma lista candidata e exige conferência humana. Nenhuma partida é adicionada ao monitoramento automaticamente.</div>
-</div></section>
+</div>
+<div class="section-title"><h2>Para conferir <span id="candidateCount">(0)</span></h2><button class="btn alt" id="addManualMatch" type="button">Adicionar partida</button></div>
+<div id="listNotice" class="warn" role="status" aria-live="polite" hidden></div>
+<div id="candidateList" class="matches"></div>
+<div class="section-title"><h2>Confirmadas <span id="confirmedCount">(0)</span></h2><button class="btn alt" id="exportMatches" type="button" disabled>Baixar JSON</button></div>
+<div id="confirmedList" class="matches"></div>
+<p class="small">A lista fica salva somente neste navegador. Limpar os dados do navegador apaga a lista; use "Baixar JSON" para guardar uma cópia.</p>
+</section>
 <section id="analisar" class="page"><div class="intro"><h1>Análise assistida por imagem</h1><p>Envie os prints das estatísticas da partida ao vivo. O sistema tentará identificar os dados visíveis; você não precisa digitar equipes nem estatísticas.</p></div>
 <div class="card">
 <label for="livePrints" style="display:block;font-weight:700;margin-bottom:8px">Selecionar prints da partida</label>
@@ -52,20 +62,44 @@
 <div id="liveAnalysisResult" class="results" hidden></div>
 </div>
 <div class="warn">A leitura não presume dados ausentes: valores ilegíveis serão marcados como não identificados e precisarão de confirmação. A análise respeita os marcos 30' e 78' e o modo OBSERVAR.</div></section>
-<section id="chat" class="page"><div class="intro"><h1>ChatGPT do laboratório</h1><p>Conversa assistida com contexto metodológico TRADER NO LIVE.</p></div>
+<section id="chat" class="page"><div class="intro"><h1>Conversa com a IA do laboratório</h1><p>Conversa assistida com contexto metodológico TRADER NO LIVE.</p></div>
 <div class="chat"><div class="chatlog" id="chatlog"><div class="msg">O chat integrado está preparado. Conectado ao backend Cloudflare Workers AI.</div></div><form class="composer" id="chatForm"><input id="chatText" placeholder="Escreva sua mensagem..." autocomplete="off" maxlength="6000"><button class="btn" id="sendChat" type="submit">Enviar</button></form></div>
 <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn alt" id="newChat">Nova conversa</button><button class="btn alt" id="copyChat">Copiar conversa</button><span class="small" id="chatStatus" role="status">Backend Cloudflare Workers AI.</span></div><div class="warn" id="chatNotice">A inferência é feita no Cloudflare Workers AI. Nenhuma chave de IA é exposta no navegador.</div></section>
 <section id="rotinas" class="page"><div class="intro"><h1>Rotinas e histórico</h1><p>Atalhos para as rotinas já existentes no repositório.</p></div><div class="card list">
-<div class="item"><div><b>Observação live — Fase 3</b><div class="small">Polling programado; não é streaming contínuo.</div></div><a class="tag" href="https://github.com/Villasamps/TRADER-NO-LIVE/actions/workflows/phase3-live-observation.yml" target="_blank">Ver execuções ↗</a></div>
+<div class="item"><div><b>Observação live — Fase 3</b><div class="small">Iniciada manualmente, com consultas periódicas; não é streaming contínuo.</div></div><a class="tag" href="https://github.com/Villasamps/TRADER-NO-LIVE/actions/workflows/phase3-live-observation.yml" target="_blank">Ver execuções ↗</a></div>
 <div class="item"><div><b>Smoke test do provedor</b><div class="small">Teste de conectividade autenticada.</div></div><a class="tag" href="https://github.com/Villasamps/TRADER-NO-LIVE/actions/workflows/live-feed-smoke.yml" target="_blank">Ver execuções ↗</a></div>
 <div class="item"><div><b>Testes automatizados</b><div class="small">Motor fundador e integração.</div></div><a class="tag" href="https://github.com/Villasamps/TRADER-NO-LIVE/actions/workflows/tests.yml" target="_blank">Ver execuções ↗</a></div>
 </div><div class="warn">Esta versão não lê os artefatos dos workflows automaticamente. Para isso, será necessário implementar a API backend e persistência.</div></section>
 <footer class="foot">TRADER NO LIVE · Interface operacional assistida · Motor científico V1.0 preservado · OBSERVAR</footer></main>
 <script src="./config.js"></script>
+<script src="./match-list.js"></script>
+<script src="./print-analysis.js"></script>
 <script>
 const tabs=[...document.querySelectorAll('.tab')];tabs.forEach(t=>t.onclick=()=>{tabs.forEach(x=>x.classList.remove('on'));document.querySelectorAll('.page').forEach(x=>x.classList.remove('on'));t.classList.add('on');document.getElementById(t.dataset.page).classList.add('on')});
 const val=id=>document.getElementById(id).value.trim();
-async function fetchWithTimeout(url,options={},timeoutMs=45000){const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),timeoutMs);try{return await fetch(url,{...options,signal:controller.signal});}finally{clearTimeout(timer);}}
+const accessBar=document.getElementById('accessBar');
+const accessInput=document.getElementById('accessCode');
+let accessCode='';try{accessCode=sessionStorage.getItem('tnl_access_code')||''}catch(e){}
+document.getElementById('accessForm').onsubmit=event=>{event.preventDefault();accessCode=accessInput.value.trim();try{sessionStorage.setItem('tnl_access_code',accessCode)}catch(e){}accessInput.value='';accessBar.hidden=true;};
+const API_ERRORS={rate_limited:'Muitas consultas em pouco tempo. Aguarde um minuto e tente de novo.',forbidden_origin:'Abra o painel pelo endereço oficial para usar este recurso.',unsupported_or_invalid_image:'Formato não aceito. Use PNG, JPEG ou WebP.',each_image_must_be_under_8mb:'Cada imagem pode ter no máximo 8 MB.',request_too_large:'O envio ultrapassou o tamanho permitido.'};
+const IMAGE_TIMEOUT_MS=120000;
+async function callApi(url,options={},timeoutMs=45000,controller=new AbortController()){
+ let timedOut=false;const timer=setTimeout(()=>{timedOut=true;controller.abort()},timeoutMs);
+ const headers={...(options.headers||{}),...(accessCode?{authorization:'Bearer '+accessCode}:{})};
+ try{
+  const response=await fetch(url,{...options,headers,signal:controller.signal});
+  const text=await response.text();let data=null;try{data=JSON.parse(text)}catch(e){}
+  if(response.status===401){accessBar.hidden=false;accessBar.scrollIntoView({block:'center'});accessInput.focus();throw new Error('Informe o código de acesso no topo da página e tente de novo.');}
+  if(!response.ok)throw new Error((data&&(API_ERRORS[data.error]||data.message||data.detail||data.error))||'O serviço respondeu com erro '+response.status+'.');
+  if(!data)throw new Error('O serviço respondeu em formato inválido.');
+  return data;
+ }catch(error){
+  if(timedOut)throw new Error('A leitura passou de '+timeoutMs/1000+' segundos e foi interrompida. Tente de novo, com menos imagens se possível.');
+  if(error.name==='AbortError')throw error;
+  if(error instanceof TypeError)throw new Error('Não foi possível conectar ao serviço de leitura. Verifique sua internet; se ela estiver normal, o serviço pode estar fora do ar.');
+  throw error;
+ }finally{clearTimeout(timer);}
+}
 
 const printInput=document.getElementById('matchPrints');
 const printQueue=document.getElementById('printQueue');
@@ -98,14 +132,85 @@ uploadButton?.addEventListener('click',async()=>{
  const total=selectedPrints.reduce((n,file)=>n+file.size,0);
  if(selectedPrints.some(file=>file.size>8*1024*1024)||total>25*1024*1024){uploadStatus.textContent='Limite excedido: até 8 MB por imagem e 25 MB por lote.';return;}
  const form=new FormData();selectedPrints.forEach(file=>form.append('prints',file,file.name));
- uploadButton.disabled=true;uploadButton.textContent='Enviando...';uploadStatus.textContent='Lendo a lista de jogos com Cloudflare Workers AI...';
+ uploadButton.disabled=true;uploadButton.textContent='Enviando...';uploadStatus.textContent='Lendo a lista de jogos. Pode levar até 2 minutos...';
  try{
-  const response=await fetchWithTimeout(uploadEndpoint,{method:'POST',body:form});let data={};try{data=await response.json()}catch{}
-  if(!response.ok)throw new Error(data.detail||data.error||('HTTP '+response.status));
-  uploadStatus.textContent='Leitura concluída. Partidas extraídas para conferência:\\n'+(data.extracted||'Nenhuma partida foi identificada.')+'\\n\\nConfirme os confrontos antes de qualquer monitoramento.';
- }catch(error){uploadStatus.textContent='Falha no envio: '+(error.message||'erro de conexão')+'. Confira a publicação e a disponibilidade do Cloudflare Workers AI.';}
+  const data=await callApi(uploadEndpoint,{method:'POST',body:form},IMAGE_TIMEOUT_MS);
+  receiveExtraction(data.extracted);
+ }catch(error){uploadStatus.textContent='A lista não foi lida. '+error.message;}
  finally{uploadButton.textContent='Ler lista de jogos';uploadButton.disabled=!selectedPrints.length||selectedPrints.length>8;}
 });
+const matchList=window.TNLMatchList;
+const FIELD_LABELS={competition:'Competição',home_team:'Mandante',away_team:'Visitante',date:'Data',time:'Horário'};
+const candidateList=document.getElementById('candidateList');
+const confirmedList=document.getElementById('confirmedList');
+const listNotice=document.getElementById('listNotice');
+const listMeta=()=>({now:new Date().toISOString(),newId:()=>crypto.randomUUID()});
+function notify(text){listNotice.textContent=text;listNotice.hidden=!text;}
+function readMatchState(){
+ let stored=null;try{stored=localStorage.getItem(matchList.STORAGE_KEY)}catch(e){return matchList.emptyState()}
+ const parsed=matchList.parseState(stored);
+ if(parsed)return parsed;
+ try{localStorage.setItem(matchList.STORAGE_KEY+'_ilegivel',stored)}catch(e){}
+ notify('A lista salva neste navegador estava ilegível e não foi carregada. Uma cópia do conteúdo original foi mantida no navegador.');
+ return matchList.emptyState();
+}
+let matchState=readMatchState();
+function saveMatchState(){try{localStorage.setItem(matchList.STORAGE_KEY,JSON.stringify(matchState));return true}catch(e){notify('Não foi possível salvar a lista neste navegador. Baixe o JSON antes de fechar a página.');return false}}
+function setMatchState(next){matchState=next;saveMatchState();renderMatches();}
+function el(tag,className,text){const node=document.createElement(tag);if(className)node.className=className;if(text)node.textContent=text;return node;}
+function button(label,className,onClick){const node=el('button',className,label);node.type='button';node.onclick=onClick;return node;}
+function candidateCard(game){
+ const card=el('div','match');card.dataset.id=game.id;const fields=el('div','matchfields');
+ ['home_team','away_team','competition','date','time'].forEach(name=>{
+  const wrap=el('div','field'+(name.endsWith('_team')?' team':name==='competition'?'':' half')+(game[name]?'':' missing'));
+  const input=el('input');input.id=game.id+'-'+name;input.value=game[name]||'';input.placeholder='Não identificado';input.maxLength=160;input.autocomplete='off';
+  const label=el('label','',FIELD_LABELS[name]);label.htmlFor=input.id;
+  input.oninput=()=>{matchState=matchList.editCandidate(matchState,game.id,name,input.value);wrap.classList.toggle('missing',!input.value.trim());saveMatchState();};
+  wrap.append(label,input);fields.append(wrap);
+ });
+ const error=el('div','matcherror');error.setAttribute('role','alert');
+ const bar=el('div','matchbar');
+ bar.append(el('span','small',game.source==='manual'?'Adicionada manualmente':'Lida do print'),
+  button('Descartar','btn alt',()=>setMatchState(matchList.without(matchState,'candidates',game.id))),
+  button('Confirmar','btn',()=>{const result=matchList.confirmCandidate(matchState,game.id,new Date().toISOString());if(result.error)error.textContent=result.error;else setMatchState(result.state);}));
+ card.append(fields,error,bar);return card;
+}
+function confirmedCard(game){
+ const card=el('div','match saved');const info=el('div');
+ info.append(el('b','',game.home_team+' x '+game.away_team));
+ info.append(el('div','small',[game.competition||'Competição não informada',game.date||'data não informada',game.time||'horário não informado'].join(' · ')));
+ const edited=(game.edited_fields||[]).map(name=>FIELD_LABELS[name].toLowerCase());
+ info.append(el('div','small',(game.source==='manual'?'Adicionada manualmente':edited.length?'Lida do print, com correção em: '+edited.join(', '):'Lida do print, sem correções')+' · sem monitoramento'));
+ card.append(info,button('Remover','btn alt',()=>{if(confirm('Remover '+game.home_team+' x '+game.away_team+' das confirmadas?'))setMatchState(matchList.without(matchState,'confirmed',game.id));}));
+ return card;
+}
+function renderMatches(){
+ const {candidates,confirmed}=matchState;
+ document.getElementById('candidateCount').textContent='('+candidates.length+')';
+ document.getElementById('confirmedCount').textContent='('+confirmed.length+')';
+ document.getElementById('exportMatches').disabled=!confirmed.length;
+ candidateList.replaceChildren(...(candidates.length?candidates.map(candidateCard):[el('div','small','Nenhuma partida aguardando conferência.')]));
+ confirmedList.replaceChildren(...(confirmed.length?confirmed.map(confirmedCard):[el('div','small','Nenhuma partida confirmada.')]));
+}
+function receiveExtraction(text){
+ const result=matchList.parseExtraction(text);
+ const {state,added,skipped}=matchList.addCandidates(matchState,result.games,listMeta());
+ const notes=[];
+ if(!result.complete)notes.push(result.games.length?'A resposta da IA veio incompleta: podem faltar partidas. Compare com o print ou envie menos imagens por vez.':'A resposta da IA não trouxe uma lista legível. Tente um print mais nítido ou adicione a partida manualmente.');
+ if(result.discarded)notes.push(result.discarded+' item(ns) sem nenhuma equipe legível foram ignorados.');
+ if(result.unclear)notes.push('Campos incertos: '+result.unclear.replace(/\b(competition|home_team|away_team|date|time)\b/g,name=>FIELD_LABELS[name].toLowerCase())+'.');
+ if(result.notes)notes.push('Observação da leitura: '+result.notes);
+ notify(notes.join('\n'));
+ setMatchState(state);
+ uploadStatus.textContent='Leitura concluída: '+added+' partida(s) nova(s) para conferir'+(skipped?', '+skipped+' já estava(m) na lista':'')+'.';
+}
+document.getElementById('addManualMatch').onclick=()=>{setMatchState(matchList.addManual(matchState,listMeta()));const cards=candidateList.querySelectorAll('.match');cards[cards.length-1].querySelector('input').focus();};
+document.getElementById('exportMatches').onclick=()=>{
+ const now=new Date().toISOString();const url=URL.createObjectURL(new Blob([matchList.exportConfirmed(matchState,now)],{type:'application/json'}));
+ const link=el('a');link.href=url;link.download='tnl-partidas-confirmadas-'+now.slice(0,10)+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+window.addEventListener('storage',event=>{if(event.key===matchList.STORAGE_KEY){matchState=readMatchState();renderMatches();}});
+renderMatches();
 const livePrintInput=document.getElementById('livePrints');
 const livePrintQueue=document.getElementById('livePrintQueue');
 const liveAnalyzeButton=document.getElementById('analyzeLivePrints');
@@ -114,7 +219,7 @@ const liveResult=document.getElementById('liveAnalysisResult');
 let liveFiles=[];
 function renderLiveFiles(){
  liveAnalyzeButton.disabled=!liveFiles.length||liveFiles.length>8;
- livePrintQueue.textContent=liveFiles.length?liveFiles.map((f,i)=>(i+1)+'. '+f.name+' ('+(f.size/1024).toFixed(0)+' KB)').join('\\n'):'Nenhum print selecionado.';
+ livePrintQueue.textContent=liveFiles.length?liveFiles.map((f,i)=>(i+1)+'. '+f.name+' ('+(f.size/1024).toFixed(0)+' KB)').join('\n'):'Nenhum print selecionado.';
 }
 livePrintInput?.addEventListener('change',()=>{
  const incoming=Array.from(livePrintInput.files||[]);
@@ -135,15 +240,13 @@ liveAnalyzeButton?.addEventListener('click',async()=>{
  if(!endpoint){liveStatus.textContent='Backend ainda não configurado.';return;}
  const form=new FormData();liveFiles.forEach(f=>form.append('prints',f,f.name));
  form.append('note',document.getElementById('liveOptionalNote').value.trim());
- liveAnalyzeButton.disabled=true;liveStatus.textContent='Lendo os dados visíveis nas imagens...';liveResult.hidden=true;
+ liveAnalyzeButton.disabled=true;liveStatus.textContent='Lendo os dados visíveis nas imagens. Pode levar até 2 minutos...';liveResult.hidden=true;
  try{
-  const response=await fetchWithTimeout(endpoint,{method:'POST',body:form});
-  const data=await response.json();
-  if(!response.ok)throw new Error(data.message||data.detail||data.error||('HTTP '+response.status));
-  liveResult.textContent=data.extracted||'Nenhum dado foi extraído.';
+  const data=await callApi(endpoint,{method:'POST',body:form},IMAGE_TIMEOUT_MS);
+  liveResult.textContent=window.TNLPrintAnalysis.format(data.extracted)||'Nenhum dado foi extraído.';
   liveResult.hidden=false;
   liveStatus.textContent='Leitura concluída. Confira os campos extraídos antes de qualquer uso; dados incertos não são confirmados.';
- }catch(err){liveStatus.textContent='Não foi possível analisar: '+(err.message||'erro de conexão')+'. Verifique a disponibilidade do Cloudflare Workers AI.';}
+ }catch(err){liveStatus.textContent='As imagens não foram analisadas. '+err.message;}
  finally{liveAnalyzeButton.disabled=!liveFiles.length||liveFiles.length>8;}
 });
 const chatlog=document.getElementById('chatlog');
@@ -160,11 +263,11 @@ try{chatHistory=JSON.parse(sessionStorage.getItem('tnl_chat_v2')||'[]');if(!Arra
 if(!CHAT_API_URL){chatStatus.textContent='Backend Cloudflare Workers AI.'}
 chatInput.disabled=false;
 chatForm.onsubmit=async e=>{e.preventDefault();const text=chatInput.value.trim();if(!text||chatBusy)return;if(!CHAT_API_URL){chatStatus.textContent='Chat indisponível: confira a URL pública do backend.';return}
-chatBusy=true;const pendingMessage={role:'user',content:text};chatHistory.push(pendingMessage);renderChat();chatInput.value='';sendChat.disabled=true;chatInput.disabled=false;chatStatus.textContent='Consultando a IA (limite de 45 segundos)...';
-const controller=new AbortController();activeChatController=controller;const timeout=setTimeout(()=>controller.abort(),45000);
-try{const response=await fetch(CHAT_API_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({messages:chatHistory.slice(-20)}),signal:controller.signal});let data={};try{data=await response.json()}catch(e){throw new Error('O servidor respondeu em formato inválido (HTTP '+response.status+').')}if(!response.ok)throw new Error(data.detail||data.error||'Falha HTTP '+response.status);if(typeof data.answer!=='string'||!data.answer.trim())throw new Error('Resposta vazia do backend');chatHistory.push({role:'assistant',content:data.answer});renderChat();chatStatus.textContent='Resposta recebida.'}
-catch(err){const idx=chatHistory.lastIndexOf(pendingMessage);if(idx>=0)chatHistory.splice(idx,1);renderChat();chatStatus.textContent=err.name==='AbortError'?'A solicitação demorou mais de 45 segundos e foi interrompida. Você já pode enviar outra mensagem.':'Falha no chat: '+(err.message||'não foi possível conectar');}
-finally{clearTimeout(timeout);if(activeChatController===controller)activeChatController=null;chatBusy=false;sendChat.disabled=false;chatInput.disabled=false;chatInput.focus()}}
-document.getElementById('newChat').onclick=()=>{if(activeChatController)activeChatController.abort();chatHistory=[];renderChat();chatStatus.textContent=CHAT_API_URL?'Conversa limpa nesta sessão. O envio está liberado.':'Nova conversa local; backend não configurado.';chatInput.disabled=false;sendChat.disabled=false;chatInput.focus()}
-document.getElementById('copyChat').onclick=()=>navigator.clipboard?.writeText(chatHistory.map(m=>(m.role==='user'?'Você':'ChatGPT')+': '+m.content).join('\n\n')).then(()=>chatStatus.textContent='Conversa copiada.').catch(()=>chatStatus.textContent='Não foi possível copiar.');
+chatBusy=true;const pendingMessage={role:'user',content:text};chatHistory.push(pendingMessage);renderChat();chatInput.value='';sendChat.disabled=true;chatInput.disabled=false;chatStatus.textContent='Consultando a IA...';
+const controller=new AbortController();activeChatController=controller;
+try{const data=await callApi(CHAT_API_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({messages:chatHistory.slice(-20)})},60000,controller);if(typeof data.answer!=='string'||!data.answer.trim())throw new Error('O serviço não devolveu uma resposta.');if(activeChatController!==controller)return;chatHistory.push({role:'assistant',content:data.answer});renderChat();chatStatus.textContent='Resposta recebida.'}
+catch(err){if(activeChatController!==controller)return;const idx=chatHistory.lastIndexOf(pendingMessage);if(idx>=0)chatHistory.splice(idx,1);renderChat();if(!chatInput.value)chatInput.value=text;chatStatus.textContent='A mensagem não foi respondida. '+err.message;}
+finally{if(activeChatController===controller){activeChatController=null;chatBusy=false;sendChat.disabled=false;chatInput.focus()}}}
+document.getElementById('newChat').onclick=()=>{if(activeChatController){activeChatController.abort();activeChatController=null}chatBusy=false;chatHistory=[];renderChat();chatStatus.textContent=CHAT_API_URL?'Conversa limpa nesta sessão. O envio está liberado.':'Nova conversa local; backend não configurado.';chatInput.disabled=false;sendChat.disabled=false;chatInput.focus()}
+document.getElementById('copyChat').onclick=()=>navigator.clipboard?.writeText(chatHistory.map(m=>(m.role==='user'?'Você':'IA')+': '+m.content).join('\n\n')).then(()=>chatStatus.textContent='Conversa copiada.').catch(()=>chatStatus.textContent='Não foi possível copiar.');
 </script></body></html>

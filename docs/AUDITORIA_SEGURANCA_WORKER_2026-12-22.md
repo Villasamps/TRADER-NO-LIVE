@@ -35,3 +35,10 @@ As rotas retornam extração com status `needs_human_confirmation` ou `needs_hum
 
 ## Limites desta auditoria
 Esta é uma revisão estática de código e configuração versionada. Não foi possível consultar valores de secrets Cloudflare, políticas Cloudflare Access, logs de consumo, billing, regras WAF ou configuração privada do dashboard. Portanto, não afirma que houve abuso nem que o token está ausente; registra que a proteção não está comprovada e que as rotas multimodais não exigem identidade no código inspecionado.
+
+## Atualização — controle de acesso implementado, ainda não ativado
+
+- SEC-01 e SEC-02: quando `CHAT_BEARER_TOKEN` existe no Worker, todas as rotas `POST` exigem o código antes de ler o corpo ou chamar a IA. A comparação usa hashes de tamanho fixo e as tentativas passam pelo rate limit.
+- O código é digitado pelo operador e fica em `sessionStorage`. Não há segredo no repositório nem no frontend.
+- **Os achados continuam abertos em produção** até o secret `TNL_ACCESS_CODE` ser criado e o deploy confirmar respostas 401.
+- É um código único compartilhado, não identidade individual. Cloudflare Access continua sendo a opção mais forte.

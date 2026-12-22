@@ -3,14 +3,14 @@ on:
   workflow_dispatch:
     inputs:
       cycles:
-        description: "Quantidade de consultas (1 para validação rápida; 65 para janela operacional)"
+        description: "Quantidade de consultas (1 para validação rápida; 160 com intervalo de 65 s cobrem cerca de 2h50)"
         required: true
-        default: "65"
+        default: "160"
         type: string
       interval:
-        description: "Intervalo em segundos entre consultas (mínimo 1)"
+        description: "Intervalo em segundos entre consultas (o plano gratuito permite 60 consultas por hora; não usar menos de 65)"
         required: true
-        default: "300"
+        default: "65"
         type: string
 permissions:
   actions: read

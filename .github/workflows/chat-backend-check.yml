@@ -5,10 +5,12 @@ on:
     branches: [main]
     paths:
       - 'backend/chat/**'
+      - 'wrangler.toml'
       - '.github/workflows/chat-backend-check.yml'
   pull_request:
     paths:
       - 'backend/chat/**'
+      - 'wrangler.toml'
       - '.github/workflows/chat-backend-check.yml'
 
 jobs:

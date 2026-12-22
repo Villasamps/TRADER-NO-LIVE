@@ -15,7 +15,7 @@ class ProviderAdapterTests(unittest.TestCase):
   e=self.p.normalize_events("123",[{"type":"corner","minute":79,"team":"home","count":1}])[0]
   self.assertEqual(e.clock_minute,79); self.assertIsNone(e.clock_second); self.assertIsNone(e.event_timestamp_utc); self.assertEqual(e.time_precision,"minute_only")
  def test_period_marker(self):
-  e=self.p.normalize_events("123",[{"type":"period_score","period":"second_half"},{"type":"corner","minute":78,"team":"away"}])[0]
+  e=self.p.normalize_events("123",[{"type":"corner","minute":78,"team":"away"},{"type":"period_score","period":"second_half"}])[0]
   self.assertEqual(e.period,"second_half")
  def test_jsonl(self):
   with tempfile.TemporaryDirectory() as d:
@@ -75,10 +75,33 @@ class ProviderAdapterTests(unittest.TestCase):
 
  def test_event_period_uses_explicit_period_marker(self):
   events = self.p.normalize_events("123", [
-   {"type":"period_score","period":"first_half"},
-   {"type":"corner","minute":45,"team":"home"}
+   {"type":"corner","minute":45,"team":"home"},
+   {"type":"period_score","period":"first_half"}
   ])
   self.assertEqual(events[0].period, "first_half")
+
+ def test_half_time_marker_separates_halves_in_observed_live_order(self):
+  # Goal/corner order observed in run 50872803173 (Athletic Club x Real Betis).
+  events = self.p.normalize_events("2370053563", [
+   {"type":"goal","team":"away","minute":10,"count":1},
+   {"type":"corner","team":"home","minute":45,"count":4},
+   {"type":"period_score","period":"first_half","minute":None,"team":None},
+   {"type":"goal","team":"home","minute":49,"count":2},
+   {"type":"corner","team":"away","minute":90,"count":8},
+  ])
+  self.assertEqual([e.period for e in events], ["first_half","first_half","second_half","second_half"])
+  self.assertEqual({e.time_precision for e in events}, {"minute_only"})
+
+ def test_live_status_code_minute_resolves_period_only_from_marker(self):
+  marker = {"type":"period_score","period":"first_half"}
+  def snap(code, events):
+   s = self.p.normalize_snapshot({**self.raw(), "status_code":code, "events":events}); return s.minute, s.period
+  self.assertEqual(snap("04", []), (4, "first_half"))
+  self.assertEqual(snap("47", []), (47, "first_half"))
+  self.assertEqual(snap("47", [marker]), (47, "second_half"))
+  self.assertEqual(snap("half", [marker]), (None, "halftime"))
+  self.assertEqual(snap("0", []), (0, None))
+  self.assertEqual(snap("47", None), (47, None))
 
 
  def test_statscore_important_incident_normalizes_match_clock_and_stable_id(self):
