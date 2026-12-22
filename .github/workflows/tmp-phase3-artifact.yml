@@ -1,0 +1,40 @@
+name: TMP phase3 artifact
+on:
+  push:
+    branches: [arena/ea835bdf-trader-no-live]
+    paths: ['.github/workflows/tmp-phase3-artifact.yml']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download 50872803173 -R "$GITHUB_REPOSITORY" -D /tmp/a
+          python3 - <<'PY'
+          import json, glob, os, collections as C
+          def note(t, m): print(f'::notice title={t}::' + str(m).replace('%','%25').replace('\n','%0A')[:3500])
+          fs = [f for f in glob.glob('/tmp/a/**', recursive=True) if os.path.isfile(f)]
+          note('files', [(os.path.basename(f), os.path.getsize(f)) for f in fs])
+          get = lambda n: [json.loads(l) for f in fs if f.endswith(n) for l in open(f)]
+          s = [json.load(open(f)) for f in fs if f.endswith('summary.json')]
+          for x in s:
+              h = x.pop('request_history'); x['http'] = C.Counter(str(r.get('http_status')) for r in h); note('summary', json.dumps(x, ensure_ascii=False))
+          er = get('errors.jsonl'); note('errors', [len(er), C.Counter(e['error'] for e in er)])
+          sn = get('snapshots.jsonl'); m = C.OrderedDict()
+          for r in sn:
+              p = r['raw_payload']; t = p.get('teams') or {}
+              k = f"{r['match_id']} {(p.get('league') or {}).get('name')}: {(t.get('home') or {}).get('name')} x {(t.get('away') or {}).get('name')}"
+              m.setdefault(k, []).append((r['received_at_utc'][11:19], r['provider_status'], r['provider_status_code'], r['provider_minute'], len(p.get('events') or [])))
+          for k, v in list(m.items())[:3]: note('match', k + f' n={len(v)} ' + str(v))
+          if sn:
+              p = sn[-1]['raw_payload']; note('fields', json.dumps({k: (v if not isinstance(v, (list, dict)) else (list(v)[:12])) for k, v in p.items()}, ensure_ascii=False))
+          ev = get('event_observations.jsonl'); ch = get('event_changes.jsonl')
+          uniq = {e['heuristic_event_key']: e for e in ev}
+          note('events', [len(ev), len(uniq), C.Counter(str(e['event_type']) for e in uniq.values()), 'ids', sum(bool(e['provider_event_id']) for e in uniq.values()), 'chg', C.Counter(c['change'] for c in ch)])
+          note('event-samples', json.dumps([e['raw_event'] for e in list(uniq.values())[:25]], ensure_ascii=False))
+          PY
