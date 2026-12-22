@@ -1,7 +1,7 @@
 import tempfile
 import unittest
 from pathlib import Path
-from trader_no_live.providers import EventLedger, evaluate_window
+from trader_no_live.providers import EventLedger, evaluate_window, evaluate_match_clock_window
 
 
 class EventIntegrityTests(unittest.TestCase):
@@ -73,6 +73,39 @@ class EventIntegrityTests(unittest.TestCase):
                                  "2026-12-20T12:30:00Z", "2026-12-20T12:45:00Z")
         self.assertEqual(result["corners_after_snapshot"], 0)
         self.assertEqual(result["excluded_events"][0]["reason"], "missing_or_invalid_event_timestamp")
+
+
+    def test_match_clock_window_uses_strict_boundaries_and_counts_c_directly(self):
+        events = [
+            {"provider": "test", "provider_event_id": "at", "event_type": "corner", "match_clock_seconds": 1800},
+            {"provider": "test", "provider_event_id": "c1", "event_type": "corner", "match_clock_seconds": 1801},
+            {"provider": "test", "provider_event_id": "c2", "event_type": "corner", "match_clock_seconds": 1810},
+            {"provider": "test", "provider_event_id": "g1", "event_type": "goal", "match_clock_seconds": 2700},
+            {"provider": "test", "provider_event_id": "late", "event_type": "goal", "match_clock_seconds": 2701},
+        ]
+        result = evaluate_match_clock_window(events, 1800, 2700)
+        self.assertEqual(result["corners_after_snapshot"], 2)
+        self.assertEqual(result["goals_after_snapshot"], 1)
+        self.assertTrue(result["outcome_A_2plus_corners"])
+        self.assertTrue(result["outcome_B_1plus_goal"])
+        self.assertTrue(result["outcome_C_both"])
+        self.assertEqual(len(result["included_event_ids"]), 3)
+
+    def test_match_clock_window_excludes_missing_clock_and_duplicate_identity(self):
+        event = {"provider": "test", "provider_event_id": "c1", "event_type": "corner", "match_clock_seconds": 1810}
+        result = evaluate_match_clock_window([
+            event, event,
+            {"provider": "test", "provider_event_id": "missing", "event_type": "goal", "match_clock_seconds": None},
+        ], 1800, 2700)
+        self.assertEqual(result["corners_after_snapshot"], 1)
+        self.assertEqual(result["goals_after_snapshot"], 0)
+        self.assertEqual(result["excluded_events"][0]["reason"], "duplicate_in_input")
+        self.assertEqual(result["excluded_events"][1]["reason"], "missing_or_invalid_match_clock")
+
+    def test_match_clock_window_rejects_invalid_bounds(self):
+        for start, end in [(1800, 1800), (1800, 1799), (True, 2700), (1800, 2700.0)]:
+            with self.assertRaises(ValueError):
+                evaluate_match_clock_window([], start, end)
 
 
 if __name__ == "__main__":
