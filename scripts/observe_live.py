@@ -8,7 +8,7 @@ from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 
-from trader_no_live.providers import FiveDollarFootballProvider, ProviderError
+from trader_no_live.providers import FiveDollarFootballProvider, ProviderError, SQLiteStore
 
 
 def utc_now():
@@ -72,6 +72,7 @@ def observe(fixtures, received_at, previous):
             events.append({
                 "provider": "5dollarfootballapi",
                 "match_id": match_id,
+                "provider_event_id": str(next((event.get(k) for k in ("id", "event_id", "uuid") if event.get(k) is not None), "")),
                 "heuristic_event_key": key,
                 "received_at_utc": received_at,
                 "event_type": event.get("type"),
@@ -97,6 +98,44 @@ def observe(fixtures, received_at, previous):
     return snapshots, events, changes, current
 
 
+
+def restore_previous_events(store):
+    """Restore only provider-identified event revisions from durable storage."""
+    previous = {}
+    if store is None:
+        return previous
+    for row in store.current_events():
+        key = row.get("heuristic_event_key")
+        if key:
+            previous[key] = {
+                "match_id": row["match_id"],
+                "payload_sha256": row["payload_sha256"],
+                "raw": row.get("raw_event"),
+            }
+    return previous
+
+
+def persist_poll(store, snapshots, events):
+    """Persist snapshots and only events carrying a real provider event ID."""
+    if store is None:
+        return {"snapshots": 0, "events": 0, "events_without_stable_id": 0}
+    for row in snapshots:
+        store.append("snapshots", row)
+    persisted_events = 0
+    skipped_events = 0
+    for row in events:
+        if not row.get("provider_event_id"):
+            skipped_events += 1
+            continue
+        store.append("events", row)
+        persisted_events += 1
+    return {
+        "snapshots": len(snapshots),
+        "events": persisted_events,
+        "events_without_stable_id": skipped_events,
+    }
+
+
 def run(args):
     if not os.getenv("TRADER_NO_LIVE_5DOLLAR_API_KEY"):
         print("BLOCKED: missing repository secret TRADER_NO_LIVE_5DOLLAR_API_KEY")
@@ -104,9 +143,11 @@ def run(args):
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     provider = FiveDollarFootballProvider(timeout=20)
-    previous, seen_competitions = {}, Counter()
+    sqlite_store = SQLiteStore(args.sqlite_db) if args.sqlite_db else None
+    previous, seen_competitions = restore_previous_events(sqlite_store), Counter()
     summary = {"polls": 0, "live_fixtures_seen": 0, "competitions": {},
-               "event_observations": 0, "event_changes": 0, "request_history": []}
+               "event_observations": 0, "event_changes": 0, "request_history": [],
+               "sqlite_snapshots": 0, "sqlite_events": 0, "sqlite_events_without_stable_id": 0}
     for cycle in range(args.cycles):
         received = utc_now()
         try:
@@ -121,6 +162,9 @@ def run(args):
                 continue
             break
         snapshots, events, changes, current = observe(fixtures, received, previous)
+        sqlite_result = persist_poll(sqlite_store, snapshots, events)
+        for key, value in sqlite_result.items():
+            summary["sqlite_" + key] += value
         for row in snapshots:
             append_jsonl(out / "snapshots.jsonl", row)
             league = ((row["raw_payload"].get("league") or {}).get("name") or "unknown")
@@ -161,6 +205,8 @@ def main():
     parser.add_argument("--interval", type=int, default=300)
     parser.add_argument("--max-pages", type=int, default=3)
     parser.add_argument("--out", default="live-observation")
+    parser.add_argument("--sqlite-db", default=None,
+                        help="optional SQLite database path for durable snapshots and provider-ID events")
     args = parser.parse_args()
     if args.cycles < 1 or args.interval < 1 or not 1 <= args.max_pages <= 10:
         parser.error("cycles/interval must be positive and max-pages must be 1..10")
