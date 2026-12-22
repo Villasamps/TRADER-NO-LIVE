@@ -17,7 +17,7 @@ jobs:
         env:
           PYTHONPATH: ${{ github.workspace }}
           TRADER_NO_LIVE_5DOLLAR_API_KEY: ${{ secrets.TRADER_NO_LIVE_5DOLLAR_API_KEY }}
-        run: python scripts/observe_live.py --cycles 65 --interval 300 --max-pages 3 --out live-observation
+        run: python scripts/observe_live.py --cycles 65 --interval 300 --max-pages 3 --out live-observation --sqlite-db live-observation/observations.sqlite3
       - name: Upload immutable observation package
         if: always()
         uses: actions/upload-artifact@v4
