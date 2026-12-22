@@ -71,23 +71,30 @@ def restore_latest(repository, token, destination, current_run_id=None):
     if current_run_id is not None:
         artifacts = [a for a in artifacts
                      if str((a.get("workflow_run") or {}).get("id")) != str(current_run_id)]
-    artifact = newest_phase3_artifact(artifacts)
-    if artifact is None:
-        return {"restored": False, "reason": "no_previous_phase3_artifact"}
-    request = urllib.request.Request(
-        artifact["archive_download_url"],
-        headers={"Authorization": f"Bearer {token}",
-                 "Accept": "application/vnd.github+json"})
-    with urllib.request.urlopen(request, timeout=60) as response:
-        archive_bytes = response.read(MAX_ARCHIVE_BYTES + 1)
-    restored = extract_database(archive_bytes, destination)
-    return {
-        "restored": restored,
-        "artifact_id": artifact.get("id"),
-        "artifact_name": artifact.get("name"),
-        "created_at": artifact.get("created_at"),
-        "reason": None if restored else "database_not_found_in_latest_artifact",
-    }
+    eligible = [
+        item for item in artifacts
+        if item.get("name", "").startswith(ARTIFACT_PREFIX)
+        and not item.get("expired", False)
+        and item.get("archive_download_url")
+    ]
+    eligible.sort(key=lambda item: item.get("created_at", ""), reverse=True)
+    for artifact in eligible:
+        request = urllib.request.Request(
+            artifact["archive_download_url"],
+            headers={"Authorization": f"Bearer {token}",
+                     "Accept": "application/vnd.github+json"})
+        with urllib.request.urlopen(request, timeout=60) as response:
+            archive_bytes = response.read(MAX_ARCHIVE_BYTES + 1)
+        restored = extract_database(archive_bytes, destination)
+        if restored:
+            return {
+                "restored": True,
+                "artifact_id": artifact.get("id"),
+                "artifact_name": artifact.get("name"),
+                "created_at": artifact.get("created_at"),
+                "reason": None,
+            }
+    return {"restored": False, "reason": "no_previous_artifact_contains_database"}
 
 
 def main():
