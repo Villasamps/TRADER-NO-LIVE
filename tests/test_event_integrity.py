@@ -108,5 +108,20 @@ class EventIntegrityTests(unittest.TestCase):
                 evaluate_match_clock_window([], start, end)
 
 
+    def test_match_clock_window_excludes_cancelled_and_pending_provider_events(self):
+        events = [
+            {"provider": "statscore", "provider_event_id": "confirmed", "event_type": "goal",
+             "match_clock_seconds": 4800, "confirmation": "confirmed"},
+            {"provider": "statscore", "provider_event_id": "pending", "event_type": "goal",
+             "match_clock_seconds": 4801, "confirmation": "tbd"},
+            {"provider": "statscore", "provider_event_id": "cancelled", "event_type": "goal",
+             "match_clock_seconds": 4802, "confirmation": "cancelled"},
+        ]
+        result = evaluate_match_clock_window(events, 4680, 5400)
+        self.assertEqual(result["goals_after_snapshot"], 1)
+        self.assertEqual(result["excluded_events"][0]["reason"], "provider_confirmation_pending")
+        self.assertEqual(result["excluded_events"][1]["reason"], "provider_marked_cancelled")
+
+
 if __name__ == "__main__":
     unittest.main()
