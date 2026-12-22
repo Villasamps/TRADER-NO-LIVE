@@ -252,3 +252,8 @@ O SQLite era criado dentro do runner efêmero. O upload do artefato preservava o
 - Não foi disparada sessão de 65 ciclos: o feed atual já retornou zero partidas live e não há justificativa para consumir uma janela longa sem fonte de dados útil.
 
 **Estado:** implementação adicionada; validação automatizada em curso; validação real entre duas execuções ainda pendente. Metodologia V1.0 inalterada. Operação permanece **OBSERVAR**.
+
+
+## Reforço de integridade na restauração SQLite — 22/12/2026
+
+A extração do banco de artefatos agora valida o cabeçalho SQLite e executa `PRAGMA quick_check` em modo somente leitura antes de substituir o arquivo de destino. Arquivos inválidos/corrompidos são rejeitados sem substituir o banco existente; arquivos temporários de validação são removidos em falhas. A rotina de recuperação ignora artefatos Phase 3 corrompidos/incompatíveis e continua procurando um artefato anterior válido. Testes foram adicionados para banco SQLite real, rejeição de arquivo corrompido e fallback para artefato anterior. O CI identificou dois defeitos nos primeiros commits de validação (cabeçalho binário escapado incorretamente e buffers mockados sem rewind); ambos foram corrigidos e o novo teste foi reenviado ao CI. A aprovação final do teste de fallback depende do run mais recente e deve ser conferida antes de declarar esta camada integralmente aprovada.
