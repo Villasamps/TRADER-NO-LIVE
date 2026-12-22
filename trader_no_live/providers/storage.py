@@ -120,7 +120,7 @@ class SQLiteStore:
             values.append(match_id)
         query = (
             "SELECT * FROM (SELECT *, ROW_NUMBER() OVER "
-            "(PARTITION BY provider, entity_id ORDER BY id DESC) AS revision_rank "
+            "(PARTITION BY provider, match_id, entity_id ORDER BY id DESC) AS revision_rank "
             "FROM observations WHERE " + " AND ".join(clauses) +
             ") WHERE revision_rank = 1 AND COALESCE(status, 'active') != 'retracted' "
             "ORDER BY id"
