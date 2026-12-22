@@ -1,0 +1,36 @@
+name: TMP vision diagnostic
+on:
+  push:
+    branches: [arena/ea835bdf-trader-no-live]
+    paths: ['.github/workflows/tmp-vision-diagnostic.yml']
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Probe production Worker with rendered phone-size screens
+        env:
+          W: https://trader-no-live.arretadoocell.workers.dev
+        run: |
+          python3 - <<'PY'
+          css='<meta charset=utf-8><style>body{background:#0b1622;color:#eee;font:36px sans-serif;margin:40px}div{padding:22px 0;border-bottom:1px solid #345}</style>'
+          noise='<canvas id=c width=1000 height=150></canvas><script>let x=c.getContext("2d"),d=x.createImageData(1000,150);for(let i=0;i<d.data.length;i++)d.data[i]=i%4==3?255:Math.random()*255;x.putImageData(d,0,0)</script>'
+          g=[('Brasileirão Série B','Avaí','Náutico','16:00'),('Brasileirão Série B','Criciúma','Goiás','18:30'),('Copa do Nordeste','Sampaio Corrêa','CSA','19:00'),('La Liga','Getafe','Girona','17:15'),('Serie A','Udinese','Torino','20:45')]
+          open('/tmp/list.html','w').write(css+'<h2>Jogos 23/12/2026</h2>'+''.join(f'<div><small>{a}</small><br>{t} &nbsp; {b} x {c}</div>' for a,b,c,t in g)+noise)
+          s=[('Ataques',86,55),('Ataques perigosos',60,30),('Posse de bola %',71,29),('Chutes no gol',7,2),('Chutes fora',5,3),('Escanteios',8,3),('Cartões amarelos',1,4),('Cartões vermelhos',0,1)]
+          open('/tmp/stats.html','w').write(css+"<h2>Avaí 1 - 0 Náutico</h2><p>Brasileirão Série B &nbsp; 67'</p>"+''.join(f'<div>{h} &nbsp;&nbsp; {n} &nbsp;&nbsp; {a}</div>' for n,h,a in s)+noise)
+          PY
+          for n in list stats; do google-chrome --headless=new --no-sandbox --hide-scrollbars --window-size=1080,2000 --screenshot=/tmp/$n.png file:///tmp/$n.html >/dev/null 2>&1; done
+          probe() {
+            local label="$1"; shift
+            local meta; meta=$(curl --max-time 100 -sS -D /tmp/h -o /tmp/b -w 'http=%{http_code} t=%{time_total}s up=%{size_upload}' -H 'Origin: https://villasamps.github.io' "$@" 2>&1) || meta="$meta curl_exit=$?"
+            echo "::notice title=$label::$meta | $(grep -i '^access-control-allow-origin' /tmp/h | tr -d '\r\n' || true) | $(head -c 2500 /tmp/b | tr '\r\n' '  ')"
+          }
+          probe list-1 -F 'prints=@/tmp/list.png;type=image/png' "$W/api/identify-list"
+          probe stats-1 -F 'prints=@/tmp/stats.png;type=image/png' "$W/api/analyze-prints"
+          probe list-2 -F 'prints=@/tmp/list.png;type=image/png' "$W/api/identify-list"
+          probe stats-2 -F 'prints=@/tmp/stats.png;type=image/png' "$W/api/analyze-prints"
+          codes=""; for i in $(seq 1 24); do codes="$codes $(curl --max-time 10 -s -o /dev/null -w '%{http_code}' "$W/health" || true)"; sleep 5; done
+          echo "::notice title=health-2min::$codes"
