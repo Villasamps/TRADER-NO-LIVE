@@ -198,3 +198,34 @@ Testes adicionados:
 - evento com identidade apenas heurística não é inserido no ledger de eventos.
 
 **Limite importante:** o runner GitHub Actions é efêmero. O SQLite dentro do artefato preserva os dados daquela execução, mas o workflow ainda não baixa automaticamente o banco do artefato anterior para uma nova execução. Portanto, isso comprova recuperação ao reabrir o mesmo arquivo/banco, não continuidade automática entre runs distintas nem armazenamento central compartilhado. A integração entre runs exige um volume persistente ou banco gerenciado autorizado. O feed 5Dollar continua sem fixtures live nos smoke tests; não houve validação com partidas reais. Estado operacional: **OBSERVAR**.
+
+
+## Verificação complementar — 22/12/2026 (rodada de cinco frentes)
+
+### 1. CI do teste de newline JSONL
+- Run `51158325569`, job `test`: conclusão `success`.
+- Log confirmou `Ran 50 tests` e `OK`, incluindo testes de restauração SQLite após reinício, rejeição de evento sem ID estável e persistência JSONL.
+- O teste de JSONL confirmou que os registros são separados por newline real, não pelos caracteres literais barra+n.
+
+### 2. Smoke test autenticado do provedor atual
+- Run `51158294585`, job `smoke`: conclusão `success`.
+- O 5DollarFootballAPI respondeu HTTP 200 nas consultas autenticadas, mas retornou `live_fixture_count = 0` e `daily_window_fixture_count = 0`.
+- Não foram observados campos estatísticos, eventos nem precisão temporal nessa amostra. Conectividade autenticada não equivale a feed operacional.
+
+### 3. Integridade da persistência SQLite
+- Revisão do código confirmou WAL, `synchronous=FULL`, timeout/busy timeout, hash SHA-256 do payload canônico, transações por append e triggers que impedem UPDATE/DELETE.
+- Eventos exigem `provider_event_id` não vazio. A consulta de evento corrente seleciona a revisão mais recente por provedor/partida/ID e respeita estado de retração explícito.
+- Limite mantido: o arquivo SQLite dentro do runner GitHub Actions não é banco compartilhado e não persiste automaticamente entre execuções independentes.
+
+### 4. Integridade do observador e identidade dos eventos
+- O observador preserva snapshots e observações em JSONL, registra recebimento UTC separadamente do tempo de jogo e não inventa segundos nem timestamp de ocorrência.
+- A restauração do estado SQLite considera somente eventos com identidade oficial persistida. Chaves heurísticas continuam fora do ledger SQLite de eventos.
+- Eventos sem ID oficial permanecem em observação JSONL e são contabilizados como não persistidos no stream SQLite de eventos.
+
+### 5. Governança do workflow e decisão operacional
+- O workflow `.github/workflows/phase3-live-observation.yml` permanece exclusivamente manual (`workflow_dispatch`), com janela configurada de 65 ciclos a cada 300 segundos. Não foi iniciado nesta rodada para evitar consumo de execução longa sem feed útil.
+- A evidência do smoke test não justifica promover o provedor atual. STATSCORE permanece candidata não contratada e não testada em credenciais reais.
+- Metodologia V1.0 permanece congelada. Estado operacional: **OBSERVAR**. Não há autorização para compra, contratação ou execução de apostas.
+
+### Parecer desta rodada
+Os 50 testes automatizados passaram e a persistência local recebeu auditoria de implementação. O provedor autenticado segue sem partidas na janela consultada. Portanto, o software de coleta e armazenamento melhorou, mas a validação operacional com dados esportivos reais continua bloqueada pela ausência de feed live útil e de amostra temporal verificável.
