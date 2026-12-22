@@ -151,3 +151,29 @@ Correções aplicadas:
 - execução CI `51123424330`: **success**. A etapa de sintaxe do JavaScript do painel passou, assim como os testes do motor V1.0 e da integração raiz.
 
 A correção do código está no commit `934556c1426c86cbddfc42c43a7f7629b8019603`; o teste automático foi incorporado no commit `909f4cbf20c836fae3e80c21e29107731dfed518`. A publicação GitHub Pages da correção estava em execução na última consulta. A verificação de sintaxe não substitui o teste manual no navegador Android, que continua pendente.
+
+
+## Persistência transacional local — 22/12/2026
+
+Foi implementado no pacote raiz `trader_no_live.providers.storage` o componente `SQLiteStore`, preservando o `JsonlStore` legado para compatibilidade.
+
+Capacidades adicionadas:
+- grava snapshots e revisões de eventos em transações SQLite;
+- registra payload JSON canônico e SHA-256 para auditoria;
+- exige proveniência mínima (`provider`, `match_id`, horário de observação/recebimento) e ID estável para eventos;
+- mantém revisões de eventos, permitindo consultar o estado corrente por provedor, partida e ID;
+- usa WAL, `synchronous=FULL`, timeout de escrita e triggers que bloqueiam UPDATE/DELETE dos registros;
+- não transforma desaparecimento de evento em cancelamento: uma revisão `retracted` precisa ser explicitamente gravada.
+
+Validação:
+- Run GitHub Actions `51157503364`, commit `3d1fc1008adef093dcb1c974b57fe0eb5adc8aa1`: **success**.
+- O job executou a validação JavaScript do painel, os testes do motor publicado V1.0 e os testes de integração raiz.
+- A suíte raiz executou **48 testes**, todos aprovados, incluindo seis testes específicos do SQLite (persistência, hash, revisão/retração, identidade obrigatória e bloqueio de alteração/exclusão).
+
+Limite operacional:
+- SQLite é persistência local transacional, apropriada para CI e observação controlada em um único runner. **Ainda não é banco central compartilhado**, não sincroniza painel/Worker entre dispositivos e ainda não foi ligado ao coletor live.
+- Não foi criado binding D1, banco Cloudflare ou infraestrutura externa porque isso exigiria ID de banco, configuração e permissões que não estão comprovados nesta sessão.
+- O feed 5Dollar foi novamente consultado no smoke run `51157463955`: HTTP 200 autenticado, mas `daily_window_fixture_count = 0` e `live_fixture_count = 0`. Logo, a persistência foi validada com dados sintéticos de teste, não com partidas reais.
+- O estado permanece **OBSERVAR**. A metodologia V1.0 não foi alterada e nenhum mercado foi habilitado para execução automática.
+
+Próximo bloco: integrar o SQLite ao observador por opção explícita de armazenamento e validar recuperação após interrupção; em paralelo, definir um banco compartilhado somente quando houver infraestrutura autorizada e feed real útil.
