@@ -10,6 +10,8 @@ O painel oferece leitura direta de prints de partidas e listas via Cloudflare Wo
 - [Abrir painel inicial](dashboard/index.html)
 - [Escopo e arquitetura do módulo operacional e chat](docs/MODULO_OPERACIONAL_PAINEl_CHAT_V0.1.md)
 - [Retomada técnica e evidências verificadas — 22/12/2026](docs/RETOMADA_TECNICA_2026-12-22.md)
+- [Avaliação comparativa de provedores de eventos live — 22/12/2026](docs/AVALIACAO_PROVEDORES_EVENTOS_LIVE_2026-12-22.md)
+- [Auditoria de segurança do Worker — 22/12/2026](docs/AUDITORIA_SEGURANCA_WORKER_2026-12-22.md)
 - [Backend Cloudflare Workers AI — código e implantação](backend/chat/README.md)
 - [Fase 4 — Central operacional e preparação para análises ao vivo](docs/FASE4_CENTRAL_OPERACIONAL_E_ANALISES_LIVE.md)
 - [Fase 5 — Pesquisa de dados ao vivo, hospedagem e Telegram](docs/FASE5_PESQUISA_DADOS_AO_VIVO_HOSPEDAGEM_TELEGRAM.md)
@@ -81,4 +83,9 @@ Uma execução autenticada anterior retornou HTTP 200, mas observou apenas duas 
 - Não há promessa de lucro, sinal de aposta ou execução automática. A saída operacional permanece OBSERVAR.
 
 ## Estado da auditoria
+
+A continuidade do SQLite entre execuções foi implementada por meio de artefatos do GitHub Actions e restauração no início da Fase 3. A ponte está coberta por testes unitários, mas ainda não foi validada em duas execuções independentes consecutivas contendo um banco SQLite real. Artefatos anteriores inspecionados não continham o banco; a validação ponta a ponta depende de uma nova execução manual controlada.
+
+A auditoria estática do Worker identificou que as rotas multimodais não exigem identidade do operador no código e que a autenticação Bearer do chat é opcional. CORS e rate limit não equivalem a autenticação. Não colocar segredo no frontend; exigir Cloudflare Access ou camada autenticada antes de exposição pública ampla. Ver relatório de segurança.
+
 O estado corrente e as evidências verificadas constam no relatório final de auditoria estrutural. O histórico anterior de implantação permanece nos documentos de status e auditoria, com suas datas e ressalvas preservadas.
