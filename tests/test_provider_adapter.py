@@ -90,7 +90,7 @@ class ProviderAdapterTests(unittest.TestCase):
   self.assertEqual(row["received_at_utc"], "2026-12-22T18:00:01Z")
 
  def test_statscore_goal_maps_to_goal_and_unknown_incident_is_ignored(self):
-  goal = normalize_statscore_important_incident("m", {"id":"g1","incident_id":413,"minute":82,"second":1})
+  goal = normalize_statscore_important_incident("m", {"id":"g1","incident_id":413,"minute":82,"second":1,"event_status_id":34})
   self.assertEqual(goal["event_type"], "goal")
   self.assertIsNone(normalize_statscore_important_incident("m", {"id":"x","incident_id":419,"minute":82,"second":1}))
 
