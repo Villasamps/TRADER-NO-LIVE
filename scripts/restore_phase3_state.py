@@ -101,7 +101,11 @@ def restore_latest(repository, token, destination, current_run_id=None):
                      "Accept": "application/vnd.github+json"})
         with urllib.request.urlopen(request, timeout=60) as response:
             archive_bytes = response.read(MAX_ARCHIVE_BYTES + 1)
-        restored = extract_database(archive_bytes, destination)
+        try:
+            restored = extract_database(archive_bytes, destination)
+        except (ValueError, zipfile.BadZipFile):
+            # A damaged or incompatible recent artifact must not block an older valid database.
+            continue
         if restored:
             return {
                 "restored": True,
