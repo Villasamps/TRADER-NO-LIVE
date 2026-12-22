@@ -2,6 +2,7 @@ import io
 import tempfile
 import unittest
 import zipfile
+import sqlite3
 from pathlib import Path
 
 from scripts.restore_phase3_state import (
@@ -25,13 +26,30 @@ class RestorePhase3StateTests(unittest.TestCase):
 
     def test_extracts_only_named_sqlite_database(self):
         buffer = io.BytesIO()
-        with zipfile.ZipFile(buffer, "w") as archive:
-            archive.writestr("live-observation/observations.sqlite3", b"sqlite-test")
-            archive.writestr("live-observation/summary.json", b"{}")
         with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "source.sqlite3"
+            connection = sqlite3.connect(source)
+            connection.execute("CREATE TABLE sample (value TEXT)")
+            connection.commit()
+            connection.close()
+            with zipfile.ZipFile(buffer, "w") as archive:
+                archive.write(source, "live-observation/observations.sqlite3")
+                archive.writestr("live-observation/summary.json", b"{}")
             destination = Path(directory) / "observations.sqlite3"
             self.assertTrue(extract_database(buffer.getvalue(), destination))
-            self.assertEqual(destination.read_bytes(), b"sqlite-test")
+            check = sqlite3.connect(destination).execute("PRAGMA quick_check").fetchone()[0]
+            self.assertEqual(check, "ok")
+
+    def test_corrupt_sqlite_artifact_is_rejected_without_replacing_destination(self):
+        buffer = io.BytesIO()
+        with zipfile.ZipFile(buffer, "w") as archive:
+            archive.writestr("observations.sqlite3", b"not-a-database")
+        with tempfile.TemporaryDirectory() as directory:
+            destination = Path(directory) / "observations.sqlite3"
+            destination.write_bytes(b"previous-valid-file")
+            with self.assertRaises(ValueError):
+                extract_database(buffer.getvalue(), destination)
+            self.assertEqual(destination.read_bytes(), b"previous-valid-file")
 
     def test_missing_database_does_not_create_destination(self):
         buffer = io.BytesIO()
