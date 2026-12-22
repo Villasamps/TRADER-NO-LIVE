@@ -59,7 +59,7 @@ def extract_database(archive_bytes, destination):
         data = archive.read(info)
         if len(data) != info.file_size:
             raise ValueError("artifact database size mismatch")
-        if not data.startswith(b"SQLite format 3\\x00"):
+        if not data.startswith(b"SQLite format 3\x00"):
             raise ValueError("artifact does not contain a valid SQLite database header")
         temp = destination.with_suffix(destination.suffix + ".restore-tmp")
         temp.write_bytes(data)
