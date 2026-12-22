@@ -308,7 +308,9 @@ A extração do banco de artefatos agora valida o cabeçalho SQLite e executa `P
 - O bloqueio de precisão temporal continua: não há segundos nem horário individual. Metodologia V1.0 inalterada. Estado: **OBSERVAR**.
 
 ## Queda do Worker e correções — 22/12/2026
-- O Worker respondia 404 em todas as rotas, inclusive `/health`. A republicação (run `51189900019`) restaurou o serviço. A causa não foi identificada.
+- O Worker respondia 404 em todas as rotas, inclusive `/health`. A republicação (run `51189900019`) restaurou o serviço.
+- **Causa:** a integração Git da Cloudflare (Workers Builds) publica a cada atualização da `main` a partir da raiz, onde não havia configuração. O Wrangler detectava um site estático e publicava `dashboard/` com o nome `trader-no-live`, por cima do Worker. O comportamento foi reproduzido com `wrangler deploy --dry-run` na raiz da `main`.
+- **Correção:** `wrangler.toml` movido para a raiz, como configuração única dos dois processos de publicação. Um teste impede que ele volte a faltar.
 - Verificação posterior (run `51190207601`): 24 de 24 respostas 200 em `/health` por cerca de 2 minutos; listas e estatísticas em telas **simuladas** de 1080x2000 lidas corretamente, duas vezes cada, em 8 a 37 segundos. Prints reais continuam não avaliados.
 - Limite de espera do painel para imagens: de 45 para 120 segundos. Limite de resposta da IA para listas: de 1.800 para 6.000 tokens, para não cortar listas longas.
 - Erros internos do Worker agora voltam com CORS, e o painel distingue falta de conexão, demora, limite de uso e código de acesso.

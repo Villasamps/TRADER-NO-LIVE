@@ -11,7 +11,7 @@ Cloudflare Worker para conversação e leitura multimodal de imagens usando Clou
 
 ## Configuração
 
-O workflow `.github/workflows/deploy-chat-worker.yml` publica o Worker, configura a binding `AI` do Cloudflare Workers AI e remove o segredo Gemini legado do Worker. As credenciais de implantação são `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID`.
+O workflow `.github/workflows/deploy-chat-worker.yml` publica o Worker, configura a binding `AI` do Cloudflare Workers AI e remove o segredo Gemini legado do Worker. A integração Git da Cloudflare (Workers Builds) também publica a cada atualização da `main`, a partir da raiz; por isso o `wrangler.toml` não pode voltar para esta pasta. As credenciais de implantação são `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID`.
 
 Secrets exigidos no repositório GitHub:
 - `CLOUDFLARE_API_TOKEN`
@@ -24,7 +24,7 @@ Secret opcional, recomendado:
 
 Não colocar valores de secrets no código, arquivos públicos, prints ou mensagens. As credenciais Cloudflare continuam como GitHub Secrets.
 
-Modelo configurado: `@cf/google/gemma-4-26b-a4b-it`, via binding `AI` em `wrangler.toml`. O modelo aceita texto e imagens. Workers AI oferece cota gratuita de 10.000 Neurons por dia; o excedente pode exigir plano pago e cobrança.
+Modelo configurado: `@cf/google/gemma-4-26b-a4b-it`, via binding `AI` em `wrangler.toml`, na raiz do repositório. O modelo aceita texto e imagens. Workers AI oferece cota gratuita de 10.000 Neurons por dia; o excedente pode exigir plano pago e cobrança.
 
 ## Limites e segurança
 
