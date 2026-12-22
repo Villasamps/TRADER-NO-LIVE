@@ -152,14 +152,18 @@ const chatInput=document.getElementById('chatText');
 const sendChat=document.getElementById('sendChat');
 const CHAT_API_URL=window.TNL_CHAT_API_URL||'';
 let chatHistory=[];
-function renderChat(){chatlog.innerHTML='';chatHistory.forEach(m=>{const d=document.createElement('div');d.className='msg'+(m.role==='user'?' me':'');d.textContent=m.content;chatlog.appendChild(d)});chatlog.scrollTop=chatlog.scrollHeight;localStorage.setItem('tnl_chat_v2',JSON.stringify(chatHistory))}
+let activeChatController=null;
+let chatBusy=false;
+function renderChat(){chatlog.innerHTML='';chatHistory.forEach(m=>{const d=document.createElement('div');d.className='msg'+(m.role==='user'?' me':'');d.textContent=m.content;chatlog.appendChild(d)});chatlog.scrollTop=chatlog.scrollHeight;try{localStorage.setItem('tnl_chat_v2',JSON.stringify(chatHistory))}catch(e){}}
 try{chatHistory=JSON.parse(localStorage.getItem('tnl_chat_v2')||'[]');if(!Array.isArray(chatHistory))chatHistory=[];renderChat()}catch(e){chatHistory=[]}
 if(!CHAT_API_URL){chatStatus.textContent='Backend Cloudflare Workers AI.'}
-chatForm.onsubmit=async e=>{e.preventDefault();const text=chatInput.value.trim();if(!text)return;if(!CHAT_API_URL){chatStatus.textContent='Chat indisponível: confira a URL pública do backend.';return}
-chatHistory.push({role:'user',content:text});renderChat();chatInput.value='';sendChat.disabled=true;chatStatus.textContent='Consultando Cloudflare Workers AI...';
-try{const response=await fetch(CHAT_API_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({messages:chatHistory.slice(-20)})});const data=await response.json();if(!response.ok)throw new Error(data.detail||data.error||'Falha ao consultar o backend');if(typeof data.answer!=='string'||!data.answer.trim())throw new Error('Resposta vazia do backend');chatHistory.push({role:'assistant',content:data.answer});renderChat();chatStatus.textContent='Resposta recebida.'}
-catch(err){chatHistory.pop();renderChat();chatStatus.textContent='Erro: '+(err.message||'não foi possível conectar');}
-finally{sendChat.disabled=false;chatInput.focus()}}
-document.getElementById('newChat').onclick=()=>{chatHistory=[];renderChat();chatStatus.textContent=CHAT_API_URL?'Nova conversa iniciada.':'Nova conversa local; backend não configurado.'}
+chatInput.disabled=false;
+chatForm.onsubmit=async e=>{e.preventDefault();const text=chatInput.value.trim();if(!text||chatBusy)return;if(!CHAT_API_URL){chatStatus.textContent='Chat indisponível: confira a URL pública do backend.';return}
+chatBusy=true;const pendingMessage={role:'user',content:text};chatHistory.push(pendingMessage);renderChat();chatInput.value='';sendChat.disabled=true;chatInput.disabled=false;chatStatus.textContent='Consultando a IA (limite de 45 segundos)...';
+const controller=new AbortController();activeChatController=controller;const timeout=setTimeout(()=>controller.abort(),45000);
+try{const response=await fetch(CHAT_API_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({messages:chatHistory.slice(-20)}),signal:controller.signal});let data={};try{data=await response.json()}catch(e){throw new Error('O servidor respondeu em formato inválido (HTTP '+response.status+').')}if(!response.ok)throw new Error(data.detail||data.error||'Falha HTTP '+response.status);if(typeof data.answer!=='string'||!data.answer.trim())throw new Error('Resposta vazia do backend');chatHistory.push({role:'assistant',content:data.answer});renderChat();chatStatus.textContent='Resposta recebida.'}
+catch(err){const idx=chatHistory.lastIndexOf(pendingMessage);if(idx>=0)chatHistory.splice(idx,1);renderChat();chatStatus.textContent=err.name==='AbortError'?'A solicitação demorou mais de 45 segundos e foi interrompida. Você já pode enviar outra mensagem.':'Falha no chat: '+(err.message||'não foi possível conectar');}
+finally{clearTimeout(timeout);if(activeChatController===controller)activeChatController=null;chatBusy=false;sendChat.disabled=false;chatInput.disabled=false;chatInput.focus()}}
+document.getElementById('newChat').onclick=()=>{if(activeChatController)activeChatController.abort();chatHistory=[];renderChat();chatStatus.textContent=CHAT_API_URL?'Conversa limpa. O envio está liberado.':'Nova conversa local; backend não configurado.';chatInput.disabled=false;sendChat.disabled=false;chatInput.focus()}
 document.getElementById('copyChat').onclick=()=>navigator.clipboard?.writeText(chatHistory.map(m=>(m.role==='user'?'Você':'ChatGPT')+': '+m.content).join('\n\n')).then(()=>chatStatus.textContent='Conversa copiada.').catch(()=>chatStatus.textContent='Não foi possível copiar.');
 </script></body></html>
