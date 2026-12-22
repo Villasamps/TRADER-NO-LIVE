@@ -79,3 +79,27 @@ Foram baixados e inspecionados os logs de duas execuções concluídas do workfl
 As duas execuções terminaram com sucesso técnico e publicaram artefatos, mas o resultado esportivo foi vazio. O sucesso do workflow significa que o coletor executou e salvou o pacote, não que o provedor entregou partidas ao vivo. Os logs mostram uma consulta por ciclo, sem erros de paginação, porém sem partidas. Isso reforça que a integração atual não está aprovada para monitoramento operacional.
 
 A execução mais recente `51062474292` ainda constava em andamento durante a última consulta. Como as duas sessões anteriores já demonstraram 130 ciclos sem partidas live, não há justificativa técnica para manter polling longo recorrente; o workflow permanece apenas manual. A execução já iniciada precisa terminar ou ser cancelada pelo controle do próprio GitHub Actions, pois a conexão de ferramentas disponível aqui não oferece a ação de cancelamento.
+
+
+## Pesquisa de provedor alternativo — STATSCORE SportsAPI
+
+Consulta à documentação pública oficial em 22/12/2026 identificou a STATSCORE como candidata tecnicamente mais promissora para substituir o 5Dollar no requisito de eventos de futebol:
+
+- O endpoint recomendado para linha do tempo é `GET /v2/events/{id}/important-incidents`; a documentação descreve `minute` e `second`, score no evento e um identificador de incidente (`id`) usado para ordenação e deduplicação.
+- O modelo de incidentes documenta estados de confirmação (`tbd`, `confirmed`, `cancelled`), remoções e correções. A integração deve refazer a visão corrente a partir da resposta mais recente e manter um ledger próprio de revisões.
+- O catálogo de incidentes do futebol inclui eventos como Goal e Corner. A cobertura exata depende da competição e do pacote contratado.
+- A documentação distingue hora de escrita/atualização (`ut`) da hora de jogo (`minute` + `second`); não usar `ut` como horário em que o evento ocorreu.
+- A STATSCORE oferece demonstração e cobertura em vários níveis. Uma página oficial de preços de soluções STATSCORE informa valores que tipicamente começam em €1.000, com custo final dependente do pacote e escopo. Isso é um indicativo comercial, não uma cotação vinculante específica do contrato SportsAPI.
+- O acesso aos endpoints operacionais exige token; somente alguns endpoints de catálogo funcionam sem token.
+
+**Decisão técnica:** STATSCORE fica classificada como **CANDIDATA PARA DEMONSTRAÇÃO / NÃO CONTRATADA / NÃO TESTADA**. Não foi criada conta, não foi solicitada chave, não foi contratada assinatura e nenhum gasto foi autorizado. Antes de qualquer implementação, exigir demonstração com competições nacionais relevantes, exemplos reais de cantos e gols, IDs estáveis, relógio minuto/segundo, estados de correção/cancelamento, frequência/latência, retenção e proposta comercial por escrito.
+
+Documentação consultada:
+- https://developers.statscore.com/concepts/time-and-timezones/
+- https://developers.statscore.com/recipes/04-match-timeline/
+- https://www.statscore.com/coverage/sportsapi/football/
+- https://www.statscore.com/stats-data-for-sports/
+
+Outras referências pesquisadas:
+- SportRadar Soccer Live Timelines oferece atualização frequente, mas a documentação esclarece que o campo `time` é hora de criação/atualização do registro no sistema, não o instante em que o fato ocorreu no campo. Não tratar esse campo como timestamp de ocorrência: https://developer.sportradar.com/soccer/reference/soccer-live-timelines
+- iSportsAPI documenta eventos individuais de escanteio com `eventId`, minuto e acréscimo, mas sem segundos no esquema público consultado; não atende sozinho ao requisito de precisão temporal estrita: https://www.isportsapi.com/docs.html?id=63
