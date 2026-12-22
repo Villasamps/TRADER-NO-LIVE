@@ -131,7 +131,7 @@ liveAnalyzeButton?.addEventListener('click',async()=>{
  if(!liveFiles.length||liveFiles.length>8)return;
  const total=liveFiles.reduce((n,f)=>n+f.size,0);
  if(liveFiles.some(f=>f.size>8*1024*1024)||total>25*1024*1024){liveStatus.textContent='Limite: 8 MB por imagem e 25 MB por lote.';return;}
- const endpoint=(window.TNL_CHAT_API_URL||'').replace(/\\/api\\/chat\\/?$/,'/api/analyze-prints');
+ const endpoint=(window.TNL_CHAT_API_URL||'').replace(/\/api\/chat\/?$/,'/api/analyze-prints');
  if(!endpoint){liveStatus.textContent='Backend ainda não configurado.';return;}
  const form=new FormData();liveFiles.forEach(f=>form.append('prints',f,f.name));
  form.append('note',document.getElementById('liveOptionalNote').value.trim());
