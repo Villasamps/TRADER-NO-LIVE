@@ -97,8 +97,9 @@ def restore_latest(repository, token, destination, current_run_id=None):
     for artifact in eligible:
         request = urllib.request.Request(
             artifact["archive_download_url"],
-            headers={"Authorization": f"Bearer {token}",
-                     "Accept": "application/vnd.github+json"})
+            headers={"Accept": "application/vnd.github+json"})
+        # GitHub redirects to signed blob storage, which rejects a forwarded token.
+        request.add_unredirected_header("Authorization", f"Bearer {token}")
         with urllib.request.urlopen(request, timeout=60) as response:
             archive_bytes = response.read(MAX_ARCHIVE_BYTES + 1)
         try:
@@ -134,6 +135,8 @@ def main():
                           "error": str(exc)}))
         return 1
     print(json.dumps(result))
+    if os.getenv("GITHUB_ACTIONS") == "true":
+        print("::notice title=Continuidade do banco::" + json.dumps(result))
     return 0
 
 

@@ -316,3 +316,8 @@ A extração do banco de artefatos agora valida o cabeçalho SQLite e executa `P
 - Erros internos do Worker agora voltam com CORS, e o painel distingue falta de conexão, demora, limite de uso e código de acesso.
 - A análise de partida é exibida em texto legível, em vez de JSON bruto.
 - Código de acesso implementado; depende do secret `TNL_ACCESS_CODE` para ser ativado.
+
+## Restauração do banco da Fase 3 — defeito encontrado na primeira execução real
+- Os runs `51193995091` e `51194054226` falharam na etapa de restauração, antes de qualquer coleta. A etapa nunca havia rodado no Actions, e os testes simulavam o download sem redirecionamento.
+- O GitHub redireciona o download para outro servidor, e o script repassava o token, que esse servidor recusa. O token agora vai somente ao GitHub; um teste usa um redirecionamento HTTP real.
+- Cada execução passa a mostrar, na própria página do run, o resultado da restauração e o resumo da coleta.

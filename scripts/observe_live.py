@@ -199,6 +199,9 @@ def run(args):
     summary["temporal_rule"] = "minute-only events are ineligible for strict post-snapshot settlement"
     (out / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps({k: v for k, v in summary.items() if k != "request_history"}, ensure_ascii=False))
+    if os.getenv("GITHUB_ACTIONS") == "true":
+        shown = ("polls", "live_fixtures_seen", "competitions", "event_observations", "sqlite_snapshots")
+        print("::notice title=Resumo da observação::" + json.dumps({k: summary[k] for k in shown}, ensure_ascii=False))
     return 0
 
 
