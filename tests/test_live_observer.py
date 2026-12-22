@@ -1,5 +1,9 @@
+import tempfile
 import unittest
-from scripts.observe_live import canonical_hash, event_identity, observe
+from pathlib import Path
+from scripts.observe_live import (canonical_hash, event_identity, observe,
+                                  persist_poll, restore_previous_events)
+from trader_no_live.providers.storage import SQLiteStore
 
 
 class LiveObserverTests(unittest.TestCase):
@@ -44,6 +48,47 @@ class LiveObserverTests(unittest.TestCase):
         a = {"type": "corner", "minute": 20, "team": "home"}
         b = {"type": "corner", "minute": 21, "team": "home"}
         self.assertNotEqual(event_identity("7", a), event_identity("7", b))
+
+
+    def test_sqlite_persistence_restores_observer_state_after_restart(self):
+        fixture = {"id": 7, "events": [
+            {"id": "provider-event-1", "type": "corner", "minute": 31, "team": "home"}
+        ]}
+        with tempfile.TemporaryDirectory() as directory:
+            store_path = Path(directory) / "observer.sqlite3"
+            store = SQLiteStore(store_path)
+            snapshots, events, _, current = observe(
+                [fixture], "2026-12-22T12:00:00+00:00", {}
+            )
+            persisted = persist_poll(store, snapshots, events)
+            self.assertEqual(persisted["snapshots"], 1)
+            self.assertEqual(persisted["events"], 1)
+            self.assertEqual(persisted["events_without_stable_id"], 0)
+
+            # Simulate a new process by reopening the same database.
+            restarted_store = SQLiteStore(store_path)
+            restored = restore_previous_events(restarted_store)
+            self.assertEqual(set(restored), set(current))
+            _, second_events, second_changes, _ = observe(
+                [fixture], "2026-12-22T12:05:00+00:00", restored
+            )
+            self.assertEqual(second_events[0]["observation"], "unchanged_repeat")
+            self.assertEqual(second_changes, [])
+
+    def test_sqlite_does_not_promote_heuristic_event_key_to_stable_id(self):
+        fixture = {"id": 8, "events": [
+            {"type": "corner", "minute": 32, "team": "away"}
+        ]}
+        with tempfile.TemporaryDirectory() as directory:
+            store = SQLiteStore(Path(directory) / "observer.sqlite3")
+            snapshots, events, _, _ = observe(
+                [fixture], "2026-12-22T12:00:00+00:00", {}
+            )
+            result = persist_poll(store, snapshots, events)
+            self.assertEqual(result["snapshots"], 1)
+            self.assertEqual(result["events"], 0)
+            self.assertEqual(result["events_without_stable_id"], 1)
+            self.assertEqual(store.records("events"), [])
 
 if __name__ == "__main__":
     unittest.main()
