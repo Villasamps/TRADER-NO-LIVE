@@ -138,3 +138,16 @@ A validação de período explícito foi acrescentada ao normalizador: incidente
 
 - Run `51109020031`: job `test` concluído `success`; motor V1.0 e integração raiz aprovados.
 - O smoke 5Dollar da mesma sequência continuou a retornar HTTP 200, mas com `daily_window_fixture_count = 0` e `live_fixture_count = 0`. Logo, conectividade não significa cobertura.
+
+
+## Correção adicional do painel — 22/12/2026
+
+A auditoria estática do JavaScript encontrou uma expressão regular malformada na construção da URL de `/api/analyze-prints`. O defeito poderia impedir a interpretação do script inline do painel e, consequentemente, interromper os controles de leitura de prints e demais funções inicializadas pelo mesmo script.
+
+Correções aplicadas:
+- corrigida a expressão regular que transforma a URL `/api/chat` em `/api/analyze-prints`;
+- adicionado `scripts/check_dashboard_js.py`, que extrai os scripts inline do HTML e executa `node --check`;
+- incorporada a verificação ao workflow principal de testes com Node.js 22;
+- execução CI `51123424330`: **success**. A etapa de sintaxe do JavaScript do painel passou, assim como os testes do motor V1.0 e da integração raiz.
+
+A correção do código está no commit `934556c1426c86cbddfc42c43a7f7629b8019603`; o teste automático foi incorporado no commit `909f4cbf20c836fae3e80c21e29107731dfed518`. A publicação GitHub Pages da correção estava em execução na última consulta. A verificação de sintaxe não substitui o teste manual no navegador Android, que continua pendente.
