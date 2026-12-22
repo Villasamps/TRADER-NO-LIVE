@@ -156,6 +156,7 @@ def run(args):
             append_jsonl(out / "errors.jsonl", {"received_at_utc": received, "error": str(exc),
                                                 "request_history": provider.request_history})
             summary["request_history"].extend(provider.request_history)
+            provider.request_history = []
             print("PROVIDER_ERROR:", str(exc))
             if cycle + 1 < args.cycles:
                 time.sleep(args.interval)

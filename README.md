@@ -2,7 +2,7 @@
 
 Laboratório experimental de estudos, coleta e auditoria de dados de futebol e mercados ao vivo.
 
-> **Estado atual (22/12/2026):** motor científico V1.0 preservado; testes automatizados do motor e da integração aprovados no GitHub Actions (run 51100037081). Worker Cloudflare + Workers AI implantado e smoke tests de saúde, chat e imagem sintética aprovados. O painel está publicado. O observador da Fase 3 foi alterado para execução exclusivamente manual (`workflow_dispatch`), sem cron ou gatilho por push. Ainda não há comprovação de timestamp individual de eventos, cobertura live útil ou reconstrução temporal rigorosa dos marcos 30:00/78:00. O sistema permanece em **OBSERVAR**: não executa apostas nem entradas automáticas.
+> **Estado atual (22/12/2026):** motor científico V1.0 preservado; testes automatizados do motor e da integração aprovados no GitHub Actions (run 51100037081). Worker Cloudflare + Workers AI implantado e smoke tests de saúde, chat e imagem sintética aprovados. O painel está publicado. O observador da Fase 3 foi alterado para execução exclusivamente manual (`workflow_dispatch`), sem cron ou gatilho por push. O 5Dollar entregou duas partidas ao vivo completas em 21/12 (Premier League e La Liga, run 50872803173), com gols e escanteios por minuto inteiro. Ainda não há timestamp individual de eventos nem reconstrução temporal rigorosa dos marcos 30:00/78:00, e a cobertura de ligas brasileiras não foi comprovada. O sistema permanece em **OBSERVAR**: não executa apostas nem entradas automáticas.
 
 ## Interface operacional
 
@@ -59,8 +59,8 @@ O painel oferece leitura direta de prints de partidas e listas via Cloudflare Wo
 Na raiz:
     python -m unittest discover -s tests -v
 
-Lista de partidas do painel (Node.js 22):
-    node --test tests/dashboard/match_list.test.js
+Painel e controle de acesso do Worker (Node.js 22):
+    node --test tests/dashboard/*.test.js tests/worker/*.test.mjs
 
 Motor fundador:
     cd release/TRADER_NO_LIVE_RELEASE_V1.0
@@ -76,7 +76,7 @@ O workflow .github/workflows/tests.yml executa as três suítes separadamente em
 - Agendamento: .github/workflows/phase3-live-observation.yml, sessões limitadas, com artefatos privados de retenção temporária.
 - Deploy do painel: .github/workflows/deploy-dashboard-pages.yml (requer GitHub Pages habilitado).
 
-Uma execução autenticada anterior retornou HTTP 200, mas observou apenas duas partidas agendadas em duas competições e nenhum evento live. Isso comprova conectividade básica, não cobertura total, qualidade temporal nem feed live contínuo. A execução manual em andamento deve ser inspecionada após conclusão. Uma execução antiga pode continuar ativa mesmo após a remoção dos gatilhos automáticos.
+O run 50872803173 observou duas partidas ao vivo do início ao fim, com 65 consultas HTTP 200, 57 eventos distintos e nenhuma revisão de evento. As sessões vazias que tiveram o log inspecionado (50715216228, 50939890810 e 50995448301) não provam falha do provedor: o plano gratuito cobre as cinco grandes ligas europeias, e a sessão só recebe dados quando uma delas está em campo. Ver o [registro técnico](docs/RETOMADA_TECNICA_2026-12-22.md).
 
 ## Limitações e segurança
 - Eventos apenas com minuto inteiro não provam ocorrência estritamente após 30:00/78:00.
@@ -90,6 +90,6 @@ Uma execução autenticada anterior retornou HTTP 200, mas observou apenas duas 
 
 A continuidade do SQLite entre execuções foi implementada por meio de artefatos do GitHub Actions e restauração no início da Fase 3. A ponte está coberta por testes unitários, mas ainda não foi validada em duas execuções independentes consecutivas contendo um banco SQLite real. Artefatos anteriores inspecionados não continham o banco; a validação ponta a ponta depende de uma nova execução manual controlada.
 
-A auditoria estática do Worker identificou que as rotas multimodais não exigem identidade do operador no código e que a autenticação Bearer do chat é opcional. CORS e rate limit não equivalem a autenticação. Não colocar segredo no frontend; exigir Cloudflare Access ou camada autenticada antes de exposição pública ampla. Ver relatório de segurança.
+O Worker aceita um código de acesso único para todas as rotas de IA. A proteção só fica ativa depois que o secret `TNL_ACCESS_CODE` é criado no GitHub e o Worker é republicado (ver [backend](backend/chat/README.md)). Sem esse secret, as rotas continuam abertas. CORS e rate limit não equivalem a autenticação. Não colocar segredo no frontend; exigir Cloudflare Access ou camada autenticada antes de exposição pública ampla. Ver relatório de segurança.
 
 O estado corrente e as evidências verificadas constam no relatório final de auditoria estrutural. O histórico anterior de implantação permanece nos documentos de status e auditoria, com suas datas e ressalvas preservadas.

@@ -1,8 +1,13 @@
+import json
+import os
 import tempfile
 import unittest
+from argparse import Namespace
 from pathlib import Path
+from unittest import mock
 from scripts.observe_live import (canonical_hash, event_identity, observe,
-                                  persist_poll, restore_previous_events)
+                                  persist_poll, restore_previous_events, run)
+from trader_no_live.providers import ProviderError
 from trader_no_live.providers.storage import SQLiteStore
 
 
@@ -89,6 +94,27 @@ class LiveObserverTests(unittest.TestCase):
             self.assertEqual(result["events"], 0)
             self.assertEqual(result["events_without_stable_id"], 1)
             self.assertEqual(store.records("events"), [])
+
+    def test_provider_errors_do_not_duplicate_request_history(self):
+        class FlakyProvider:
+            def __init__(self, timeout):
+                self.request_history, self.calls = [], 0
+
+            def list_live_matches(self, max_pages):
+                self.calls += 1
+                self.request_history.append({"call": self.calls})
+                if self.calls < 3:
+                    raise ProviderError("Provider HTTP 500")
+                return []
+
+        with tempfile.TemporaryDirectory() as directory, \
+                mock.patch("scripts.observe_live.FiveDollarFootballProvider", FlakyProvider), \
+                mock.patch("scripts.observe_live.time.sleep"), \
+                mock.patch.dict(os.environ, {"TRADER_NO_LIVE_5DOLLAR_API_KEY": "unit-test-key"}):
+            run(Namespace(out=directory, sqlite_db=None, cycles=3, interval=1, max_pages=1))
+            summary = json.loads((Path(directory) / "summary.json").read_text(encoding="utf-8"))
+        self.assertEqual([r["call"] for r in summary["request_history"]], [1, 2, 3])
+
 
 if __name__ == "__main__":
     unittest.main()

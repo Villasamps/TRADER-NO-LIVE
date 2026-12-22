@@ -102,23 +102,35 @@ class FiveDollarFootballProvider:
         goals=raw.get("goals") or {}; corners=raw.get("corners") or {}
         odds=(raw.get("odds") or {}).get("1x2") or {}; opening=odds.get("opening") or {}
         code=str(raw.get("status_code") or "")
-        period="first_half" if code in {"1H","first_half"} else "second_half" if code in {"2H","second_half"} else "halftime" if code in {"HT","halftime"} else None
+        period="first_half" if code in {"1H","first_half"} else "second_half" if code in {"2H","second_half"} else "halftime" if code in {"HT","halftime","half"} else None
+        if code.isdigit() and int(code)>0:
+            # The live feed sends the running minute as status_code; the clock overlaps
+            # in first-half stoppage time, so only the half-time marker separates halves.
+            markers={e.get("period") for e in raw.get("events") or [] if e.get("type")=="period_score"}
+            period="second_half" if markers=={"first_half"} else "first_half" if raw.get("events") is not None and not markers else None
         minute=int(code) if code.isdigit() else raw.get("minute") if isinstance(raw.get("minute"),int) else None
         return NormalizedSnapshot(self.name,str(raw.get("id","")),str(h.get("id")) if h.get("id") is not None else None,
             str(a.get("id")) if a.get("id") is not None else None,str(h.get("name") or ""),str(a.get("name") or ""),
             str(raw.get("status") or "unknown"),minute,period,goals.get("home"),goals.get("away"),corners.get("home"),corners.get("away"),
             opening.get("home"),opening.get("draw"),opening.get("away"),odds.get("inplay"),raw.get("statistics") or {},self._now(),raw)
     def normalize_events(self, match_id, events):
-        received=self._now(); out=[]; period=None
+        """Keep minute-only precision and read period_score as the END of its period.
+
+        Real payloads list first-half events, then the first_half score, then
+        second-half events. Without any marker the period stays unknown, because
+        45+ stoppage-time minutes overlap with the second half.
+        """
+        received=self._now(); out=[]
+        markers=[(i,e.get("period")) for i,e in enumerate(events) if e.get("type")=="period_score"]
+        def period_at(index):
+            for position,name in markers:
+                if index<position: return name
+            return "second_half" if markers and markers[-1][1]=="first_half" else None
         for i,e in enumerate(events):
-            if e.get("type")=="period_score":
-                period=e.get("period") or period; continue
+            if e.get("type")=="period_score": continue
             minute=e.get("minute")
             if not isinstance(minute,int): continue
-            # Do not infer period from the minute: 45+ and 90+ stoppage-time
-            # events make that heuristic unsafe. Keep it unknown without a marker.
-            event_period=period or e.get("period")
             out.append(NormalizedEvent(self.name,f"{match_id}:{e.get('type')}:{e.get('team')}:{minute}:{e.get('count',i)}",
-                str(match_id),str(e.get("type","unknown")),e.get("team"),event_period,minute,None,None,None,received,
+                str(match_id),str(e.get("type","unknown")),e.get("team"),e.get("period") or period_at(i),minute,None,None,None,received,
                 "minute_only",e))
         return out

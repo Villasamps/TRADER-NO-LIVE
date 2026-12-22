@@ -117,19 +117,45 @@ async function uploadMatchPrints(request: Request, env: Env, cors: Record<string
   return json({ ok: true, count: uploaded.length, totalBytes, items: uploaded, message: "Imagens recebidas no Cloudinary em modo autenticado. OCR e identificação das partidas ainda não estão ativados." }, 201, cors);
 }
 
+/* Compara hashes de tamanho fixo para não revelar o código pelo tempo de resposta. */
+async function hasOperatorAccess(request: Request, secret: string): Promise<boolean> {
+  const encoder = new TextEncoder();
+  const [given, expected] = await Promise.all([request.headers.get("Authorization") || "", "Bearer " + secret]
+    .map(async value => new Uint8Array(await crypto.subtle.digest("SHA-256", encoder.encode(value)))));
+  let difference = 0;
+  for (let i = 0; i < expected.length; i++) difference |= given[i] ^ expected[i];
+  return difference === 0;
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
+    const cors = corsHeaders(request.headers.get("Origin") || "", env.ALLOWED_ORIGIN || "");
+    try { return await handleRequest(request, env, cors); }
+    catch (error) {
+      console.error("unhandled_worker_error", error instanceof Error ? error.message : "unknown");
+      return json({ error: "internal_error", detail: "Falha interna no serviço de leitura." }, 500, cors);
+    }
+  }
+};
+
+async function handleRequest(request: Request, env: Env, cors: Record<string, string>): Promise<Response> {
     const origin = request.headers.get("Origin") || "";
     const allowedOrigin = env.ALLOWED_ORIGIN || "";
-    const cors = corsHeaders(origin, allowedOrigin);
     const pathname = new URL(request.url).pathname;
     if (request.method === "GET" && pathname === "/health") {
-      return json({ ok: true, service: "trader-no-live", provider: "cloudflare-workers-ai", model: AI_MODEL, aiConfigured: Boolean(env.AI) }, 200, cors);
+      return json({ ok: true, service: "trader-no-live", provider: "cloudflare-workers-ai", model: AI_MODEL, aiConfigured: Boolean(env.AI), accessCodeRequired: Boolean(env.CHAT_BEARER_TOKEN) }, 200, cors);
     }
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
     if (origin !== allowedOrigin || !allowedOrigin) return json({ error: "forbidden_origin" }, 403, cors);
     if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405, cors);
     const clientKey = request.headers.get("cf-connecting-ip") || "unknown-client";
+
+    if (env.CHAT_BEARER_TOKEN) {
+      // O limite vem antes da comparação para conter tentativas de adivinhar o código.
+      const attempts = await env.CHAT_LIMITER.limit({ key: `auth:${clientKey}` });
+      if (!attempts.success) return json({ error: "rate_limited" }, 429, cors);
+      if (!(await hasOperatorAccess(request, env.CHAT_BEARER_TOKEN))) return json({ error: "unauthorized" }, 401, cors);
+    }
 
     if (pathname === "/api/identify-list" || pathname === "/api/analyze-prints") {
       const isList = pathname === "/api/identify-list";
@@ -155,7 +181,7 @@ export default {
         const dataUrl = "data:" + detected.type + ";base64," + bytesToBase64(bytes);
         contentParts.push({ type: "image_url", image_url: { url: dataUrl, detail: "high" } });
       }
-      const result = await callAI(env, [{ role: "user", content: contentParts }], isList ? 1800 : 1400);
+      const result = await callAI(env, [{ role: "user", content: contentParts }], isList ? 6000 : 2500);
       if (!result.ok) return json({ error: "workers_ai_request_failed", detail: result.detail }, 502, cors);
       return json({ ok: true, ...(isList ? { extracted: result.answer, status: "needs_human_confirmation" } : { extracted: result.answer, status: "needs_human_review" }) }, 200, cors);
     }
@@ -168,7 +194,6 @@ export default {
     }
 
     if (pathname !== "/api/chat") return json({ error: "not_found", path: pathname, method: request.method }, 404, cors);
-    if (env.CHAT_BEARER_TOKEN && request.headers.get("Authorization") !== `Bearer ${env.CHAT_BEARER_TOKEN}`) return json({ error: "unauthorized" }, 401, cors);
     const rate = await env.CHAT_LIMITER.limit({ key: `chat:${clientKey}` });
     if (!rate.success) return json({ error: "rate_limited" }, 429, cors);
     const length = Number(request.headers.get("content-length") || "0");
@@ -183,5 +208,4 @@ export default {
     const result = await callAI(env, messages, 900);
     if (!result.ok) return json({ error: "workers_ai_request_failed", detail: result.detail }, 502, cors);
     return json({ answer: result.answer }, 200, cors);
-  }
-};
+}

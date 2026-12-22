@@ -19,6 +19,8 @@ jobs:
   deploy:
     name: Deploy existing trader-no-live Worker
     runs-on: ubuntu-latest
+    env:
+      ACCESS_CODE: ${{ secrets.TNL_ACCESS_CODE }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -45,6 +47,16 @@ jobs:
           test -n "$CLOUDFLARE_API_TOKEN" || (echo "::error::Missing GitHub Actions secret CLOUDFLARE_API_TOKEN" && exit 1)
           test -n "$CLOUDFLARE_ACCOUNT_ID" || (echo "::error::Missing GitHub Actions secret CLOUDFLARE_ACCOUNT_ID" && exit 1)
           npx wrangler deploy --config wrangler.toml
+
+      - name: Apply operator access code when configured
+        if: env.ACCESS_CODE != ''
+        working-directory: backend/chat
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ "${#ACCESS_CODE}" -lt 16 ]; then echo "::error::TNL_ACCESS_CODE must have at least 16 characters"; exit 1; fi
+          printf '%s' "$ACCESS_CODE" | npx wrangler secret put CHAT_BEARER_TOKEN --config wrangler.toml
 
       - name: Retire legacy Gemini runtime secret
         working-directory: backend/chat
@@ -142,7 +154,7 @@ jobs:
           WORKER_URL: https://trader-no-live.arretadoocell.workers.dev
         run: |
           set +e
-          code=$(curl --connect-timeout 10 --max-time 45 -sS -D /tmp/chat-headers.txt -o /tmp/chat-smoke.json -w "%{http_code}" -X POST "$WORKER_URL/api/chat" -H "Origin: https://villasamps.github.io" -H "Content-Type: application/json" --data '{"messages":[{"role":"user","content":"Responda somente OK."}]}')
+          code=$(curl --connect-timeout 10 --max-time 45 -sS -D /tmp/chat-headers.txt -o /tmp/chat-smoke.json -w "%{http_code}" -X POST "$WORKER_URL/api/chat" -H "Origin: https://villasamps.github.io" -H "Authorization: Bearer $ACCESS_CODE" -H "Content-Type: application/json" --data '{"messages":[{"role":"user","content":"Responda somente OK."}]}')
           curl_exit=$?
           set -e
           if [ "$curl_exit" -ne 0 ]; then
@@ -172,7 +184,7 @@ jobs:
           png = b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>2I5B', width, height, 8, 2, 0, 0, 0)) + chunk(b'IDAT', zlib.compress(rows)) + chunk(b'IEND', b'')
           open('/tmp/tnl-vision-fixture.png', 'wb').write(png)
           PY
-          code=$(curl --connect-timeout 10 --max-time 90 -sS -o /tmp/vision-smoke.json -w "%{http_code}" -X POST "$WORKER_URL/api/analyze-prints" -H "Origin: https://villasamps.github.io" -F "prints=@/tmp/tnl-vision-fixture.png;type=image/png" -F "note=Teste técnico de transporte multimodal. Descreva apenas o que for visível; se não houver texto legível, declare isso.")
+          code=$(curl --connect-timeout 10 --max-time 90 -sS -o /tmp/vision-smoke.json -w "%{http_code}" -X POST "$WORKER_URL/api/analyze-prints" -H "Origin: https://villasamps.github.io" -H "Authorization: Bearer $ACCESS_CODE" -F "prints=@/tmp/tnl-vision-fixture.png;type=image/png" -F "note=Teste técnico de transporte multimodal. Descreva apenas o que for visível; se não houver texto legível, declare isso.")
           echo "Multimodal image endpoint HTTP $code"
           if [ "$code" != "200" ]; then cat /tmp/vision-smoke.json; exit 1; fi
           jq -e '.ok == true and .status == "needs_human_review" and (.extracted | type == "string" and length > 0)' /tmp/vision-smoke.json >/dev/null || (cat /tmp/vision-smoke.json; exit 1)
@@ -182,6 +194,16 @@ jobs:
         env:
           WORKER_URL: https://trader-no-live.arretadoocell.workers.dev
         run: |
-          code=$(curl -sS -o /tmp/list-smoke.json -w "%{http_code}" -X POST "$WORKER_URL/api/identify-list" -H "Origin: https://villasamps.github.io" -H "Content-Type: application/json" --data '{}')
+          code=$(curl -sS -o /tmp/list-smoke.json -w "%{http_code}" -X POST "$WORKER_URL/api/identify-list" -H "Origin: https://villasamps.github.io" -H "Authorization: Bearer $ACCESS_CODE" -H "Content-Type: application/json" --data '{}')
           test "$code" = "400" || (cat /tmp/list-smoke.json && exit 1)
           grep -Eq '"(invalid_multipart_form|select_between_1_and_8_images)"' /tmp/list-smoke.json
+
+      - name: Confirm that requests without the access code are refused
+        if: env.ACCESS_CODE != ''
+        env:
+          WORKER_URL: https://trader-no-live.arretadoocell.workers.dev
+        run: |
+          for route in chat identify-list analyze-prints; do
+            code=$(curl --max-time 20 -sS -o /dev/null -w "%{http_code}" -X POST "$WORKER_URL/api/$route" -H "Origin: https://villasamps.github.io")
+            if [ "$code" != "401" ]; then echo "::error::/api/$route without code returned HTTP $code"; exit 1; fi
+          done
