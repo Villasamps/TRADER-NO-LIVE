@@ -35,3 +35,7 @@ for index, source in enumerate(parser.items, 1):
     if result.returncode:
         raise SystemExit(f"Dashboard inline script {index} has a syntax error:\\n{result.stderr}")
 print(f"Dashboard JavaScript syntax OK ({len(parser.items)} inline script(s)).")
+for path in sorted(Path("dashboard").glob("*.js")):
+    result = subprocess.run(["node", "--check", str(path)], capture_output=True, text=True)
+    if result.returncode:
+        raise SystemExit(f"{path} has a syntax error:\n{result.stderr}")

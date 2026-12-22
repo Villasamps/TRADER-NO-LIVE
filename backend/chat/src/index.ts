@@ -19,8 +19,30 @@ empate não define favorito. Posição na tabela é indicador independente.
 Pressão ofensiva não prova ocorrência de gol ou escanteio.
 Não invente partidas, odds, eventos, timestamps, resultados ou dados.
 Diferencie fatos fornecidos, inferências e hipóteses. Se faltarem dados,
-declare a limitação. Não altere pesos/limiares, não recomende aposta e não
-execute operações. O estado operacional é OBSERVAR.`;
+declare a limitação. Não altere pesos/limiares e não execute operações.
+O estado operacional é OBSERVAR.
+Quando a conversa trouxer um RELATÓRIO DO PRINT, explique os números e a sugestão
+que ele contém. A sugestão vem de regras experimentais do painel, com acerto ainda
+não medido: não crie outra entrada, não estime porcentagem de acerto e não a
+apresente como certeza. Se pedirem entrada sem relatório, peça um print com placar,
+minuto e estatísticas. Em conversa, use frases curtas e texto comum: nada de JSON,
+código, tabelas ou marcação.`;
+
+const MATCH_PROMPT = `Leia os prints de estatísticas de uma partida de futebol. Todos são da mesma partida.
+Responda somente com um objeto JSON válido, exatamente neste formato:
+{"image_type":"match_stats","competition":null,"home_team":null,"away_team":null,"minute":null,"home_goals":null,"away_goals":null,
+"stats":{"attacks":{"home":null,"away":null},"dangerous_attacks":{"home":null,"away":null},"possession":{"home":null,"away":null},
+"shots_total":{"home":null,"away":null},"shots_on_target":{"home":null,"away":null},"shots_off_target":{"home":null,"away":null},
+"corners":{"home":null,"away":null},"yellow_cards":{"home":null,"away":null},"red_cards":{"home":null,"away":null},"xg":{"home":null,"away":null}},
+"other_stats":[{"name":"","home":null,"away":null}],"unclear":[]}
+Regras de leitura:
+- home é a equipe da esquerda e away a da direita. Números sem unidade.
+- "Chutes ao gol" ou "no alvo" é shots_on_target. "Remates fora do alvo/bloqueados" é shots_off_target. "Ataque perigoso" é dangerous_attacks.
+- Escanteios e cartões podem aparecer só como ícones: bandeirinha de canto é corners, cartão amarelo é yellow_cards e cartão vermelho é red_cards. Leia o número logo abaixo de cada ícone. No lado direito a ordem dos ícones costuma ser espelhada; siga o ícone, não a posição.
+- minute e gols só valem se o relógio e o placar estiverem escritos no print. Não deduza o minuto pelo gráfico nem os gols pelos ícones da linha do tempo. No intervalo, use "HT" em minute.
+- Dado ausente ou ilegível fica null. Liste em unclear, em português, somente o que aparece no print mas não dá para ler com segurança.
+- Se a imagem for uma lista com vários jogos, use "match_list" em image_type. Se não for futebol, use "other".
+Não calcule probabilidades e não sugira entradas. `;
 
 const json = (data: unknown, status = 200, extraHeaders: Record<string, string> = {}) =>
   new Response(JSON.stringify(data), {
@@ -168,7 +190,7 @@ async function handleRequest(request: Request, env: Env, cors: Record<string, st
       const note = String(form.get("note") || "").slice(0, 1000);
       const prompt = isList
         ? "Analise os prints de listas de jogos de futebol. Extraia apenas partidas legíveis e visíveis. Para cada partida, identifique competição/campeonato, equipe mandante, equipe visitante, data e horário exatamente como exibidos. Se algum campo não estiver visível, use null. Não complete nomes, datas ou horários por suposição. Remova duplicatas somente quando a mesma partida aparecer repetida nos prints. Responda em JSON válido com as chaves games (array de objetos com competition, home_team, away_team, date, time), unclear_fields (array), notes. Não consulte a internet, não adicione partidas e não inicie monitoramento. Todas as partidas extraídas são candidatas e exigem confirmação humana antes de qualquer monitoramento. "
-        : "Leia as imagens de estatísticas de uma partida de futebol. Extraia somente dados claramente visíveis: competição, equipes, minuto, placar, chutes totais, chutes no alvo, escanteios, faltas, cartões, posse e outros campos visíveis. Responda em português, em JSON válido com as chaves match, minute, score, teams, statistics, unclear_fields, confidence, notes. Para qualquer dado ausente ou ilegível use null e liste em unclear_fields. Não deduza valores, não invente eventos nem timestamps. Não calcule probabilidades nem recomende apostas. ";
+        : MATCH_PROMPT;
       const contentParts: Array<Record<string, unknown>> = [{ type: "text", text: prompt + "Observação opcional do usuário: " + note }];
       let totalBytes = 0;
       for (const file of files) {
