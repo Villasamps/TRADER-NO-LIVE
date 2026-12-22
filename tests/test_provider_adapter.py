@@ -100,4 +100,10 @@ class ProviderAdapterTests(unittest.TestCase):
   with self.assertRaises(ValueError):
    normalize_statscore_important_incident("m", {"id":"x","incident_id":408,"minute":78})
 
+
+ def test_statscore_rejects_missing_or_unknown_period(self):
+  for phase in [None, 99]:
+   with self.assertRaises(ValueError):
+    normalize_statscore_important_incident("m", {"id":"c1","incident_id":408,"minute":78,"second":1,"event_status_id":phase})
+
 if __name__=="__main__": unittest.main()
