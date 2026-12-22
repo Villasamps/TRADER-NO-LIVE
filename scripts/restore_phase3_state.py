@@ -71,8 +71,10 @@ def extract_database(archive_bytes, destination):
                     raise ValueError("restored SQLite database failed quick_check")
             finally:
                 connection.close()
-        except sqlite3.DatabaseError as exc:
+        except (sqlite3.DatabaseError, ValueError) as exc:
             temp.unlink(missing_ok=True)
+            if isinstance(exc, ValueError):
+                raise
             raise ValueError("artifact SQLite database is corrupt") from exc
         temp.replace(destination)
         return True
