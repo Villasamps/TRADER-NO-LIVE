@@ -96,6 +96,13 @@ def evaluate_match_clock_window(events, snapshot_match_clock_seconds, window_end
         if not (snapshot_match_clock_seconds < clock <= window_end_match_clock_seconds):
             excluded.append({"event": key, "reason": "outside_window"})
             continue
+        confirmation = event.get("confirmation")
+        if confirmation == "cancelled":
+            excluded.append({"event": key, "reason": "provider_marked_cancelled"})
+            continue
+        if confirmation == "tbd":
+            excluded.append({"event": key, "reason": "provider_confirmation_pending"})
+            continue
         kind = str(event.get("event_type", "")).lower()
         if kind == "corner":
             corners += 1
