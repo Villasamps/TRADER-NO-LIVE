@@ -10,10 +10,12 @@
 .statusrow{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0 26px}.status{display:flex;align-items:center;gap:10px;padding:13px 15px;border:1px solid var(--line);background:#0e1c2d;border-radius:14px}.dot{width:9px;height:9px;border-radius:50%;background:var(--orange);box-shadow:0 0 0 4px #ffb45e18;flex:none}.dot.blue{background:var(--blue);box-shadow:0 0 0 4px #58a6ff18}.dot.green{background:var(--green);box-shadow:0 0 0 4px #55d6a018}.status b{display:block;font-size:12px}.status small{display:block;color:var(--muted);font-size:11px}
 .section-title{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:25px 0 12px}.section-title h2{font-size:17px;margin:0;letter-spacing:-.02em}.section-title span{color:var(--muted);font-size:12px}
 .featuregrid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.feature{border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,#14283e,#0e1c2d);padding:20px;display:flex;gap:15px;align-items:flex-start}.feature-icon{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;background:#1c4261;color:var(--cyan);font-size:21px;flex:none}.feature h3{font-size:15px;margin:1px 0 5px}.feature p{font-size:13px;color:var(--muted);margin:0 0 13px}.mini-note{border:1px solid #35465a;background:#101c2a;color:#aebdd0;border-radius:13px;padding:12px 15px;font-size:12px;margin-top:16px}
-.card{background:linear-gradient(155deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:18px}h2{font-size:17px;margin:20px 0 11px}.commands{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.command{display:flex;flex-direction:column;min-height:140px;gap:8px}.command h3{font-size:14px;margin:0}.command p{font-size:12px;color:var(--muted);margin:0;flex:1}.warn{border:1px solid #67522f;background:#2b2419;color:#f2d9a8;padding:12px 14px;border-radius:12px;margin-top:14px;font-size:12px}
+.card{background:linear-gradient(155deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:18px}h2{font-size:17px;margin:20px 0 11px}.commands{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.command{display:flex;flex-direction:column;min-height:140px;gap:8px}.command h3{font-size:14px;margin:0}.command p{font-size:12px;color:var(--muted);margin:0;flex:1}.warn{white-space:pre-line;border:1px solid #67522f;background:#2b2419;color:#f2d9a8;padding:12px 14px;border-radius:12px;margin-top:14px;font-size:12px}
 .list{display:grid;gap:0}.item{display:flex;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}.tag{font-size:12px;color:var(--cyan);text-decoration:none}.chat{height:55vh;min-height:390px;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:16px;background:var(--panel);overflow:hidden}.chatlog{padding:17px;overflow:auto;flex:1;display:flex;flex-direction:column;gap:10px}.msg{max-width:85%;padding:11px 13px;border-radius:13px;background:#1a2c43;border:1px solid var(--line);font-size:14px;white-space:pre-wrap}.msg.me{align-self:flex-end;background:#17436b}.composer{display:flex;gap:8px;padding:11px;border-top:1px solid var(--line)}input,textarea,select{background:#091524;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:11px;font:inherit;width:100%}.composer input{flex:1;min-width:0}.formgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.field label{display:block;color:var(--muted);font-size:12px;margin-bottom:5px}.results{white-space:pre-wrap;background:#091524;border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:12px;font-size:13px}.foot{text-align:center;color:var(--muted);font-size:11px;padding:25px 10px}.small{font-size:12px;color:var(--muted)}
 @media(max-width:760px){.app{padding:17px 14px}.hero{grid-template-columns:1fr;padding:23px}.hero-art{max-width:280px;justify-self:center;margin-top:-3px}.statusrow{grid-template-columns:1fr}.featuregrid{grid-template-columns:1fr}.commands{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:520px){.head{align-items:flex-start}.intro h1{font-size:21px}.commands,.formgrid{grid-template-columns:1fr}.msg{max-width:96%}.tab{padding:9px 12px}.hero-art{max-width:230px}}
+.matches{display:grid;gap:10px}.match{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:14px}.matchfields{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}.matchfields .field{grid-column:span 2}.matchfields .team{grid-column:span 3}.matchfields .missing input{border-color:#8a6a35}.matchbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}.matchbar .small{flex:1;min-width:0}#listNotice{margin:0 0 12px}.matcherror{color:#ffb4a8;font-size:12px;margin-top:9px}.matcherror:empty{display:none}.saved{display:flex;justify-content:space-between;align-items:center;gap:12px}.saved b{overflow-wrap:anywhere}
+@media(max-width:520px){.matchfields .field,.matchfields .team{grid-column:span 6}.matchfields .half{grid-column:span 3}.matchbar .small{flex-basis:100%}.matchbar .btn{flex:1}}
 </style></head><body><main class="app">
 <header class="head"><div class="logo"><div class="mark">TNL</div><div><b>TRADER NO LIVE</b><small>Central operacional · V1.0</small></div></div><span class="pill">● OBSERVAR</span></header>
 <nav class="tabs"><button class="tab on" data-page="home">Painel</button><button class="tab" data-page="lista">Lista de jogos</button><button class="tab" data-page="analisar">Análise assistida</button><button class="tab" data-page="chat">Conversação</button><button class="tab" data-page="rotinas">Rotinas e histórico</button></nav>
@@ -30,7 +32,7 @@
 <article class="card command"><div>🧪</div><h3>Testes do sistema</h3><p>Verificar a integridade do código.</p><a class="btn alt" href="https://github.com/Villasamps/TRADER-NO-LIVE/actions/workflows/tests.yml" target="_blank" rel="noopener">Ver testes</a></article>
 <article class="card command"><div>📚</div><h3>Documentação</h3><p>Estudos, auditorias e decisões.</p><a class="btn alt" href="https://github.com/Villasamps/TRADER-NO-LIVE/tree/main/docs" target="_blank" rel="noopener">Abrir documentos</a></article></div></section>
 
-<section id="lista" class="page"><div class="intro"><h1>Lista diária de jogos</h1><p>Envie até 8 prints por lote. Envie os prints para leitura e organização da lista. O monitoramento só começa após a confirmação dos confrontos. A identificação dos jogos será feita a partir das imagens; depois você confirma a lista antes de ativar qualquer monitoramento.</p></div>
+<section id="lista" class="page"><div class="intro"><h1>Lista diária de jogos</h1><p>Envie até 8 prints por lote. O sistema lê os jogos das imagens, você corrige o que for preciso e confirma cada partida. O monitoramento automático ainda não está ativo.</p></div>
 <div class="card">
 <label for="matchPrints" style="display:block;font-weight:700;margin-bottom:8px">Selecionar prints do iScore</label>
 <input id="matchPrints" type="file" accept="image/*" multiple style="padding:12px">
@@ -39,7 +41,14 @@
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn" id="uploadPrints" type="button" disabled>Ler lista de jogos</button><button class="btn alt" id="clearPrints" type="button">Limpar seleção</button></div>
 <div id="uploadStatus" class="results" role="status" aria-live="polite">Selecione as imagens para habilitar o envio. A leitura usa o backend Cloudflare Workers AI.</div>
 <div class="warn">As imagens são enviadas diretamente ao Cloudflare Workers AI para leitura. O resultado é uma lista candidata e exige conferência humana. Nenhuma partida é adicionada ao monitoramento automaticamente.</div>
-</div></section>
+</div>
+<div class="section-title"><h2>Para conferir <span id="candidateCount">(0)</span></h2><button class="btn alt" id="addManualMatch" type="button">Adicionar partida</button></div>
+<div id="listNotice" class="warn" role="status" aria-live="polite" hidden></div>
+<div id="candidateList" class="matches"></div>
+<div class="section-title"><h2>Confirmadas <span id="confirmedCount">(0)</span></h2><button class="btn alt" id="exportMatches" type="button" disabled>Baixar JSON</button></div>
+<div id="confirmedList" class="matches"></div>
+<p class="small">A lista fica salva somente neste navegador. Limpar os dados do navegador apaga a lista; use "Baixar JSON" para guardar uma cópia.</p>
+</section>
 <section id="analisar" class="page"><div class="intro"><h1>Análise assistida por imagem</h1><p>Envie os prints das estatísticas da partida ao vivo. O sistema tentará identificar os dados visíveis; você não precisa digitar equipes nem estatísticas.</p></div>
 <div class="card">
 <label for="livePrints" style="display:block;font-weight:700;margin-bottom:8px">Selecionar prints da partida</label>
@@ -62,6 +71,7 @@
 </div><div class="warn">Esta versão não lê os artefatos dos workflows automaticamente. Para isso, será necessário implementar a API backend e persistência.</div></section>
 <footer class="foot">TRADER NO LIVE · Interface operacional assistida · Motor científico V1.0 preservado · OBSERVAR</footer></main>
 <script src="./config.js"></script>
+<script src="./match-list.js"></script>
 <script>
 const tabs=[...document.querySelectorAll('.tab')];tabs.forEach(t=>t.onclick=()=>{tabs.forEach(x=>x.classList.remove('on'));document.querySelectorAll('.page').forEach(x=>x.classList.remove('on'));t.classList.add('on');document.getElementById(t.dataset.page).classList.add('on')});
 const val=id=>document.getElementById(id).value.trim();
@@ -102,10 +112,82 @@ uploadButton?.addEventListener('click',async()=>{
  try{
   const response=await fetchWithTimeout(uploadEndpoint,{method:'POST',body:form});let data={};try{data=await response.json()}catch{}
   if(!response.ok)throw new Error(data.detail||data.error||('HTTP '+response.status));
-  uploadStatus.textContent='Leitura concluída. Partidas extraídas para conferência:\\n'+(data.extracted||'Nenhuma partida foi identificada.')+'\\n\\nConfirme os confrontos antes de qualquer monitoramento.';
+  receiveExtraction(data.extracted);
  }catch(error){uploadStatus.textContent='Falha no envio: '+(error.message||'erro de conexão')+'. Confira a publicação e a disponibilidade do Cloudflare Workers AI.';}
  finally{uploadButton.textContent='Ler lista de jogos';uploadButton.disabled=!selectedPrints.length||selectedPrints.length>8;}
 });
+const matchList=window.TNLMatchList;
+const FIELD_LABELS={competition:'Competição',home_team:'Mandante',away_team:'Visitante',date:'Data',time:'Horário'};
+const candidateList=document.getElementById('candidateList');
+const confirmedList=document.getElementById('confirmedList');
+const listNotice=document.getElementById('listNotice');
+const listMeta=()=>({now:new Date().toISOString(),newId:()=>crypto.randomUUID()});
+function notify(text){listNotice.textContent=text;listNotice.hidden=!text;}
+function readMatchState(){
+ let stored=null;try{stored=localStorage.getItem(matchList.STORAGE_KEY)}catch(e){return matchList.emptyState()}
+ const parsed=matchList.parseState(stored);
+ if(parsed)return parsed;
+ try{localStorage.setItem(matchList.STORAGE_KEY+'_ilegivel',stored)}catch(e){}
+ notify('A lista salva neste navegador estava ilegível e não foi carregada. Uma cópia do conteúdo original foi mantida no navegador.');
+ return matchList.emptyState();
+}
+let matchState=readMatchState();
+function saveMatchState(){try{localStorage.setItem(matchList.STORAGE_KEY,JSON.stringify(matchState));return true}catch(e){notify('Não foi possível salvar a lista neste navegador. Baixe o JSON antes de fechar a página.');return false}}
+function setMatchState(next){matchState=next;saveMatchState();renderMatches();}
+function el(tag,className,text){const node=document.createElement(tag);if(className)node.className=className;if(text)node.textContent=text;return node;}
+function button(label,className,onClick){const node=el('button',className,label);node.type='button';node.onclick=onClick;return node;}
+function candidateCard(game){
+ const card=el('div','match');card.dataset.id=game.id;const fields=el('div','matchfields');
+ ['home_team','away_team','competition','date','time'].forEach(name=>{
+  const wrap=el('div','field'+(name.endsWith('_team')?' team':name==='competition'?'':' half')+(game[name]?'':' missing'));
+  const input=el('input');input.id=game.id+'-'+name;input.value=game[name]||'';input.placeholder='Não identificado';input.maxLength=160;input.autocomplete='off';
+  const label=el('label','',FIELD_LABELS[name]);label.htmlFor=input.id;
+  input.oninput=()=>{matchState=matchList.editCandidate(matchState,game.id,name,input.value);wrap.classList.toggle('missing',!input.value.trim());saveMatchState();};
+  wrap.append(label,input);fields.append(wrap);
+ });
+ const error=el('div','matcherror');error.setAttribute('role','alert');
+ const bar=el('div','matchbar');
+ bar.append(el('span','small',game.source==='manual'?'Adicionada manualmente':'Lida do print'),
+  button('Descartar','btn alt',()=>setMatchState(matchList.without(matchState,'candidates',game.id))),
+  button('Confirmar','btn',()=>{const result=matchList.confirmCandidate(matchState,game.id,new Date().toISOString());if(result.error)error.textContent=result.error;else setMatchState(result.state);}));
+ card.append(fields,error,bar);return card;
+}
+function confirmedCard(game){
+ const card=el('div','match saved');const info=el('div');
+ info.append(el('b','',game.home_team+' x '+game.away_team));
+ info.append(el('div','small',[game.competition||'Competição não informada',game.date||'data não informada',game.time||'horário não informado'].join(' · ')));
+ const edited=(game.edited_fields||[]).map(name=>FIELD_LABELS[name].toLowerCase());
+ info.append(el('div','small',(game.source==='manual'?'Adicionada manualmente':edited.length?'Lida do print, com correção em: '+edited.join(', '):'Lida do print, sem correções')+' · sem monitoramento'));
+ card.append(info,button('Remover','btn alt',()=>{if(confirm('Remover '+game.home_team+' x '+game.away_team+' das confirmadas?'))setMatchState(matchList.without(matchState,'confirmed',game.id));}));
+ return card;
+}
+function renderMatches(){
+ const {candidates,confirmed}=matchState;
+ document.getElementById('candidateCount').textContent='('+candidates.length+')';
+ document.getElementById('confirmedCount').textContent='('+confirmed.length+')';
+ document.getElementById('exportMatches').disabled=!confirmed.length;
+ candidateList.replaceChildren(...(candidates.length?candidates.map(candidateCard):[el('div','small','Nenhuma partida aguardando conferência.')]));
+ confirmedList.replaceChildren(...(confirmed.length?confirmed.map(confirmedCard):[el('div','small','Nenhuma partida confirmada.')]));
+}
+function receiveExtraction(text){
+ const result=matchList.parseExtraction(text);
+ const {state,added,skipped}=matchList.addCandidates(matchState,result.games,listMeta());
+ const notes=[];
+ if(!result.complete)notes.push(result.games.length?'A resposta da IA veio incompleta: podem faltar partidas. Compare com o print ou envie menos imagens por vez.':'A resposta da IA não trouxe uma lista legível. Tente um print mais nítido ou adicione a partida manualmente.');
+ if(result.discarded)notes.push(result.discarded+' item(ns) sem nenhuma equipe legível foram ignorados.');
+ if(result.unclear)notes.push('Campos incertos: '+result.unclear.replace(/\b(competition|home_team|away_team|date|time)\b/g,name=>FIELD_LABELS[name].toLowerCase())+'.');
+ if(result.notes)notes.push('Observação da leitura: '+result.notes);
+ notify(notes.join('\n'));
+ setMatchState(state);
+ uploadStatus.textContent='Leitura concluída: '+added+' partida(s) nova(s) para conferir'+(skipped?', '+skipped+' já estava(m) na lista':'')+'.';
+}
+document.getElementById('addManualMatch').onclick=()=>{setMatchState(matchList.addManual(matchState,listMeta()));const cards=candidateList.querySelectorAll('.match');cards[cards.length-1].querySelector('input').focus();};
+document.getElementById('exportMatches').onclick=()=>{
+ const now=new Date().toISOString();const url=URL.createObjectURL(new Blob([matchList.exportConfirmed(matchState,now)],{type:'application/json'}));
+ const link=el('a');link.href=url;link.download='tnl-partidas-confirmadas-'+now.slice(0,10)+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+window.addEventListener('storage',event=>{if(event.key===matchList.STORAGE_KEY){matchState=readMatchState();renderMatches();}});
+renderMatches();
 const livePrintInput=document.getElementById('livePrints');
 const livePrintQueue=document.getElementById('livePrintQueue');
 const liveAnalyzeButton=document.getElementById('analyzeLivePrints');
@@ -114,7 +196,7 @@ const liveResult=document.getElementById('liveAnalysisResult');
 let liveFiles=[];
 function renderLiveFiles(){
  liveAnalyzeButton.disabled=!liveFiles.length||liveFiles.length>8;
- livePrintQueue.textContent=liveFiles.length?liveFiles.map((f,i)=>(i+1)+'. '+f.name+' ('+(f.size/1024).toFixed(0)+' KB)').join('\\n'):'Nenhum print selecionado.';
+ livePrintQueue.textContent=liveFiles.length?liveFiles.map((f,i)=>(i+1)+'. '+f.name+' ('+(f.size/1024).toFixed(0)+' KB)').join('\n'):'Nenhum print selecionado.';
 }
 livePrintInput?.addEventListener('change',()=>{
  const incoming=Array.from(livePrintInput.files||[]);

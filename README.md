@@ -6,7 +6,8 @@ Laboratório experimental de estudos, coleta e auditoria de dados de futebol e m
 
 ## Interface operacional
 
-O painel oferece leitura direta de prints de partidas e listas via Cloudflare Workers AI. A extração de listas gera candidatas; nenhuma partida entra em monitoramento sem confirmação humana.
+O painel oferece leitura direta de prints de partidas e listas via Cloudflare Workers AI. A extração de listas gera candidatas; nenhuma partida entra em monitoramento sem confirmação humana. Cada candidata pode ser corrigida, confirmada ou descartada; a lista confirmada fica salva no navegador e pode ser baixada em JSON. Ela ainda não alimenta o observador.
+
 - [Abrir painel inicial](dashboard/index.html)
 - [Escopo e arquitetura do módulo operacional e chat](docs/MODULO_OPERACIONAL_PAINEl_CHAT_V0.1.md)
 - [Retomada técnica e evidências verificadas — 22/12/2026](docs/RETOMADA_TECNICA_2026-12-22.md)
@@ -58,11 +59,14 @@ O painel oferece leitura direta de prints de partidas e listas via Cloudflare Wo
 Na raiz:
     python -m unittest discover -s tests -v
 
+Lista de partidas do painel (Node.js 22):
+    node --test tests/dashboard/match_list.test.js
+
 Motor fundador:
     cd release/TRADER_NO_LIVE_RELEASE_V1.0
     python -m unittest discover -s tests -v
 
-O workflow .github/workflows/tests.yml executa as duas suítes separadamente em push e pull request.
+O workflow .github/workflows/tests.yml executa as três suítes separadamente em push e pull request.
 
 ## Integração e automação
 - Adaptador read-only: trader_no_live/providers/fivedollar.py.

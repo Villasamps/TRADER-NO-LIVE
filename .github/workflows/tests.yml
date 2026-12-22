@@ -10,6 +10,8 @@ jobs:
           node-version: '22'
       - name: Check dashboard JavaScript syntax
         run: python scripts/check_dashboard_js.py
+      - name: Test match list confirmation logic
+        run: node --test tests/dashboard/match_list.test.js
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'

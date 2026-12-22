@@ -257,3 +257,25 @@ O SQLite era criado dentro do runner efêmero. O upload do artefato preservava o
 ## Reforço de integridade na restauração SQLite — 22/12/2026
 
 A extração do banco de artefatos agora valida o cabeçalho SQLite e executa `PRAGMA quick_check` em modo somente leitura antes de substituir o arquivo de destino. Arquivos inválidos/corrompidos são rejeitados sem substituir o banco existente; arquivos temporários de validação são removidos em falhas. A rotina de recuperação ignora artefatos Phase 3 corrompidos/incompatíveis e continua procurando um artefato anterior válido. Testes foram adicionados para banco SQLite real, rejeição de arquivo corrompido e fallback para artefato anterior. O CI identificou dois defeitos nos primeiros commits de validação (cabeçalho binário escapado incorretamente e buffers mockados sem rewind); ambos foram corrigidos e o novo teste foi reenviado ao CI. A aprovação final do teste de fallback depende do run mais recente e deve ser conferida antes de declarar esta camada integralmente aprovada.
+
+
+## Conferência e confirmação da lista de jogos — 22/12/2026
+
+### Implementação
+- `dashboard/match-list.js` interpreta a extração de `/api/identify-list` e mantém dois grupos: candidatas e confirmadas. Nenhuma extração é confirmada automaticamente.
+- Cada confirmada guarda o valor original lido, os campos corrigidos, os campos ausentes, a origem (print ou manual), o horário da confirmação e `status: confirmed_not_monitored`.
+- Resposta da IA cortada: só partidas completas são recuperadas e o painel avisa que podem faltar jogos.
+- Persistência em `localStorage`, por navegador, com exportação JSON (`tnl.confirmed_matches.v1`). Não é banco central nem é compartilhada entre aparelhos.
+- Corrigida a exibição de `\n` literal nas filas e resultados do painel.
+
+### Evidência
+- 11 testes em `tests/dashboard/match_list.test.js`, incluídos no workflow de testes.
+- Fluxo verificado em Chromium com resposta de IA **simulada**. A precisão do OCR com prints reais continua não avaliada.
+
+### Situação da Fase 3
+- A execução `51062474292`, descrita acima como em andamento, terminou com sucesso após 5h21.
+- O artefato da execução `50872803173` (21–22/12) tem 22.221 bytes; os outros seis têm entre 836 e 843 bytes. O conteúdo **não foi inspecionado** nesta rodada por restrição de rede. Pode conter partidas ao vivo ou apenas registros de erro do provedor. Inspecionar antes de concluir que o 5Dollar nunca entregou partidas live. O artefato expira 30 dias após a criação.
+
+### Pendente
+- Ligar a lista confirmada ao observador; depende de fonte live aprovada e de armazenamento central autenticado.
+- Metodologia V1.0 inalterada. Estado: **OBSERVAR**.
