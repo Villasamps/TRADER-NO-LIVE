@@ -32,7 +32,8 @@ test('resposta sem JSON completo não vira relatório', () => {
 test('interpreta minuto, acréscimo e intervalo sem inventar', () => {
   assert.equal(analysis.parseMinute("90+3'").minute, 90);
   assert.equal(analysis.parseMinute('78:12').minute, 78);
-  assert.deepEqual(analysis.parseMinute('Intervalo'), { minute: null, halftime: true });
+  assert.deepEqual(analysis.parseMinute('Intervalo'), { minute: null, halftime: true, finished: false });
+  for (const text of ['FT', 'Encerrado', 'Fim de jogo']) assert.deepEqual(analysis.parseMinute(text), { minute: null, halftime: false, finished: true });
   assert.equal(analysis.parseMinute('cerca de 80').minute, null);
   assert.equal(analysis.parseMinute(null).minute, null);
 });
@@ -58,6 +59,8 @@ test('fora da janela manda aguardar; perto do fim não sugere', () => {
   assert.equal(status(88)[0], 'sem_entrada');
   assert.equal(status('90+2')[0], 'sem_entrada');
   assert.deepEqual(assess({ minute: 67 }).options, []);
+  assert.equal(assess({ minute: 67 }).next, 78);
+  assert.equal(status('FT')[0], 'encerrada');
 });
 
 test('sem minuto, placar ou sinais suficientes não há sugestão', () => {

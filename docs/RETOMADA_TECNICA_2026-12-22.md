@@ -339,4 +339,18 @@ Pedido do operador: relatório fácil de ler, análise com sugestão de entrada 
 - Os limiares foram escolhidos por simplicidade e **não têm validação estatística**. Nenhuma probabilidade, valor esperado ou stake é calculado.
 - Com um único print, a sugestão usa totais acumulados. O protocolo V1.0 não aceita isso como prova de pressão recente; o relatório mostra esse ponto em "Contra".
 - Sem odds informadas, o favorito fica indefinido e aparece em "Confirme antes".
-- Os resultados das sugestões ainda não são registrados. Sem esse registro, a taxa de acerto não pode ser medida.
+- Os resultados passaram a ser registrados na etapa seguinte (seção "Histórico e apuração das sugestões").
+
+## Histórico e apuração das sugestões — 23/12/2026
+- **Aba Resultados** (`dashboard/suggestion-log.js`, `dashboard/results-view.js`): cada entrada possível é gravada antes do desfecho, com minuto, placar, linha, total do momento e odd anotada.
+- **Uma por jogo e por janela:** só a primeira sugestão conta. Prints repetidos do mesmo jogo não inflam a amostra.
+- **Apuração:** pelo print posterior da mesma partida (até 4 horas) ou pelos totais digitados. O acerto pode ser marcado antes do fim; o erro, somente quando a janela termina. Números do 2º tempo nunca confirmam acerto de sugestão do 1º tempo.
+- **Medição:** escanteios e gols são contados em separado, com intervalo de Wilson de 95% e aviso de amostra pequena abaixo de 30 resultados. A simulação usa R$ 10 por entrada com odd anotada, sem comissão nem slippage.
+- **Odd:** agora há um campo por opção. Depois de apurada, a sugestão não aceita nova odd.
+- **Cópia:** o histórico fica no navegador (`tnl_suggestions_v1`) e pode ser baixado e restaurado.
+- **Continuidade no celular:** a aba aberta e a última análise voltam após recarregar a página.
+- O Worker passa a reconhecer partida encerrada (`FT`) e a separar prorrogação (`AET`), que não é usada na apuração.
+
+### Limites
+- Trinta resultados são o mínimo para começar a olhar, não uma prova. Os critérios E0.1 não devem ser alterados com base em poucos jogos.
+- Se o nome das equipes mudar entre os prints, a apuração automática não ocorre e o resultado precisa ser digitado.
