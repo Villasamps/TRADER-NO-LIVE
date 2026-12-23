@@ -40,10 +40,11 @@
 
   function parseMinute(value) {
     const text = fold(value);
-    if (/^(ht|half|half time|intervalo)$/.test(text)) return { minute: null, halftime: true };
+    if (/^(ht|half|half time|intervalo)$/.test(text)) return { minute: null, halftime: true, finished: false };
+    if (/^(ft|full time|fim|fim de jogo|final|encerrad[oa]|terminad[oa]|finalizad[oa])$/.test(text)) return { minute: null, halftime: false, finished: true };
     const match = text.match(/^(\d{1,3})(?:\s*['’:+].*)?$/);
     const minute = match ? Number(match[1]) : null;
-    return { minute: minute !== null && minute <= 130 ? minute : null, halftime: false };
+    return { minute: minute !== null && minute <= 130 ? minute : null, halftime: false, finished: false };
   }
 
   function statKey(name) {
@@ -148,7 +149,7 @@
   }
   const line = value => String(value).replace('.', ',');
 
-  /* status: sem_base | aguardar | sem_entrada | candidata */
+  /* status: encerrada | sem_base | aguardar | sem_entrada | candidata */
   function assess(report, context) {
     const { odds, history, now = Date.now() } = context || {};
     const name = side => side === 'home' ? report.home || 'Mandante' : report.away || 'Visitante';
@@ -158,6 +159,7 @@
     const base = { favorite: fav, recent: recent && { from: recent.from, to: recent.to }, options: [], reasons: [], against: [], confirm: [] };
     const result = (status, title, summary, extra) => ({ ...base, status, title, summary, ...extra });
 
+    if (report.finished) return result('encerrada', 'Partida encerrada', 'Não há mais entrada neste jogo.');
     const missing = [];
     if (report.minute === null && !report.halftime) missing.push('minuto');
     if (report.homeGoals === null || report.awayGoals === null) missing.push('placar');
@@ -187,18 +189,18 @@
     const options = [];
     if (has('corners') && support) {
       const total = known(report.stats.corners) ? report.stats.corners.home + report.stats.corners.away : null;
-      options.push({ market: 'Escanteios', pick: `Mais de ${line(total + 1.5)} escanteios${scope}`, meaning: `faltam 2 ou mais; o jogo tem ${total}` });
+      options.push({ key: 'corners', base: total, line: total + 1.5, market: 'Escanteios', pick: `Mais de ${line(total + 1.5)} escanteios${scope}`, meaning: `faltam 2 ou mais; o jogo tem ${total}` });
     }
     if (has('shots_on_target') && support) {
       const total = goals.home + goals.away;
-      options.push({ market: 'Gols', pick: `Mais de ${line(total + 0.5)} gols${scope}`, meaning: `falta 1 ou mais; o jogo tem ${total}` });
+      options.push({ key: 'goals', base: total, line: total + 0.5, market: 'Gols', pick: `Mais de ${line(total + 0.5)} gols${scope}`, meaning: `falta 1 ou mais; o jogo tem ${total}` });
     }
     if (!options.length) return result('sem_entrada', 'Sem entrada agora', `${pressing}, mas os sinais não apontam para escanteios nem gols.`);
 
     if (!window) {
       const next = !report.halftime && report.minute < 30 ? 30 : report.halftime || report.minute < 78 ? 78 : null;
       if (next === null) return result('sem_entrada', 'Sem entrada agora', `${pressing}, mas resta pouco tempo de jogo.`);
-      return result('aguardar', `Aguarde os ${next} minutos`, `${pressing} ${when}. Envie um novo print perto dos ${next}' para confirmar se a pressão continua.`, { watch: options.map(option => option.market.toLowerCase()) });
+      return result('aguardar', `Aguarde os ${next} minutos`, `${pressing} ${when}. Envie um novo print perto dos ${next}' para confirmar se a pressão continua.`, { next, watch: options.map(option => option.market.toLowerCase()) });
     }
     if (!recent) base.against.push('Os números são do jogo inteiro e podem esconder que a pressão já caiu. Um segundo print, alguns minutos depois, mostra o ritmo atual.');
     if (state === 'empatando') base.against.push('Com empate, a urgência costuma ser menor do que em desvantagem.');
@@ -220,7 +222,7 @@
     const show = value => value === null ? 'não identificado' : line(value);
     const rows = [
       `RELATÓRIO DO PRINT: ${report.home || 'Mandante'} ${goal(report.homeGoals)} x ${goal(report.awayGoals)} ${report.away || 'Visitante'}`,
-      `Minuto: ${report.halftime ? 'intervalo' : report.minute === null ? 'não identificado' : report.minute}`,
+      `Minuto: ${report.halftime ? 'intervalo' : report.finished ? 'encerrada' : report.minute === null ? 'não identificado' : report.minute}`,
       ...STATS.filter(([key]) => report.stats[key]).map(([key, label]) => `${label}: ${show(report.stats[key].home)} x ${show(report.stats[key].away)}`),
       `Sugestão: ${assessment.title}. ${assessment.summary}`,
       ...assessment.options.map(option => `Opção: ${option.pick} (${option.meaning})`)
@@ -230,5 +232,5 @@
     return [...rows, NOTICE].join('\n');
   }
 
-  return { STATS, NOTICE, parse, parseMinute, integer, assess, breakEven, toText };
+  return { STATS, NOTICE, parse, parseMinute, integer, number, assess, breakEven, toText };
 });

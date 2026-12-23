@@ -39,7 +39,7 @@ Regras de leitura:
 - home é a equipe da esquerda e away a da direita. Números sem unidade.
 - "Chutes ao gol" ou "no alvo" é shots_on_target. "Remates fora do alvo/bloqueados" é shots_off_target. "Ataque perigoso" é dangerous_attacks.
 - Escanteios e cartões podem aparecer só como ícones: bandeirinha de canto é corners, cartão amarelo é yellow_cards e cartão vermelho é red_cards. Leia o número logo abaixo de cada ícone. No lado direito a ordem dos ícones costuma ser espelhada; siga o ícone, não a posição.
-- minute e gols só valem se o relógio e o placar estiverem escritos no print. Não deduza o minuto pelo gráfico nem os gols pelos ícones da linha do tempo. No intervalo, use "HT" em minute.
+- minute e gols só valem se o relógio e o placar estiverem escritos no print. Não deduza o minuto pelo gráfico nem os gols pelos ícones da linha do tempo. No intervalo, use "HT" em minute. Se o print disser que a partida terminou no tempo normal, use "FT"; se houve prorrogação ou pênaltis, use "AET".
 - Dado ausente ou ilegível fica null. Liste em unclear, em português, somente o que aparece no print mas não dá para ler com segurança.
 - Se a imagem for uma lista com vários jogos, use "match_list" em image_type. Se não for futebol, use "other".
 Não calcule probabilidades e não sugira entradas. `;
